@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358">
+  <defs>
+    <linearGradient id="emGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7df8f"/>
+      <stop offset="25%" stop-color="#dfb249"/>
+      <stop offset="50%" stop-color="#fff2b2"/>
+      <stop offset="75%" stop-color="#c59b27"/>
+      <stop offset="100%" stop-color="#9a7b1c"/>
+    </linearGradient>
+    <linearGradient id="emGoldLight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#dfba73"/>
+      <stop offset="50%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#c59b27"/>
+    </linearGradient>
+    <linearGradient id="emNavyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f224a"/>
+      <stop offset="50%" stop-color="#142c5f"/>
+      <stop offset="100%" stop-color="#08142c"/>
+    </linearGradient>
+    <linearGradient id="emRibbonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#162e63"/>
+      <stop offset="50%" stop-color="#0f224a"/>
+      <stop offset="100%" stop-color="#091530"/>
+    </linearGradient>
+    <filter id="emShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1358" fill="#fdfdfa"/>
+
+  <!-- Subtle Elegant Corner Rays -->
+  <g opacity="0.04" stroke="#0f224a" stroke-width="1.5">
+    <line x1="0" y1="0" x2="300" y2="300"/>
+    <line x1="0" y1="0" x2="400" y2="200"/>
+    <line x1="0" y1="0" x2="200" y2="400"/>
+    <line x1="1920" y1="0" x2="1620" y2="300"/>
+    <line x1="1920" y1="0" x2="1520" y2="200"/>
+    <line x1="1920" y1="0" x2="1720" y2="400"/>
+  </g>
+
+  <!-- Luxury Outer Double Gold & Navy Border Frame -->
+  <rect x="36" y="36" width="1848" height="1286" fill="none" stroke="url(#emGoldGrad)" stroke-width="8" rx="6"/>
+  <rect x="52" y="52" width="1816" height="1254" fill="none" stroke="#0f224a" stroke-width="2.5"/>
+  <rect x="64" y="64" width="1792" height="1230" fill="none" stroke="url(#emGoldLight)" stroke-width="2"/>
+
+  <!-- Ornate Corner Ornaments -->
+  <g fill="none" stroke="url(#emGoldGrad)" stroke-width="3">
+    <path d="M64,160 L160,64"/>
+    <path d="M80,180 L180,80"/>
+    <circle cx="120" cy="120" r="14" fill="#0f224a" stroke="url(#emGoldGrad)" stroke-width="2"/>
+    <path d="M1856,160 L1760,64"/>
+    <path d="M1840,180 L1740,80"/>
+    <circle cx="1800" cy="120" r="14" fill="#0f224a" stroke="url(#emGoldGrad)" stroke-width="2"/>
+    <path d="M64,1198 L160,1294"/>
+    <path d="M80,1178 L180,1278"/>
+    <circle cx="120" cy="1238" r="14" fill="#0f224a" stroke="url(#emGoldGrad)" stroke-width="2"/>
+    <path d="M1856,1198 L1760,1294"/>
+    <path d="M1840,1178 L1740,1278"/>
+    <circle cx="1800" cy="1238" r="14" fill="#0f224a" stroke="url(#emGoldGrad)" stroke-width="2"/>
+  </g>
+
+  <!-- Top Center Header Graphic: Laurel Wreaths Flanking Title Area -->
+  <g transform="translate(960, 200)">
+    <g fill="url(#emGoldGrad)">
+      <path d="M-360,-20 C-390,-50 -370,-90 -340,-100 C-330,-70 -340,-40 -360,-20 Z"/>
+      <path d="M-330,10 C-370,0 -360,-40 -330,-50 C-315,-30 -320,0 -330,10 Z"/>
+      <path d="M-290,30 C-330,30 -330,-10 -300,-20 C-290,-5 -290,15 -290,30 Z"/>
+      <path d="M-250,45 C-290,60 -300,20 -270,10 C-255,20 -250,35 -250,45 Z"/>
+      <path d="M-210,50 C-240,75 -260,40 -230,30 C-220,38 -215,45 -210,50 Z"/>
+      <path d="M360,-20 C390,-50 370,-90 340,-100 C330,-70 340,-40 360,-20 Z"/>
+      <path d="M330,10 C370,0 360,-40 330,-50 C315,-30 320,0 330,10 Z"/>
+      <path d="M290,30 C330,30 330,-10 300,-20 C290,-5 290,15 290,30 Z"/>
+      <path d="M250,45 C290,60 300,20 270,10 C255,20 250,35 250,45 Z"/>
+      <path d="M210,50 C240,75 260,40 230,30 C220,38 215,45 210,50 Z"/>
+    </g>
+    <line x1="-340" y1="58" x2="-180" y2="58" stroke="url(#emGoldGrad)" stroke-width="2.5"/>
+    <circle cx="-160" cy="58" r="4" fill="url(#emGoldGrad)"/>
+    <circle cx="160" cy="58" r="4" fill="url(#emGoldGrad)"/>
+    <line x1="180" y1="58" x2="340" y2="58" stroke="url(#emGoldGrad)" stroke-width="2.5"/>
+  </g>
+
+  <!-- Navy & Gold Notched Ribbon Banner for Award Title -->
+  <g transform="translate(960, 395)" filter="url(#emShadow)">
+    <path d="M-520,-38 L-570,0 L-520,38 L-470,38 L-470,-38 Z" fill="#08142c"/>
+    <path d="M-520,-38 L-570,0 L-520,38" fill="none" stroke="url(#emGoldLight)" stroke-width="2"/>
+    <polygon points="-470,38 -470,55 -435,38" fill="#050d1e"/>
+    <path d="M520,-38 L570,0 L520,38 L470,38 L470,-38 Z" fill="#08142c"/>
+    <path d="M520,-38 L570,0 L520,38" fill="none" stroke="url(#emGoldLight)" stroke-width="2"/>
+    <polygon points="470,38 470,55 435,38" fill="#050d1e"/>
+    <rect x="-480" y="-38" width="960" height="76" rx="4" fill="url(#emRibbonGrad)" stroke="url(#emGoldLight)" stroke-width="3"/>
+    <rect x="-472" y="-30" width="944" height="60" rx="2" fill="none" stroke="url(#emGoldGrad)" stroke-width="1.2" opacity="0.8"/>
+  </g>
+
+  <!-- Recipient Underline Gold Flourish -->
+  <g transform="translate(960, 670)">
+    <line x1="-420" y1="0" x2="-50" y2="0" stroke="url(#emGoldGrad)" stroke-width="2"/>
+    <circle cx="0" cy="0" r="7" fill="url(#emGoldGrad)"/>
+    <polygon points="0,-14 4,-4 14,-4 6,3 9,13 0,7 -9,13 -6,3 -14,-4 -4,-4" fill="url(#emGoldLight)"/>
+    <line x1="50" y1="0" x2="420" y2="0" stroke="url(#emGoldGrad)" stroke-width="2"/>
+  </g>
+
+  <!-- Left Rosette Gold Medallion Badge -->
+  <g transform="translate(220, 940)" filter="url(#emShadow)">
+    <path d="M-35,50 L-60,170 L-20,140 L10,170 L0,50 Z" fill="#b91c1c"/>
+    <path d="M0,50 L-10,170 L20,140 L60,170 L35,50 Z" fill="#991b1b"/>
+    <circle cx="0" cy="0" r="75" fill="url(#emGoldGrad)"/>
+    <circle cx="0" cy="0" r="64" fill="#0f224a"/>
+    <circle cx="0" cy="0" r="56" fill="url(#emGoldLight)"/>
+    <polygon points="0,-22 6,-6 22,-6 9,4 14,20 0,10 -14,20 -9,4 -22,-6 -6,-6" fill="#0f224a"/>
+  </g>
+
+  <!-- Signatures: Clean Straight Lines -->
+  <g transform="translate(480, 1190)">
+    <line x1="-160" y1="0" x2="160" y2="0" stroke="#0f224a" stroke-width="2"/>
+  </g>
+  <g transform="translate(1440, 1190)">
+    <line x1="-160" y1="0" x2="160" y2="0" stroke="#0f224a" stroke-width="2"/>
+  </g>
+</svg>

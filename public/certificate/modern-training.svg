@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358">
+  <defs>
+    <linearGradient id="slateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1358" fill="#f8fafc"/>
+
+  <!-- Modern Framing Header and Footer -->
+  <rect x="0" y="0" width="1920" height="36" fill="url(#slateGrad)"/>
+  <rect x="0" y="36" width="1920" height="12" fill="url(#cyanGrad)"/>
+  <rect x="0" y="1310" width="1920" height="12" fill="url(#cyanGrad)"/>
+  <rect x="0" y="1322" width="1920" height="36" fill="url(#slateGrad)"/>
+
+  <!-- Inner clean box -->
+  <rect x="60" y="80" width="1800" height="1198" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" rx="12" filter="drop-shadow(0 4px 16px rgba(0,0,0,0.04))"/>
+
+  <!-- Tech Verified Badge (Bottom Center) -->
+  <g transform="translate(960, 1140)">
+    <rect x="-90" y="-22" width="180" height="44" rx="22" fill="#f1f5f9" stroke="#0284c7" stroke-width="1.5"/>
+    
+  </g>
+
+  <!-- Signature Baselines -->
+  <line x1="380" y1="1130" x2="680" y2="1130" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="1240" y1="1130" x2="1540" y2="1130" stroke="#94a3b8" stroke-width="1.5"/>
+</svg>

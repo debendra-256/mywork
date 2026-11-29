@@ -78,6 +78,7 @@ const NAV_SECTIONS: { id: string; label: string; href?: string; items?: NavItem[
     label: 'Tools',
     items: [
       { group: 'Image', toolId: 'collage' },
+      { toolId: 'certificate-generator' },
       { toolId: 'poster' },
       { toolId: 'compress-image' },
       { toolId: 'image-resizer' },
@@ -134,6 +135,7 @@ const TOOL_MEGA_GROUPS = [
     viewAllHref: '/collage',
     items: [
       { toolId: 'collage', label: 'Photo & Video Editor' },
+      { toolId: 'certificate-generator', label: 'Certificate Generator' },
       { toolId: 'poster', label: 'Create Poster' },
       { toolId: 'compress-image', label: 'Compress Image' },
       { toolId: 'image-resizer', label: 'Image Resizer' },
@@ -5907,8 +5909,71 @@ export default function App() {
     if (window.location.pathname === '/') return whenIdle(() => { void loadCustomerSession() })
     void loadCustomerSession()
   }, [])
+
+  // 20-minute inactivity auto-logout:
+  // Keeps session active for 20 minutes; if the session is not active for 20 minutes, logs out the user.
+  useEffect(() => {
+    const INACTIVITY_TIMEOUT_MS = 20 * 60 * 1000 // 20 minutes
+    const ACTIVITY_KEY = 'imgmojo:last_activity_time'
+
+    const recordActivity = () => {
+      try {
+        window.sessionStorage.setItem(ACTIVITY_KEY, String(Date.now()))
+      } catch {
+        // Fallback for restricted storage
+      }
+    }
+
+    recordActivity()
+
+    let throttleTimer: number | null = null
+    const onUserAction = () => {
+      if (throttleTimer) return
+      throttleTimer = window.setTimeout(() => {
+        recordActivity()
+        throttleTimer = null
+      }, 1000)
+    }
+
+    const events = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click']
+    events.forEach((evt) => {
+      window.addEventListener(evt, onUserAction, { passive: true })
+    })
+
+    const checkInactivity = () => {
+      const stored = window.sessionStorage.getItem(ACTIVITY_KEY)
+      const lastActive = stored ? parseInt(stored, 10) : Date.now()
+      if (Date.now() - lastActive >= INACTIVITY_TIMEOUT_MS) {
+        logout()
+        void signOut()
+        try {
+          window.sessionStorage.removeItem(ACTIVITY_KEY)
+        } catch {
+          // Ignore storage error
+        }
+      }
+    }
+
+    const intervalId = window.setInterval(checkInactivity, 10000)
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkInactivity()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
+    return () => {
+      events.forEach((evt) => {
+        window.removeEventListener(evt, onUserAction)
+      })
+      if (throttleTimer) window.clearTimeout(throttleTimer)
+      window.clearInterval(intervalId)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [adminAuthenticated, bloggerConnected])
   const adminAllowed = adminAuthenticated
   const screenRecorderPage = pages.find((tool) => tool.id === 'screen-recorder')
-  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
+  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}<Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} /><Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
 }
 

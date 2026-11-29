@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358">
+  <defs>
+    <linearGradient id="emeraldDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="richGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#ca8a04"/>
+      <stop offset="70%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1920" height="1358" fill="#fbfdfb"/>
+
+  <!-- Ornate Triple Borders -->
+  <rect x="40" y="40" width="1840" height="1278" fill="none" stroke="url(#emeraldDark)" stroke-width="24"/>
+  <rect x="74" y="74" width="1772" height="1210" fill="none" stroke="url(#richGold)" stroke-width="6"/>
+  <rect x="94" y="94" width="1732" height="1170" fill="none" stroke="url(#emeraldDark)" stroke-width="2"/>
+
+  <!-- Geometric Corner Accents -->
+  <polygon points="40,40 180,40 40,180" fill="url(#richGold)"/>
+  <polygon points="1880,40 1740,40 1880,180" fill="url(#richGold)"/>
+  <polygon points="40,1318 180,1318 40,1178" fill="url(#richGold)"/>
+  <polygon points="1880,1318 1740,1318 1880,1178" fill="url(#richGold)"/>
+
+  <!-- Top Laurels Crown Motif -->
+  <g transform="translate(960, 160)" fill="url(#richGold)">
+    <circle cx="0" cy="0" r="28" fill="url(#richGold)"/>
+    <path d="M-50,15 C-40,-5 -20,-15 0,-15 C20,-15 40,-5 50,15 C35,5 20,0 0,0 C-20,0 -35,5 -50,15 Z" fill="url(#emeraldDark)"/>
+    <polygon points="0,-18 5,-4 19,-4 8,4 12,18 0,9 -12,18 -8,4 -19,-4 -5,-4" fill="#ffffff"/>
+  </g>
+
+  <!-- Signature Lines -->
+  <line x1="440" y1="1130" x2="760" y2="1130" stroke="#a16207" stroke-width="1.5"/>
+  <line x1="1160" y1="1130" x2="1480" y2="1130" stroke="#a16207" stroke-width="1.5"/>
+</svg>

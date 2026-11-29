@@ -2,10 +2,12 @@ declare module 'lucide-react' {
   import type { JSX, SVGProps } from 'react'
   export type LucideIcon = (props: SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number }) => JSX.Element
   export const AlertCircle: LucideIcon
+  export const AlignLeft: LucideIcon
   export const ArrowDown: LucideIcon
   export const ArrowLeft: LucideIcon
   export const ArrowRight: LucideIcon
   export const ArrowUpRight: LucideIcon
+  export const Award: LucideIcon
   export const Bookmark: LucideIcon
   export const BadgeCheck: LucideIcon
   export const Bot: LucideIcon
@@ -28,6 +30,7 @@ declare module 'lucide-react' {
   export const DatabaseBackup: LucideIcon
   export const Download: LucideIcon
   export const Droplets: LucideIcon
+  export const Edit3: LucideIcon
   export const Eraser: LucideIcon
   export const ExternalLink: LucideIcon
   export const Eye: LucideIcon
@@ -105,6 +108,7 @@ declare module 'lucide-react' {
   export const Table: LucideIcon
   export const Trash2: LucideIcon
   export const Twitter: LucideIcon
+  export const Type: LucideIcon
   export const Undo2: LucideIcon
   export const Upload: LucideIcon
   export const Users: LucideIcon

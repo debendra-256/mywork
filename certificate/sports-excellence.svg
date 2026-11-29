@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358">
+  <defs>
+    <linearGradient id="crimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#991b1b"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="bronzeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1358" fill="#fffdfb"/>
+
+  <!-- Dynamic Athletic Angled Ribbons -->
+  <polygon points="0,0 480,0 0,480" fill="url(#crimsonGrad)"/>
+  <polygon points="460,0 520,0 0,520 0,460" fill="url(#bronzeGrad)"/>
+  <polygon points="1920,1358 1440,1358 1920,878" fill="url(#crimsonGrad)"/>
+  <polygon points="1460,1358 1400,1358 1920,838 1920,898" fill="url(#bronzeGrad)"/>
+
+  <!-- Inner Border Frame -->
+  <rect x="70" y="70" width="1780" height="1218" fill="none" stroke="#7f1d1d" stroke-width="4"/>
+  <rect x="86" y="86" width="1748" height="1186" fill="none" stroke="url(#bronzeGrad)" stroke-width="2"/>
+
+  <!-- Sports Medal Icon (Bottom Left) -->
+  <g transform="translate(300, 1080)">
+    <circle cx="0" cy="0" r="62" fill="url(#bronzeGrad)" filter="drop-shadow(0 6px 12px rgba(0,0,0,0.18))"/>
+    <circle cx="0" cy="0" r="52" fill="#7f1d1d"/>
+    <polygon points="0,-22 6,-6 22,-6 10,4 14,20 0,10 -14,20 -10,4 -22,-6 -6,-6" fill="url(#bronzeGrad)"/>
+    
+  </g>
+
+  <!-- Signatures -->
+  <line x1="560" y1="1130" x2="880" y2="1130" stroke="#b45309" stroke-width="1.5"/>
+  <line x1="1140" y1="1130" x2="1460" y2="1130" stroke="#b45309" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358">
+  <defs>
+    <linearGradient id="eqGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5d47a"/>
+      <stop offset="35%" stop-color="#dfb249"/>
+      <stop offset="60%" stop-color="#fff0aa"/>
+      <stop offset="100%" stop-color="#a37f22"/>
+    </linearGradient>
+    <linearGradient id="eqNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1b3d"/>
+      <stop offset="50%" stop-color="#142852"/>
+      <stop offset="100%" stop-color="#071228"/>
+    </linearGradient>
+    <filter id="eqDrop" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1358" fill="#fcfcf9"/>
+
+  <!-- Geometric Luxury Border -->
+  <rect x="40" y="40" width="1840" height="1278" fill="none" stroke="url(#eqGold)" stroke-width="6" rx="4"/>
+  <rect x="56" y="56" width="1808" height="1246" fill="none" stroke="#0b1b3d" stroke-width="3"/>
+  <rect x="68" y="68" width="1784" height="1222" fill="none" stroke="url(#eqGold)" stroke-width="1.5"/>
+
+  <!-- Modern Corner Accents -->
+  <g fill="url(#eqNavy)">
+    <polygon points="56,56 180,56 56,180"/>
+    <polygon points="190,56 210,56 56,210 56,190" fill="url(#eqGold)"/>
+    <polygon points="1864,56 1740,56 1864,180"/>
+    <polygon points="1730,56 1710,56 1864,210 1864,190" fill="url(#eqGold)"/>
+    <polygon points="56,1302 180,1302 56,1178"/>
+    <polygon points="190,1302 210,1302 56,1148 56,1168" fill="url(#eqGold)"/>
+    <polygon points="1864,1302 1740,1302 1864,1178"/>
+    <polygon points="1730,1302 1710,1302 1864,1148 1864,1168" fill="url(#eqGold)"/>
+  </g>
+
+  <!-- Top Center Header Crest: 4 Stars for 4 Quarters -->
+  <g transform="translate(960, 205)">
+    <g fill="url(#eqGold)">
+      <polygon points="-75,-70 -71,-58 -59,-58 -69,-50 -65,-38 -75,-46 -85,-38 -81,-50 -91,-58 -79,-58"/>
+      <polygon points="-25,-75 -21,-63 -9,-63 -19,-55 -15,-43 -25,-51 -35,-43 -31,-55 -41,-63 -29,-63"/>
+      <polygon points="25,-75 29,-63 41,-63 31,-55 35,-43 25,-51 15,-43 19,-55 9,-63 21,-63"/>
+      <polygon points="75,-70 79,-58 91,-58 81,-50 85,-38 75,-46 65,-38 69,-50 59,-58 71,-58"/>
+    </g>
+    <line x1="-300" y1="58" x2="300" y2="58" stroke="url(#eqGold)" stroke-width="2"/>
+  </g>
+
+  <!-- Sapphire Navy Award Banner (y: 395) -->
+  <g transform="translate(960, 395)" filter="url(#eqDrop)">
+    <path d="M-500,-36 L-545,0 L-500,36 L-455,36 L-455,-36 Z" fill="#071228"/>
+    <path d="M500,-36 L545,0 L500,36 L455,36 L455,-36 Z" fill="#071228"/>
+    <rect x="-470" y="-36" width="940" height="72" rx="4" fill="url(#eqNavy)" stroke="url(#eqGold)" stroke-width="2.5"/>
+    <rect x="-462" y="-28" width="924" height="56" rx="2" fill="none" stroke="url(#eqGold)" stroke-width="1" opacity="0.7"/>
+  </g>
+
+  <!-- Recipient Underline Accent -->
+  <line x1="500" y1="670" x2="1420" y2="670" stroke="url(#eqGold)" stroke-width="2"/>
+
+  <!-- Left Rosette Badge -->
+  <g transform="translate(220, 950)" filter="url(#eqDrop)">
+    <circle cx="0" cy="0" r="70" fill="url(#eqGold)"/>
+    <circle cx="0" cy="0" r="58" fill="#0b1b3d"/>
+    <polygon points="0,-22 6,-6 22,-6 9,4 14,20 0,10 -14,20 -9,4 -22,-6 -6,-6" fill="url(#eqGold)"/>
+  </g>
+
+  <!-- Signatures: Clean Straight Lines -->
+  <g transform="translate(460, 1180)">
+    <line x1="-150" y1="0" x2="150" y2="0" stroke="#0b1b3d" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(1460, 1180)">
+    <line x1="-150" y1="0" x2="150" y2="0" stroke="#0b1b3d" stroke-width="1.8"/>
+  </g>
+</svg>

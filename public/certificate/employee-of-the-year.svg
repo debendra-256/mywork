@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358">
+  <defs>
+    <linearGradient id="eyGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6d365"/>
+      <stop offset="30%" stop-color="#fda085"/>
+      <stop offset="50%" stop-color="#dfba73"/>
+      <stop offset="80%" stop-color="#c59b27"/>
+      <stop offset="100%" stop-color="#9a7b1c"/>
+    </linearGradient>
+    <linearGradient id="eyGoldLight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#dfba73"/>
+      <stop offset="50%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#c59b27"/>
+    </linearGradient>
+    <linearGradient id="eyNavyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f224a"/>
+      <stop offset="50%" stop-color="#142c5f"/>
+      <stop offset="100%" stop-color="#091530"/>
+    </linearGradient>
+    <linearGradient id="eyRedRibbon" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <filter id="eyShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1358" fill="#fdfcf8"/>
+
+  <!-- Outer Double Gold Frame -->
+  <rect x="36" y="36" width="1848" height="1286" fill="none" stroke="url(#eyGoldGrad)" stroke-width="8" rx="4"/>
+  <rect x="52" y="52" width="1816" height="1254" fill="none" stroke="#0f224a" stroke-width="2"/>
+  <rect x="62" y="62" width="1796" height="1234" fill="none" stroke="url(#eyGoldLight)" stroke-width="2.5"/>
+
+  <!-- Top-Left Elegant Navy & Gold Corner Swirls -->
+  <path d="M36,36 L420,36 C340,120 200,240 36,440 Z" fill="url(#eyNavyGrad)"/>
+  <path d="M420,36 C360,110 230,225 36,440" fill="none" stroke="url(#eyGoldGrad)" stroke-width="12"/>
+  <path d="M450,36 C390,115 250,240 36,470" fill="none" stroke="url(#eyGoldLight)" stroke-width="4"/>
+
+  <!-- Bottom-Right Elegant Navy & Gold Corner Swirls -->
+  <path d="M1884,1322 L1500,1322 C1580,1238 1720,1118 1884,918 Z" fill="url(#eyNavyGrad)"/>
+  <path d="M1500,1322 C1560,1248 1690,1133 1884,918" fill="none" stroke="url(#eyGoldGrad)" stroke-width="12"/>
+  <path d="M1470,1322 C1530,1243 1670,1118 1884,888" fill="none" stroke="url(#eyGoldLight)" stroke-width="4"/>
+
+  <!-- Left Side Rosette Gold Medallion with Red Ribbons -->
+  <g transform="translate(200, 580)" filter="url(#eyShadow)">
+    <path d="M-40,60 L-70,240 L-25,205 L10,240 L-10,60 Z" fill="url(#eyRedRibbon)"/>
+    <path d="M10,60 L-10,240 L25,205 L70,240 L40,60 Z" fill="url(#eyRedRibbon)"/>
+    <circle cx="0" cy="0" r="95" fill="url(#eyGoldGrad)"/>
+    <circle cx="0" cy="0" r="82" fill="#0f224a"/>
+    <circle cx="0" cy="0" r="74" fill="url(#eyGoldLight)"/>
+    <polygon points="0,-22 6,-6 22,-6 9,4 14,20 0,10 -14,20 -9,4 -22,-6 -6,-6" fill="#0f224a"/>
+  </g>
+
+  <!-- Top Center Laurel Wreath -->
+  <g transform="translate(960, 220)">
+    <path d="M-280,30 C-270,-30 -220,-80 -140,-95 C-155,-70 -160,-35 -145,5 C-190,-10 -240,-10 -280,30 Z" fill="url(#eyGoldGrad)" opacity="0.9"/>
+    <path d="M280,30 C270,-30 220,-80 140,-95 C155,-70 160,-35 145,5 C190,-10 240,-10 280,30 Z" fill="url(#eyGoldGrad)" opacity="0.9"/>
+    <line x1="-320" y1="52" x2="320" y2="52" stroke="url(#eyGoldGrad)" stroke-width="2"/>
+  </g>
+
+  <!-- Navy Award Ribbon Banner Across Center -->
+  <g transform="translate(960, 395)" filter="url(#eyShadow)">
+    <path d="M-450,-35 L-480,0 L-450,35 L-410,35 L-410,-35 Z" fill="#091530"/>
+    <path d="M450,-35 L480,0 L450,35 L410,35 L410,-35 Z" fill="#091530"/>
+    <rect x="-420" y="-35" width="840" height="70" rx="4" fill="url(#eyNavyGrad)" stroke="url(#eyGoldLight)" stroke-width="2.5"/>
+  </g>
+
+  <!-- Recipient Underline Accent -->
+  <line x1="480" y1="670" x2="1440" y2="670" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Bottom Center Gold Stars Accent -->
+  <g transform="translate(960, 1175)">
+    <polygon points="0,-18 4,-6 16,-6 6,2 10,14 0,6 -10,14 -6,2 -16,-6 -4,-6" fill="url(#eyGoldGrad)"/>
+    <polygon points="-35,-14 -32,-4 -22,-4 -30,2 -27,12 -35,6 -43,12 -40,2 -48,-4 -38,-4" fill="url(#eyGoldGrad)"/>
+    <polygon points="35,-14 38,-4 48,-4 40,2 43,12 35,6 27,12 30,2 22,-4 32,-4" fill="url(#eyGoldGrad)"/>
+  </g>
+
+  <!-- Signatures: Clean Straight Lines -->
+  <g transform="translate(360, 1150)">
+    <line x1="-140" y1="0" x2="140" y2="0" stroke="#0f224a" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(1500, 1150)">
+    <line x1="-160" y1="0" x2="160" y2="0" stroke="#0f224a" stroke-width="1.5"/>
+  </g>
+</svg>

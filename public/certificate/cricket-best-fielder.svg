@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358">
+  <defs>
+    <linearGradient id="fldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fae29c"/>
+      <stop offset="35%" stop-color="#dfb249"/>
+      <stop offset="60%" stop-color="#fff4be"/>
+      <stop offset="100%" stop-color="#b4821a"/>
+    </linearGradient>
+    <linearGradient id="fldBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="50%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <filter id="fldDrop" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1358" fill="#fcfdfa"/>
+
+  <!-- Frame Border -->
+  <rect x="36" y="36" width="1848" height="1286" fill="none" stroke="url(#fldGold)" stroke-width="8" rx="6"/>
+  <rect x="52" y="52" width="1816" height="1254" fill="none" stroke="#1e3a8a" stroke-width="3"/>
+  <rect x="64" y="64" width="1792" height="1230" fill="none" stroke="url(#fldGold)" stroke-width="2"/>
+
+  <!-- Top Center Header Crest -->
+  <g transform="translate(960, 195)">
+    <g fill="url(#fldGold)" transform="translate(0, -65)">
+      <polygon points="0,-24 5,-8 22,-8 8,2 14,18 0,8 -14,18 -8,2 -22,-8 -5,-8"/>
+      <polygon points="-50,-18 -46,-6 -34,-6 -44,2 -40,14 -50,6 -60,14 -56,2 -66,-6 -54,-6"/>
+      <polygon points="50,-18 54,-6 66,-6 56,2 60,14 50,6 40,14 44,2 34,-6 46,-6"/>
+    </g>
+    <line x1="-320" y1="58" x2="320" y2="58" stroke="url(#fldGold)" stroke-width="2"/>
+  </g>
+
+  <!-- Blue & Gold Ribbon Banner for Award Title -->
+  <g transform="translate(960, 395)" filter="url(#fldDrop)">
+    <path d="M-500,-36 L-545,0 L-500,36 L-455,36 L-455,-36 Z" fill="#0f172a"/>
+    <path d="M500,-36 L545,0 L500,36 L455,36 L455,-36 Z" fill="#0f172a"/>
+    <rect x="-470" y="-36" width="940" height="72" rx="4" fill="url(#fldBlue)" stroke="url(#fldGold)" stroke-width="2.8"/>
+    <rect x="-462" y="-28" width="924" height="56" rx="2" fill="none" stroke="url(#fldGold)" stroke-width="1" opacity="0.8"/>
+  </g>
+
+  <!-- Recipient Underline Accent -->
+  <line x1="480" y1="670" x2="1440" y2="670" stroke="url(#fldGold)" stroke-width="2"/>
+
+  <!-- Best Fielder Rosette Badge -->
+  <g transform="translate(220, 940)" filter="url(#fldDrop)">
+    <circle cx="0" cy="0" r="74" fill="url(#fldGold)"/>
+    <circle cx="0" cy="0" r="62" fill="#1e3a8a"/>
+    <polygon points="0,-24 7,-7 25,-7 11,4 16,21 0,11 -16,21 -11,4 -25,-7 -7,-7" fill="url(#fldGold)"/>
+  </g>
+
+  <!-- Signatures: Clean Straight Lines -->
+  <g transform="translate(480, 1190)">
+    <line x1="-160" y1="0" x2="160" y2="0" stroke="#1e3a8a" stroke-width="2"/>
+  </g>
+  <g transform="translate(1440, 1190)">
+    <line x1="-160" y1="0" x2="160" y2="0" stroke="#1e3a8a" stroke-width="2"/>
+  </g>
+</svg>

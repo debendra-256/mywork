@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dfba73"/>
+      <stop offset="35%" stop-color="#c59b27"/>
+      <stop offset="70%" stop-color="#f3e5ab"/>
+      <stop offset="100%" stop-color="#9a7b1c"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a192f"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <pattern id="guilloche" width="120" height="120" patternUnits="userSpaceOnUse" opacity="0.035">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#1e3a8a" stroke-width="1"/>
+      <circle cx="60" cy="60" r="35" fill="none" stroke="#c59b27" stroke-width="1"/>
+      <path d="M0,60 Q30,0 60,60 T120,60" fill="none" stroke="#1e3a8a" stroke-width="0.8"/>
+      <path d="M60,0 Q120,30 60,60 T60,120" fill="none" stroke="#c59b27" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1920" height="1358" fill="#fdfcf7"/>
+  <rect width="1920" height="1358" fill="url(#guilloche)"/>
+
+  <!-- Outer Navy Frame -->
+  <rect x="40" y="40" width="1840" height="1278" fill="none" stroke="#0a192f" stroke-width="16" rx="8"/>
+  <rect x="62" y="62" width="1796" height="1234" fill="none" stroke="url(#goldGrad)" stroke-width="4"/>
+  <rect x="74" y="74" width="1772" height="1210" fill="none" stroke="#0a192f" stroke-width="1.5"/>
+
+  <!-- Inner Elegant Border -->
+  <rect x="110" y="110" width="1700" height="1138" fill="none" stroke="url(#goldGrad)" stroke-width="2.5" stroke-dasharray="16, 6"/>
+
+  <!-- Ornate Corner Decorations -->
+  <!-- Top-Left -->
+  <g transform="translate(48, 48)">
+    <path d="M0,0 L120,0 L120,16 L16,16 L16,120 L0,120 Z" fill="url(#goldGrad)"/>
+    <path d="M30,30 L90,30 L90,36 L36,36 L36,90 L30,90 Z" fill="#0a192f"/>
+    <circle cx="48" cy="48" r="7" fill="url(#goldGrad)"/>
+    <path d="M20,60 Q50,50 60,20 Q70,50 100,60 Q70,70 60,100 Q50,70 20,60" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  </g>
+  <!-- Top-Right -->
+  <g transform="translate(1872, 48) scale(-1, 1)">
+    <path d="M0,0 L120,0 L120,16 L16,16 L16,120 L0,120 Z" fill="url(#goldGrad)"/>
+    <path d="M30,30 L90,30 L90,36 L36,36 L36,90 L30,90 Z" fill="#0a192f"/>
+    <circle cx="48" cy="48" r="7" fill="url(#goldGrad)"/>
+    <path d="M20,60 Q50,50 60,20 Q70,50 100,60 Q70,70 60,100 Q50,70 20,60" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  </g>
+  <!-- Bottom-Left -->
+  <g transform="translate(48, 1310) scale(1, -1)">
+    <path d="M0,0 L120,0 L120,16 L16,16 L16,120 L0,120 Z" fill="url(#goldGrad)"/>
+    <path d="M30,30 L90,30 L90,36 L36,36 L36,90 L30,90 Z" fill="#0a192f"/>
+    <circle cx="48" cy="48" r="7" fill="url(#goldGrad)"/>
+    <path d="M20,60 Q50,50 60,20 Q70,50 100,60 Q70,70 60,100 Q50,70 20,60" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  </g>
+  <!-- Bottom-Right -->
+  <g transform="translate(1872, 1310) scale(-1, -1)">
+    <path d="M0,0 L120,0 L120,16 L16,16 L16,120 L0,120 Z" fill="url(#goldGrad)"/>
+    <path d="M30,30 L90,30 L90,36 L36,36 L36,90 L30,90 Z" fill="#0a192f"/>
+    <circle cx="48" cy="48" r="7" fill="url(#goldGrad)"/>
+    <path d="M20,60 Q50,50 60,20 Q70,50 100,60 Q70,70 60,100 Q50,70 20,60" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  </g>
+
+  <!-- Golden Crest / Medallion (Left side / seal area) -->
+  <g transform="translate(230, 1080)">
+    <!-- Ribbons -->
+    <path d="M-28,40 L-42,120 L0,98 L42,120 L28,40 Z" fill="#991b1b" opacity="0.95"/>
+    <path d="M-28,40 L-42,120 L-15,104 L0,98 Z" fill="#7f1d1d"/>
+    <!-- Medallion -->
+    <circle cx="0" cy="0" r="64" fill="url(#goldGrad)" filter="drop-shadow(0 6px 12px rgba(0,0,0,0.18))"/>
+    <circle cx="0" cy="0" r="56" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="6,3"/>
+    <circle cx="0" cy="0" r="48" fill="#0a192f"/>
+    <circle cx="0" cy="0" r="44" fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
+    <!-- Star & Laurel -->
+    <path d="M0,-24 L6,-8 L22,-8 L10,2 L14,18 L0,8 L-14,18 L-10,2 L-22,-8 L-6,-8 Z" fill="url(#goldGrad)"/>
+    
+  </g>
+
+  <!-- Signature Baseline Accents -->
+  <line x1="420" y1="1130" x2="740" y2="1130" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="1180" y1="1130" x2="1500" y2="1130" stroke="#94a3b8" stroke-width="1.5"/>
+</svg>

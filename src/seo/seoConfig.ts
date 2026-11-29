@@ -55,6 +55,41 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
+  // CERTIFICATE GENERATOR
+  'certificate-generator': {
+    title: 'Free Certificate Generator – Create, Edit & Download in HD | ImgMojo',
+    description:
+      'Design, edit, and download professional certificates in HD. Choose academic diplomas, appreciation awards, or training certificates. Add custom logos, watermarks, and export to Ultra HD PNG or printable PDF.',
+    keywords:
+      'certificate generator, free certificate maker, online certificate generator, certificate of appreciation, diploma maker, create certificate online, certificate watermark, download certificate in hd, certificate templates, ImgMojo',
+    canonical: `${BASE_URL}/certificate-generator`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: 'Free Certificate Generator – Create, Edit & Download in HD | ImgMojo',
+    ogDescription:
+      'Design and customize professional certificates online for free. Add logos, watermarks, and download in crystal clear HD PNG and printable PDF.',
+    ogImage: `${BASE_URL}/images/certificate-generator-og.png`,
+    ogImageWidth: '1200',
+    ogImageHeight: '630',
+    ogImageAlt: 'ImgMojo Certificate Generator Tool',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Free Certificate Generator – Create, Edit & Download in HD',
+    twitterDescription: 'Customize certificates with editable text, logos, watermarks, and download in Ultra HD.',
+    twitterImage: `${BASE_URL}/images/certificate-generator-og.png`,
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'Free Online Certificate Generator',
+      url: `${BASE_URL}/certificate-generator`,
+      description:
+        'Free online certificate generator with editable text fields, custom logo watermark, and HD PNG / PDF downloads.',
+      applicationCategory: 'DesignApplication',
+      operatingSystem: 'All',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+  },
+
   // UNLOCK PDF
   'unlock-pdf': {
     title: 'Unlock PDF – Free Online PDF Password Remover | ImgMojo',

@@ -1,7 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 
 const cookieName = 'imgmojo_admin'
-const sessionLifetimeSeconds = 60 * 60 * 24 * 7
+const sessionLifetimeSeconds = 20 * 60 // 20 minutes active session lifetime
 const failedAttempts = new Map()
 
 const DEFAULT_USER_ID = 'Imgmojo'
@@ -83,6 +83,12 @@ export default async function handler(request, response, env = process.env) {
   const config = getAdminConfig(env)
   if (request.method === 'GET') {
     const authenticated = isValidAdminSession(request, env)
+    if (authenticated) {
+      // Refresh active session for another 20 minutes
+      const expiresAt = Math.floor(Date.now() / 1000) + sessionLifetimeSeconds
+      const payload = Buffer.from(JSON.stringify({ userId: config.userId, expiresAt })).toString('base64url')
+      setSessionCookie(request, response, `${payload}.${sign(payload, env)}`, sessionLifetimeSeconds)
+    }
     return response.status(200).json({
       configured: true,
       authenticated,

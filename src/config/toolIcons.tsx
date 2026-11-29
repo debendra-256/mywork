@@ -1,7 +1,8 @@
-import { Bot, Download, Droplets, Eraser, FileArchive, IdCard, ImagePlus, Images, Instagram, Layers, LockOpen, MessageCircle, MonitorPlay, Network, Palette, PanelLeft, QrCode, ScanLine, Smile, Sparkles, Video, Wand2, Youtube, Zap } from 'lucide-react'
+import { Award, Bot, Download, Droplets, Eraser, FileArchive, IdCard, ImagePlus, Images, Instagram, Layers, LockOpen, MessageCircle, MonitorPlay, Network, Palette, PanelLeft, QrCode, ScanLine, Smile, Sparkles, Video, Wand2, Youtube, Zap } from 'lucide-react'
 import type { ToolIcon } from './ToolsConfig'
 
 const toolGlyphs: Record<ToolIcon, typeof Images> = {
+  award: Award,
   images: Images,
   youtube: Youtube,
   'image-plus': ImagePlus,
