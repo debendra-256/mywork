@@ -71,7 +71,7 @@ interface NavItem {
 }
 
 /** The top-bar navigation from the design: Home, Tools, Prompts, Resources, Pricing. */
-const NAV_SECTIONS: { id: string; label: string; href?: string; items?: NavItem[] }[] = [
+const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string; items?: NavItem[] }[] = [
   { id: 'home', label: 'Home', href: '/' },
   {
     id: 'tools',
@@ -122,7 +122,7 @@ const NAV_SECTIONS: { id: string; label: string; href?: string; items?: NavItem[
       { label: 'Creator dashboard', href: '/login', glyph: 'dashboard' },
     ],
   },
-  { id: 'get-emoji', label: 'GetEmoji', href: '/get-emoji' },
+  { id: 'get-emoji', label: 'GetEmoji', href: '/get-emoji', toolId: 'get-emoji' },
   { id: 'about', label: 'About Us', href: '/about' },
   { id: 'contact', label: 'Contact Us', href: '/contact' },
 ]
@@ -237,10 +237,13 @@ function TopMenu({ onJump, onFilter, signedIn }: { onJump?: (id: string) => void
     if (target) navigate(target)
   }
   return <div className="top-cats" ref={ref}>{NAV_SECTIONS.map((section) => {
-    if (!section.items) return <Link key={section.id} className="top-nav-link" to={section.href ?? '/'} onClick={() => setOpen(null)}>{section.label}</Link>
+    if (!section.items) {
+      if (section.toolId && !tools.has(section.toolId)) return null
+      return <Link key={section.id} className="top-nav-link" to={section.href ?? '/'} onClick={() => setOpen(null)}>{section.label}</Link>
+    }
     const items = section.items
       .map((item) => ({ item, tool: item.toolId ? tools.get(item.toolId) : undefined }))
-      .filter(({ item, tool }) => (item.label || tool) && (!tool || tool.enabled !== false))
+      .filter(({ item, tool }) => (item.toolId ? Boolean(tool && tool.enabled !== false) : Boolean(item.label)))
     if (!items.length) return null
     return <div className="top-cat" key={section.id}>
       <button type="button" className={`top-cat-btn ${open === section.id ? 'is-open' : ''}`} aria-expanded={open === section.id} onClick={() => setOpen(open === section.id ? null : section.id)}>{section.label}<ChevronDown size={14} /></button>
@@ -249,10 +252,18 @@ function TopMenu({ onJump, onFilter, signedIn }: { onJump?: (id: string) => void
           {TOOL_MEGA_GROUPS.map((group) => {
             const GroupIcon = group.icon
             const availableItems = group.items.filter((item) => {
-              const tool = item.toolId ? tools.get(item.toolId) : undefined
-              return !tool || tool.enabled !== false
+              if (!item.toolId) return true
+              const tool = tools.get(item.toolId)
+              return Boolean(tool && tool.enabled !== false)
             })
             if (!availableItems.length) return null
+            const firstAvailable = availableItems[0]
+            const firstTarget =
+              (firstAvailable.toolId ? tools.get(firstAvailable.toolId)?.href : undefined) ??
+              ('href' in firstAvailable ? firstAvailable.href : undefined)
+            const viewAllTarget = [...tools.values()].some((t) => t.href === group.viewAllHref)
+              ? group.viewAllHref
+              : firstTarget
             return (
               <div className={`mega-menu-column mega-col-${group.id}`} key={group.id}>
                 <div className="mega-menu-heading">
@@ -280,16 +291,18 @@ function TopMenu({ onJump, onFilter, signedIn }: { onJump?: (id: string) => void
                     )
                   })}
                 </div>
-                <button
-                  type="button"
-                  className="mega-menu-view-all"
-                  onClick={() => {
-                    setOpen(null)
-                    navigate(group.viewAllHref)
-                  }}
-                >
-                  View all <ArrowRight size={13} />
-                </button>
+                {viewAllTarget && (
+                  <button
+                    type="button"
+                    className="mega-menu-view-all"
+                    onClick={() => {
+                      setOpen(null)
+                      navigate(viewAllTarget)
+                    }}
+                  >
+                    View all <ArrowRight size={13} />
+                  </button>
+                )}
               </div>
             )
           })}
@@ -1864,6 +1877,15 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
 
 function SiteFooter() {
   const currentYear = new Date().getFullYear()
+  const { enabled: enabledTools } = useTools()
+  const enabledToolIds = new Set(enabledTools.map((tool) => tool.id))
+  const popularToolLinks = [
+    { id: 'shorts', to: '/shorts', label: 'YouTube Shorts' },
+    { id: 'poster', to: '/poster', label: 'Poster Maker' },
+    { id: 'collage', to: '/collage', label: 'Collage Studio' },
+    { id: 'compress-image', to: '/compress-image', label: 'Compress Image' },
+    { id: 'watermark-remover', to: '/watermark-remover', label: 'Watermark Remover' },
+  ].filter((item) => enabledToolIds.has(item.id))
   const telegramUrl = appConfig.community.telegramUrl || 'https://web.telegram.org/a/#-1004392723031'
   const instagramUrl = appConfig.community.instagramUrl || 'https://instagram.com/imgmojo'
   const facebookUrl = appConfig.community.facebookUrl || 'https://www.facebook.com/imgmojo'
@@ -1900,14 +1922,14 @@ function SiteFooter() {
             </div>
           </div>
 
-          <nav className="footer-col" aria-label="Creative Tools">
-            <strong>Popular Tools</strong>
-            <Link to="/shorts">YouTube Shorts</Link>
-            <Link to="/poster">Poster Maker</Link>
-            <Link to="/collage">Collage Studio</Link>
-            <Link to="/compress-image">Compress Image</Link>
-            <Link to="/watermark-remover">Watermark Remover</Link>          
-          </nav>
+          {popularToolLinks.length > 0 && (
+            <nav className="footer-col" aria-label="Creative Tools">
+              <strong>Popular Tools</strong>
+              {popularToolLinks.map((item) => (
+                <Link key={item.id} to={item.to}>{item.label}</Link>
+              ))}
+            </nav>
+          )}
 
           <nav className="footer-col" aria-label="Company">
             <strong>Company</strong>
@@ -5974,6 +5996,7 @@ export default function App() {
   }, [adminAuthenticated, bloggerConnected])
   const adminAllowed = adminAuthenticated
   const screenRecorderPage = pages.find((tool) => tool.id === 'screen-recorder')
-  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}<Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} /><Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
+  const certificateGeneratorEnabled = pages.some((tool) => tool.id === 'certificate-generator')
+  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
 }
 

@@ -8,12 +8,14 @@ import {
   Sparkles,
   Video,
 } from 'lucide-react'
+import { appConfig } from '../config/app.config'
 import { useTools } from '../config/toolSettings'
 import { ToolGlyph } from '../config/toolIcons'
 import { promptCatalog } from '../data/prompt-catalog'
 import { responsiveImage } from '../data/prompt-image'
+import { defaultSideMenus, type MenuItem, type SideMenuSection } from '../data/side-menus'
 import { useTrendingTodaySettings } from '../data/trending-today'
-import type { Prompt } from '../domain/prompt'
+import { promptTags, type Prompt } from '../domain/prompt'
 
 interface CategoryCardItem {
   id: string
@@ -21,6 +23,7 @@ interface CategoryCardItem {
   text: string
   tint: 'image' | 'video' | 'pdf' | 'generators' | 'utilities'
   toolId?: string
+  toolIds?: string[]
   href?: string
   toggleAll?: boolean
 }
@@ -32,6 +35,7 @@ const categories: CategoryCardItem[] = [
     text: 'Edit, enhance, convert & more',
     tint: 'image',
     toolId: 'collage',
+    toolIds: ['collage', 'poster', 'compress-image', 'image-resizer', 'image-converter', 'image-cropper', 'remove-object', 'watermark-remover', 'passport-photo', 'certificate-generator'],
   },
   {
     id: 'video',
@@ -39,6 +43,7 @@ const categories: CategoryCardItem[] = [
     text: 'Record, edit, compress & more',
     tint: 'video',
     toolId: 'shorts',
+    toolIds: ['shorts', 'screen-recorder'],
   },
   {
     id: 'pdf',
@@ -46,6 +51,7 @@ const categories: CategoryCardItem[] = [
     text: 'Merge, split, convert & more',
     tint: 'pdf',
     toolId: 'unlock-pdf',
+    toolIds: ['unlock-pdf'],
     href: '/unlock-pdf',
   },
   {
@@ -54,6 +60,7 @@ const categories: CategoryCardItem[] = [
     text: 'QR, text, images & more',
     tint: 'generators',
     toolId: 'qr-code',
+    toolIds: ['qr-code', 'prompt-generator', 'emoji-text', 'fakechat', 'certificate-generator'],
   },
   {
     id: 'utilities',
@@ -69,6 +76,207 @@ const POLITICAL_FALLBACK_PROMPTS = promptCatalog.filter(
     p.category.toLowerCase().includes('politic') ||
     (p.hashtags ?? []).some((h) => h.toLowerCase().includes('politic'))
 )
+
+const TRENDING_EVENT_LEAD_DAYS = 5
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+const MONTH_INDEX: Record<string, number> = {
+  jan: 0, january: 0,
+  feb: 1, february: 1,
+  mar: 2, march: 2,
+  apr: 3, april: 3,
+  may: 4,
+  jun: 5, june: 5,
+  jul: 6, july: 6,
+  aug: 7, august: 7,
+  sep: 8, sept: 8, september: 8,
+  oct: 9, october: 9,
+  nov: 10, november: 10,
+  dec: 11, december: 11,
+}
+
+function loadMenuSections(): SideMenuSection[] {
+  try {
+    const stored =
+      typeof window === 'undefined' ? null : window.localStorage.getItem(appConfig.storage.sideMenusKey)
+    if (!stored) return defaultSideMenus
+    const parsed = JSON.parse(stored) as SideMenuSection[]
+    if (
+      Array.isArray(parsed) &&
+      parsed.length > 0 &&
+      parsed.every((section) => section.id && section.title && Array.isArray(section.items))
+    ) {
+      return parsed
+    }
+  } catch {
+    /* Fall back to shipped menus if storage is unavailable or invalid. */
+  }
+  return defaultSideMenus
+}
+
+function parseEventTiming(timing?: string): { year?: number; month: number; day: number } | null {
+  const clean = (timing ?? '').trim()
+  if (!clean) return null
+
+  // ISO format: YYYY-MM-DD or YYYY/MM/DD
+  const iso = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/)
+  if (iso) {
+    return { year: Number(iso[1]), month: Number(iso[2]) - 1, day: Number(iso[3]) }
+  }
+
+  // Day Month [Year]: e.g. "26 January", "8 March", "23rd April 2026"
+  const dayFirst = clean.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-zA-Z]+)(?:[,\s]+(\d{4}))?$/i)
+  if (dayFirst) {
+    const month = MONTH_INDEX[dayFirst[2].toLowerCase()]
+    if (month !== undefined) {
+      return {
+        year: dayFirst[3] ? Number(dayFirst[3]) : undefined,
+        month,
+        day: Number(dayFirst[1]),
+      }
+    }
+  }
+
+  // Month Day [Year]: e.g. "April 23", "December 25, 2026"
+  const monthFirst = clean.match(/^([a-zA-Z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:[,\s]+(\d{4}))?$/i)
+  if (monthFirst) {
+    const month = MONTH_INDEX[monthFirst[1].toLowerCase()]
+    if (month !== undefined) {
+      return {
+        year: monthFirst[3] ? Number(monthFirst[3]) : undefined,
+        month,
+        day: Number(monthFirst[2]),
+      }
+    }
+  }
+
+  // Numeric DD/MM[/YYYY] or DD-MM[-YYYY]
+  const numeric = clean.match(/^(\d{1,2})[-/](\d{1,2})(?:[-/](\d{4}))?$/)
+  if (numeric) {
+    let day = Number(numeric[1])
+    let month = Number(numeric[2])
+    if (day <= 12 && month > 12) {
+      ;[day, month] = [month, day]
+    }
+    return {
+      year: numeric[3] ? Number(numeric[3]) : undefined,
+      month: month - 1,
+      day,
+    }
+  }
+
+  return null
+}
+
+function isValidCalendarDate(year: number, month: number, day: number): boolean {
+  if (month < 0 || month > 11 || day < 1 || day > 31) return false
+  const d = new Date(Date.UTC(year, month, day))
+  return d.getUTCFullYear() === year && d.getUTCMonth() === month && d.getUTCDate() === day
+}
+
+function getDaysUntilEventTiming(timing: string | undefined, now: Date): number | null {
+  const parsed = parseEventTiming(timing)
+  if (!parsed) return null
+
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  const candidateYears =
+    parsed.year !== undefined ? [parsed.year] : [now.getFullYear(), now.getFullYear() + 1]
+
+  let bestDiff: number | null = null
+  for (const year of candidateYears) {
+    if (!isValidCalendarDate(year, parsed.month, parsed.day)) continue
+    const targetUtc = Date.UTC(year, parsed.month, parsed.day)
+    const diffDays = Math.round((targetUtc - todayUtc) / MS_PER_DAY)
+    if (diffDays >= 0 && diffDays <= TRENDING_EVENT_LEAD_DAYS) {
+      if (bestDiff === null || diffDays < bestDiff) {
+        bestDiff = diffDays
+      }
+    }
+  }
+  return bestDiff
+}
+
+function normalizeHashtagKey(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+function getEventHashtagKeys(item: MenuItem): string[] {
+  const keys = new Set<string>()
+  const add = (raw: string) => {
+    const key = normalizeHashtagKey(raw)
+    if (key.length >= 3) keys.add(key)
+  }
+
+  add(item.name)
+  for (const part of item.name.split(/[/&,|]+/)) {
+    const trimmed = part.trim()
+    if (!trimmed) continue
+    add(trimmed)
+    const stripped = trimmed.replace(/^(?:international|national|world)\s+/i, '').trim()
+    if (stripped && stripped !== trimmed) add(stripped)
+  }
+
+  return [...keys]
+}
+
+function tagMatchesEventKeys(rawTag: string, eventKeys: string[]): boolean {
+  const norm = normalizeHashtagKey(rawTag)
+  if (!norm) return false
+  if (eventKeys.includes(norm)) return true
+
+  // Also match festive variants like #HappyDiwali, #RepublicDay2026, #MerryChristmasPoster
+  let core = norm.replace(/^(?:happy|shubh|merry|jai)/, '')
+  let prev = ''
+  while (core !== prev) {
+    prev = core
+    core = core.replace(
+      /(?:20\d{2}|posters?|wishes|greetings?|special|status|banners?|prompts?|celebrations?|festival)$/,
+      ''
+    )
+  }
+  return Boolean(core) && eventKeys.includes(core)
+}
+
+function getUpcomingEventPosts(
+  prompts: Prompt[],
+  menuSections: SideMenuSection[],
+  now: Date = new Date()
+): { posts: Prompt[]; eventNames: string[] } {
+  const upcomingItems = menuSections
+    .flatMap((section) => section.items)
+    .map((item) => ({ item, daysUntil: getDaysUntilEventTiming(item.timing, now) }))
+    .filter((entry): entry is { item: MenuItem; daysUntil: number } => entry.daysUntil !== null)
+    .sort((a, b) => a.daysUntil - b.daysUntil)
+
+  if (upcomingItems.length === 0) return { posts: [], eventNames: [] }
+
+  const posts: Prompt[] = []
+  const eventNames: string[] = []
+  const seen = new Set<string>()
+  for (const { item } of upcomingItems) {
+    if (posts.length >= 6) break
+    const eventKeys = getEventHashtagKeys(item)
+    if (eventKeys.length === 0) continue
+    let matchedForEvent = false
+    for (const p of prompts) {
+      if (posts.length >= 6) break
+      if (!p.image || seen.has(p.id)) continue
+      if (promptTags(p).some((tag) => tagMatchesEventKeys(tag, eventKeys))) {
+        seen.add(p.id)
+        posts.push(p)
+        matchedForEvent = true
+      }
+    }
+    if (matchedForEvent && !eventNames.includes(item.name)) {
+      eventNames.push(item.name)
+    }
+  }
+  return { posts, eventNames }
+}
 
 export function HomeLanding({
   onJump,
@@ -87,16 +295,34 @@ export function HomeLanding({
   const [showAll, setShowAll] = useState(false)
   const { utility, libraryMenu, feature } = useTools()
   const trendingSettings = useTrendingTodaySettings()
-  const allTools = [
-    ...utility,
-    ...libraryMenu.filter((tool) => tool.load || tool.href),
-    ...feature,
-  ]
+  const allTools = useMemo(
+    () => [
+      ...utility,
+      ...libraryMenu.filter((tool) => tool.load || tool.href),
+      ...feature,
+    ],
+    [utility, libraryMenu, feature]
+  )
 
-  // Trending Today displays Admin-selected posts first, then fills with Political hashtag posts in the same 6-slot strip area
-  const trendingPoliticalPosts = useMemo(() => {
+  // Trending Today prioritizes upcoming Event/Festival posters (within 5 days before date, matched by hashtag),
+  // then displays Admin-selected posts and fills with Political hashtag posts in the same 6-slot strip area
+  const { trendingPoliticalPosts, trendingEventLabel } = useMemo(() => {
     const result: Array<{ id: string; title: string; image?: string; imageAlt?: string; slug: string }> = []
     const seen = new Set<string>()
+
+    // 0. Upcoming Events / Festivals (within 5 days before event date) matched by hashtag
+    const promptPool = allPrompts.length > 0 ? allPrompts : politicalPrompts
+    const { posts: upcomingEventPosts, eventNames } = getUpcomingEventPosts(
+      promptPool,
+      loadMenuSections()
+    )
+    for (const p of upcomingEventPosts) {
+      if (result.length >= 6) break
+      if (p.image && !seen.has(p.id)) {
+        seen.add(p.id)
+        result.push(p)
+      }
+    }
 
     // 1. Admin-pinned post IDs (in exact admin order)
     for (const pinnedId of trendingSettings.postIds) {
@@ -142,17 +368,34 @@ export function HomeLanding({
       }
     }
 
-    return result.slice(0, 6)
+    return {
+      trendingPoliticalPosts: result.slice(0, 6),
+      trendingEventLabel: eventNames.join(', '),
+    }
   }, [allPrompts, politicalPrompts, trendingSettings])
+
+  const enabledToolIds = useMemo(() => new Set(allTools.map((tool) => tool.id)), [allTools])
+
+  const visibleCategories = useMemo(
+    () =>
+      categories.filter((category) => {
+        if (category.toggleAll) return allTools.length > 0
+        if (category.toolIds?.length) return category.toolIds.some((id) => enabledToolIds.has(id))
+        if (category.toolId) return enabledToolIds.has(category.toolId)
+        return true
+      }),
+    [allTools.length, enabledToolIds]
+  )
 
   const handleCategoryClick = (category: CategoryCardItem) => {
     if (category.toggleAll) {
       setShowAll((prev) => !prev)
       return
     }
-    if (category.toolId) {
-      onOpenTool(category.toolId)
-    } else if (category.href) {
+    const targetToolId = category.toolIds?.find((id) => enabledToolIds.has(id)) ?? category.toolId
+    if (targetToolId && enabledToolIds.has(targetToolId)) {
+      onOpenTool(targetToolId)
+    } else if (!category.toolId && category.href) {
       onNavigate(category.href)
     }
   }
@@ -321,7 +564,7 @@ export function HomeLanding({
         </div>
 
         <div className="landing-category-grid landing-category-grid-5">
-          {categories.map((category) => (
+          {visibleCategories.map((category) => (
             <button
               type="button"
               className={`landing-category-card cat-tint-${category.tint}`}
@@ -376,7 +619,9 @@ export function HomeLanding({
             <span className="trending-flame-icon" aria-hidden="true">
               🔥
             </span>
-            <span>Trending Today</span>
+            <span>
+              {trendingEventLabel ? `Trending Today (${trendingEventLabel})` : 'Trending Today'}
+            </span>
           </h3>
           <button
             type="button"

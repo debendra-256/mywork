@@ -28,7 +28,7 @@ export interface EffectiveTools {
 }
 
 const storageKey = 'promptseen:tools-config'
-const toolIcons: readonly ToolIcon[] = ['images', 'youtube', 'image-plus', 'video', 'qr-code', 'download', 'scan', 'layers', 'message', 'network', 'eraser', 'droplets', 'sparkles', 'wand', 'bot', 'monitor-play', 'zap', 'instagram', 'smile', 'palette', 'panel-left', 'id-card', 'file-archive']
+const toolIcons: readonly ToolIcon[] = ['images', 'youtube', 'image-plus', 'video', 'qr-code', 'download', 'scan', 'layers', 'message', 'network', 'eraser', 'droplets', 'sparkles', 'wand', 'bot', 'monitor-play', 'zap', 'instagram', 'smile', 'palette', 'panel-left', 'id-card', 'file-archive', 'lock-open', 'award']
 const idPattern = /^[a-z0-9][a-z0-9-]{1,47}$/
 const emptySettings: ToolSettings = { version: 1, overrides: {}, customTools: [] }
 
@@ -71,6 +71,7 @@ function readCachedSettings(): ToolSettings {
 let settings: ToolSettings = readCachedSettings()
 let status: 'idle' | 'loading' | 'ready' | 'error' = 'idle'
 let request: Promise<void> | null = null
+let revision = 0
 const listeners = new Set<() => void>()
 
 function notify() {
@@ -78,6 +79,7 @@ function notify() {
 }
 
 function commit(next: ToolSettings) {
+  revision += 1
   settings = next
   status = 'ready'
   try { window.localStorage.setItem(storageKey, JSON.stringify(next)) } catch { /* Settings still apply for this visit. */ }
@@ -95,6 +97,7 @@ const getStatus = () => status
 /** One small request per visit; the cached copy paints instantly on repeat visits. */
 export function ensureToolSettings() {
   if (request) return request
+  const startRevision = revision
   status = 'loading'
   notify()
   request = fetch('/api/tools-config', { headers: { Accept: 'application/json' }, cache: 'no-store' })
@@ -102,11 +105,15 @@ export function ensureToolSettings() {
       if (!response.ok) throw new Error(`Could not load tool settings (${response.status}).`)
       return normalizeToolSettings(await response.json())
     })
-    .then(commit)
+    .then((loaded) => {
+      if (revision === startRevision) commit(loaded)
+    })
     .catch(() => {
-      status = 'error'
+      if (revision === startRevision) {
+        status = 'error'
+        notify()
+      }
       request = null
-      notify()
     })
   return request
 }
@@ -159,6 +166,7 @@ export async function saveToolSettings(next: ToolSettings): Promise<ToolSettings
   const token = getBloggerAccessTokenIfAvailable()
   const response = await fetch('/api/tools-config', {
     method: 'PUT',
+    credentials: 'same-origin',
     // Password admins authenticate with the session cookie; Blogger admins also send their token.
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(normalizeToolSettings(next)),
