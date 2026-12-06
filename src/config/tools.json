@@ -8,7 +8,7 @@
       "path": "/certificate-generator",
       "href": "/certificate-generator",
       "icon": "award",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "unlock-pdf",
@@ -17,7 +17,7 @@
       "path": "/unlock-pdf",
       "href": "/unlock-pdf",
       "icon": "lock-open",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "screen-recorder",
@@ -26,7 +26,7 @@
       "path": "/Recorder",
       "href": "/Recorder",
       "icon": "monitor-play",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "qr-code",
@@ -35,7 +35,7 @@
       "path": "/qr-code",
       "href": "/qr-code",
       "icon": "qr-code",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "collage",
@@ -45,7 +45,7 @@
       "href": "/collage",
       "icon": "wand",
       "editorFonts": true,
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "compress-image",
@@ -54,7 +54,7 @@
       "path": "/compress-image",
       "href": "/compress-image",
       "icon": "file-archive",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "image-resizer",
@@ -63,7 +63,7 @@
       "path": "/image-resizer",
       "href": "/image-resizer",
       "icon": "image-plus",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "image-converter",
@@ -72,7 +72,7 @@
       "path": "/image-converter",
       "href": "/image-converter",
       "icon": "layers",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "image-cropper",
@@ -81,7 +81,7 @@
       "path": "/image-cropper",
       "href": "/image-cropper",
       "icon": "wand",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "shorts",
@@ -90,7 +90,7 @@
       "path": "/shorts",
       "href": "/shorts",
       "icon": "zap",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "poster",
@@ -100,7 +100,7 @@
       "href": "/poster",
       "icon": "sparkles",
       "editorFonts": true,
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "fakechat",
@@ -109,7 +109,7 @@
       "path": "/fakechat",
       "href": "/fakechat",
       "icon": "bot",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "get-emoji",
@@ -118,7 +118,7 @@
       "path": "/get-emoji",
       "href": "/get-emoji",
       "icon": "smile",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "emoji-text",
@@ -127,7 +127,7 @@
       "path": "/emoji-text",
       "href": "/emoji-text",
       "icon": "smile",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "remove-object",
@@ -136,7 +136,7 @@
       "path": "/remove-object",
       "href": "/remove-object",
       "icon": "eraser",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "watermark-remover",
@@ -145,7 +145,7 @@
       "path": "/watermark-remover",
       "href": "/watermark-remover",
       "icon": "droplets",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "mindcloud",
@@ -154,7 +154,7 @@
       "path": "/mindcloud",
       "href": "/mindcloud",
       "icon": "network",
-      "enabled": true,
+      "enabled": false,
       "menu": {
         "heading": "Mind Cloud",
         "mark": "M",
@@ -168,7 +168,7 @@
       "path": "/prompt-generator",
       "href": "/prompt-generator",
       "icon": "sparkles",
-      "enabled": true,
+      "enabled": false,
       "menu": {
         "heading": "Prompt Studio",
         "mark": "P",
@@ -182,7 +182,7 @@
       "path": "/passport-photo",
       "href": "/passport-photo",
       "icon": "id-card",
-      "enabled": true,
+      "enabled": false,
       "menu": {
         "heading": "Passport Photo",
         "mark": "P",
@@ -202,7 +202,7 @@
       "placement": "admin",
       "path": "/admin/elements",
       "icon": "scan",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "poster-splitter",
@@ -210,7 +210,7 @@
       "placement": "admin",
       "path": "/admin/poster-split",
       "icon": "layers",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "site-theme",
@@ -218,7 +218,7 @@
       "placement": "admin",
       "path": "/admin/themes",
       "icon": "palette",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "sidebar",
@@ -226,7 +226,7 @@
       "placement": "admin",
       "path": "/admin/sidebar",
       "icon": "panel-left",
-      "enabled": true
+      "enabled": false
     }
   ],
   "customTools": []
