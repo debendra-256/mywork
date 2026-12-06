@@ -1,9 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import { getBloggerAccessTokenIfAvailable } from '../data/blogger-auth'
 import {
   attachToolLoaders,
   initialToolsJson,
-  toolLoaders,
   type CustomToolJsonEntry,
   type ToolDefinition,
   type ToolIcon,
@@ -11,6 +9,8 @@ import {
   type ToolPlacement,
   type ToolsJsonFile,
 } from './ToolsConfig'
+
+export const TOOLS_CONFIG_PATH = 'src/config/tools.json'
 
 export type CustomTool = CustomToolJsonEntry
 export type ToolSettings = ToolsJsonFile
@@ -108,15 +108,6 @@ export function normalizeToolSettings(input: unknown): ToolSettings {
 let settings: ToolSettings = normalizeToolSettings(initialToolsJson)
 const listeners = new Set<() => void>()
 
-function notify() {
-  listeners.forEach((listener) => listener())
-}
-
-function commit(next: ToolSettings) {
-  settings = next
-  notify()
-}
-
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => {
@@ -125,27 +116,18 @@ function subscribe(listener: () => void) {
 }
 
 const getSettings = () => settings
-const getStatus = () => 'ready' as const
 
-// Sync in-memory state immediately if src/config/tools.json is updated on disk during Vite dev.
 if (import.meta.hot) {
   import.meta.hot.accept('./tools.json', (updated) => {
     if (updated?.default) {
-      commit(normalizeToolSettings(updated.default))
+      settings = normalizeToolSettings(updated.default)
+      listeners.forEach((listener) => listener())
     }
   })
 }
 
-export function ensureToolSettings() {
-  return Promise.resolve()
-}
-
 export function useToolSettings(): ToolSettings {
   return useSyncExternalStore(subscribe, getSettings, getSettings)
-}
-
-export function useToolSettingsStatus(): 'idle' | 'loading' | 'ready' | 'error' {
-  return useSyncExternalStore(subscribe, getStatus, getStatus)
 }
 
 export function mergeToolSettings(current: ToolSettings): EffectiveTools {
@@ -177,42 +159,6 @@ export function mergeToolSettings(current: ToolSettings): EffectiveTools {
 export function useTools(): EffectiveTools {
   const current = useToolSettings()
   return useMemo(() => mergeToolSettings(current), [current])
-}
-
-/** Default enabled state for bundled tools when resetting toggles. */
-export function defaultEnabledForTool(id: string): boolean {
-  return Boolean(toolLoaders[id])
-}
-
-/** Optimistic in-memory apply; saveToolSettings() writes directly to src/config/tools.json. */
-export function applyToolSettings(next: ToolSettings) {
-  commit(normalizeToolSettings(next))
-}
-
-/** Writes the full tools configuration directly to src/config/tools.json via Vite's local JSON writer. */
-export async function saveToolSettings(next: ToolSettings): Promise<ToolSettings> {
-  const token = getBloggerAccessTokenIfAvailable()
-  const payload = normalizeToolSettings(next)
-  const response = await fetch('/__tools-json-writer', {
-    method: 'PUT',
-    credentials: 'same-origin',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify(payload),
-  })
-  const contentType = response.headers.get('content-type') ?? ''
-  if (!contentType.includes('application/json')) {
-    throw new Error('JSON file writer is only available during local development (npm run dev). Toggle locally to update src/config/tools.json, then deploy.')
-  }
-  const result = (await response.json().catch(() => ({}))) as ToolSettings & { error?: string }
-  if (!response.ok) {
-    throw new Error(result.error || `Could not write src/config/tools.json (${response.status}).`)
-  }
-  const saved = normalizeToolSettings(result)
-  commit(saved)
-  return saved
 }
 
 export const bundledToolIds = new Set(initialToolsJson.tools.map((tool) => tool.id))

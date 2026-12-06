@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import trendingTodayJson from '../config/trending-today.json'
-import { getBloggerAccessTokenIfAvailable } from './blogger-auth'
+
+export const TRENDING_TODAY_CONFIG_PATH = 'src/config/trending-today.json'
 
 export interface TrendingTodayItemSnapshot {
   id: string
@@ -39,15 +40,6 @@ export function normalizeTrendingTodaySettings(input: unknown): TrendingTodaySet
 let currentSettings: TrendingTodaySettings = normalizeTrendingTodaySettings(trendingTodayJson)
 const listeners = new Set<() => void>()
 
-function notify() {
-  listeners.forEach((listener) => listener())
-}
-
-function commit(next: TrendingTodaySettings) {
-  currentSettings = next
-  notify()
-}
-
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => {
@@ -57,54 +49,15 @@ function subscribe(listener: () => void) {
 
 const getSettings = () => currentSettings
 
-// Sync in-memory state immediately if src/config/trending-today.json is updated on disk during Vite dev.
 if (import.meta.hot) {
   import.meta.hot.accept('../config/trending-today.json', (updated) => {
     if (updated?.default) {
-      commit(normalizeTrendingTodaySettings(updated.default))
+      currentSettings = normalizeTrendingTodaySettings(updated.default)
+      listeners.forEach((listener) => listener())
     }
   })
 }
 
-export function ensureTrendingTodaySettings() {
-  return Promise.resolve()
-}
-
 export function useTrendingTodaySettings(): TrendingTodaySettings {
   return useSyncExternalStore(subscribe, getSettings, getSettings)
-}
-
-/** Writes Trending Today settings directly to src/config/trending-today.json via Vite's local JSON writer. */
-export async function saveTrendingTodaySettings(next: TrendingTodaySettings): Promise<TrendingTodaySettings> {
-  const previous = currentSettings
-  const normalized = normalizeTrendingTodaySettings(next)
-  commit(normalized)
-  try {
-    const token = getBloggerAccessTokenIfAvailable()
-    const response = await fetch('/__trending-today-json-writer', {
-      method: 'PUT',
-      credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify(normalized),
-    })
-    const contentType = response.headers.get('content-type') ?? ''
-    if (!contentType.includes('application/json')) {
-      throw new Error(
-        'JSON file writer is only available during local development (npm run dev). Update Trending Today locally to write src/config/trending-today.json, then deploy.',
-      )
-    }
-    const result = (await response.json().catch(() => ({}))) as TrendingTodaySettings & { error?: string }
-    if (!response.ok) {
-      throw new Error(result.error || `Could not write src/config/trending-today.json (${response.status}).`)
-    }
-    const saved = normalizeTrendingTodaySettings(result)
-    commit(saved)
-    return saved
-  } catch (error) {
-    commit(previous)
-    throw error
-  }
 }

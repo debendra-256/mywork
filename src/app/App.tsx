@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type F
 import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, DatabaseBackup, Download, Facebook, FileText, Video, Flame, Headphones, Heart, Home, ImagePlus, Images, Instagram, KeyRound, Layers, LayoutDashboard, LayoutGrid, Linkedin, Lock, LockOpen, LogOut, Mail, Maximize2, Menu, MessageCircle, Move, Play, Plus, RotateCcw, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Store, Sun, Trash2, Twitter, Upload, X, Zap, ZoomIn, ZoomOut } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { appConfig } from '../config/app.config'
-import { toolLoaders, type ToolDefinition, type ToolIcon } from '../config/ToolsConfig'
-import { ToolGlyph, toolIconNames } from '../config/toolIcons'
-import { applyToolSettings, defaultEnabledForTool, saveToolSettings, useToolSettings, useTools, type ToolSettings } from '../config/toolSettings'
+import { toolLoaders, type ToolDefinition } from '../config/ToolsConfig'
+import { ToolGlyph } from '../config/toolIcons'
+import { TOOLS_CONFIG_PATH, useToolSettings, useTools } from '../config/toolSettings'
 import { saveSiteTheme, useSiteTheme } from '../theme/siteTheme'
 import { useSidebarVisible } from '../tools/sidebar/sidebarSettings'
 import { themeList, type ThemeId } from '../theme/themes'
@@ -23,7 +23,7 @@ import { loadCustomerSession, redeemLicenseCode, signIn, signInWithProvider, sig
 import { loadSocialProviders, mountGoogleSignInButton, requestFacebookToken, type SocialProviderFlags } from '../data/social-login'
 import { WATERMARK_BENEFIT, productPrice, type StoreFeature, type StoreProduct, type StoreSnapshot } from '../domain/store'
 import { createMenuItemId, defaultSideMenus, type SideMenuSection } from '../data/side-menus'
-import { saveTrendingTodaySettings, useTrendingTodaySettings } from '../data/trending-today'
+import { TRENDING_TODAY_CONFIG_PATH, useTrendingTodaySettings } from '../data/trending-today'
 import { isPosterPrompt, promptLabels, promptTags, type Prompt } from '../domain/prompt'
 import { useInView, whenIdle } from './useInView'
 import { InfoPage, type InfoKind } from './InfoPage'
@@ -5101,43 +5101,23 @@ function AdminOverview({ prompts, blogStatus, bloggerConnected, onConnectBlogger
   const trendingSettings = useTrendingTodaySettings()
   const created = prompts.filter((item) => item.id.startsWith('local-') || item.id.startsWith('social-'))
   const recent = [...prompts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8)
-  const toggleTrendingToday = (prompt: Prompt) => {
+  return <><div className="admin-page-heading"><div><span className="admin-kicker">{appConfig.appName.toUpperCase()} / CREATOR STUDIO</span><h1>Welcome, {appConfig.adminDisplayName} <span>✳</span></h1><p>Here’s what’s happening in your prompt library.</p></div><div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}><Link to="/admin/trending-today" className="admin-secondary"><Flame size={15} /> Trending Today ({trendingSettings.postIds.length}/6)</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-primary"><Plus size={16} /> Create prompt</Link></div></div>{publishNotice?.publishedUrl && <div className="publish-success-banner"><Check size={17} /><span>Published to Blogger successfully.</span><a href={publishNotice.publishedUrl} target="_blank" rel="noreferrer">View post <ArrowUpRight size={13} /></a></div>}<div className="ai-settings-notice"><FileText size={16} /><span>Config files (edit manually &amp; upload): Tools <code>mywork/{TOOLS_CONFIG_PATH}</code> · Trending Today <code>mywork/{TRENDING_TODAY_CONFIG_PATH}</code></span></div><div className="admin-local-banner"><ShieldCheck size={17} /><span><strong>{bloggerConnected ? 'Blogger connected' : 'Blogger access'}</strong> — {bloggerConnected ? 'New prompts publish directly to Blogger; the public library reads published posts.' : 'Connect your Blogger account to publish posts and upload files to Google Drive.'}</span>{!bloggerConnected && <button type="button" className="admin-banner-connect-btn" onClick={() => void onConnectBlogger()} disabled={bloggerConnecting}><Sparkles size={13} /> {bloggerConnecting ? 'Connecting…' : 'Connect Blogger'}</button>}</div><section className="admin-stat-grid"><article className="admin-stat-card"><span>LIBRARY PROMPTS</span><strong>{prompts.length}</strong><small><i>↗</i> {bloggerConnected ? 'Includes Blogger posts' : 'Including sample content'}</small><div className="stat-icon violet"><Sparkles size={18} /></div></article><article className="admin-stat-card"><span>YOUR PROMPTS</span><strong>{created.length}</strong><small><i>↗</i> Created in this browser</small><div className="stat-icon green"><Plus size={19} /></div></article><article className="admin-stat-card"><span>CATEGORIES</span><strong>{promptCategories.length}</strong><small>Ready to organize prompts</small><div className="stat-icon yellow"><SlidersHorizontal size={18} /></div></article><article className="admin-stat-card"><span>BLOGGER CONNECTION</span><strong className={bloggerConnected ? 'status-connected' : 'status-waiting'}>{bloggerConnected ? 'Connected' : blogStatus === 'loading' ? 'Checking…' : 'Not connected'}</strong><small>{bloggerConnected ? 'Published posts are live' : 'Connect above to publish'}</small><div className="stat-icon blue"><ShieldCheck size={18} /></div></article></section><section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">YOUR CONTENT</span><h2>Recently added</h2></div><div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}><Link to="/admin/trending-today" className="admin-text-link"><Flame size={14} /> Manage Trending Today</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-text-link">Add a prompt <ArrowRight size={14} /></Link></div></div><div className="admin-table-scroll"><table className="prompts-table"><thead><tr><th>PROMPT</th><th>CATEGORY</th><th>TRENDING TODAY</th><th>DATE</th><th /></tr></thead><tbody>{recent.map((prompt) => {
     const isPinned = trendingSettings.postIds.includes(prompt.id) || trendingSettings.postIds.includes(prompt.slug)
-    const nextIds = isPinned
-      ? trendingSettings.postIds.filter((id) => id !== prompt.id && id !== prompt.slug)
-      : [prompt.id, ...trendingSettings.postIds].slice(0, 6)
-    const nextCustom = isPinned
-      ? trendingSettings.customItems.filter((c) => c.id !== prompt.id && c.slug !== prompt.slug)
-      : [
-          {
-            id: prompt.id,
-            title: prompt.title,
-            image: prompt.image || '/templates/lotus-parliament.png',
-            slug: prompt.slug,
-          },
-          ...trendingSettings.customItems.filter((c) => c.id !== prompt.id && c.slug !== prompt.slug),
-        ].slice(0, 12)
-    void saveTrendingTodaySettings({
-      ...trendingSettings,
-      postIds: nextIds,
-      customItems: nextCustom,
-    }).catch(() => { /* Reverts automatically if local JSON writer is unavailable. */ })
-  }
-  return <><div className="admin-page-heading"><div><span className="admin-kicker">{appConfig.appName.toUpperCase()} / CREATOR STUDIO</span><h1>Welcome, {appConfig.adminDisplayName} <span>✳</span></h1><p>Here’s what’s happening in your prompt library.</p></div><div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}><Link to="/admin/trending-today" className="admin-secondary"><Flame size={15} /> Trending Today ({trendingSettings.postIds.length}/6)</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-primary"><Plus size={16} /> Create prompt</Link></div></div>{publishNotice?.publishedUrl && <div className="publish-success-banner"><Check size={17} /><span>Published to Blogger successfully.</span><a href={publishNotice.publishedUrl} target="_blank" rel="noreferrer">View post <ArrowUpRight size={13} /></a></div>}<div className="admin-local-banner"><ShieldCheck size={17} /><span><strong>{bloggerConnected ? 'Blogger connected' : 'Blogger access'}</strong> — {bloggerConnected ? 'New prompts publish directly to Blogger; the public library reads published posts.' : 'Connect your Blogger account to publish posts and upload files to Google Drive.'}</span>{!bloggerConnected && <button type="button" className="admin-banner-connect-btn" onClick={() => void onConnectBlogger()} disabled={bloggerConnecting}><Sparkles size={13} /> {bloggerConnecting ? 'Connecting…' : 'Connect Blogger'}</button>}</div><section className="admin-stat-grid"><article className="admin-stat-card"><span>LIBRARY PROMPTS</span><strong>{prompts.length}</strong><small><i>↗</i> {bloggerConnected ? 'Includes Blogger posts' : 'Including sample content'}</small><div className="stat-icon violet"><Sparkles size={18} /></div></article><article className="admin-stat-card"><span>YOUR PROMPTS</span><strong>{created.length}</strong><small><i>↗</i> Created in this browser</small><div className="stat-icon green"><Plus size={19} /></div></article><article className="admin-stat-card"><span>CATEGORIES</span><strong>{promptCategories.length}</strong><small>Ready to organize prompts</small><div className="stat-icon yellow"><SlidersHorizontal size={18} /></div></article><article className="admin-stat-card"><span>BLOGGER CONNECTION</span><strong className={bloggerConnected ? 'status-connected' : 'status-waiting'}>{bloggerConnected ? 'Connected' : blogStatus === 'loading' ? 'Checking…' : 'Not connected'}</strong><small>{bloggerConnected ? 'Published posts are live' : 'Connect above to publish'}</small><div className="stat-icon blue"><ShieldCheck size={18} /></div></article></section><section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">YOUR CONTENT</span><h2>Recently added</h2></div><div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}><Link to="/admin/trending-today" className="admin-text-link"><Flame size={14} /> Manage Trending Today</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-text-link">Add a prompt <ArrowRight size={14} /></Link></div></div><div className="admin-table-scroll"><table className="prompts-table"><thead><tr><th>PROMPT</th><th>CATEGORY</th><th>TRENDING TODAY</th><th>DATE</th><th /></tr></thead><tbody>{recent.map((prompt) => {
-    const isPinned = trendingSettings.postIds.includes(prompt.id) || trendingSettings.postIds.includes(prompt.slug)
-    return <tr key={prompt.id}><td><div className="table-prompt">{prompt.image && <img src={prompt.image} alt="" />}<span><strong>{prompt.title}</strong><small>/{prompt.slug}</small></span></div></td><td><span className="table-category">{prompt.category}</span></td><td><button type="button" className={`admin-trending-pin-btn ${isPinned ? 'is-pinned' : ''}`} onClick={() => toggleTrendingToday(prompt)}><Flame size={13} /> {isPinned ? 'In Trending Today' : 'Set Trending Today'}</button></td><td>{new Date(`${prompt.createdAt.slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</td><td><Link to={`/prompt/${prompt.slug}`} className="table-open" aria-label={`Open ${prompt.title}`}><ArrowUpRight size={15} /></Link></td></tr>
-  })}</tbody></table></div></section><div className="admin-bottom-line"><span>{appConfig.appName} Admin <b>·</b> UI preview</span><Link to="/">Return to public site <ArrowUpRight size={13} /></Link></div></>
+    return <tr key={prompt.id}><td><div className="table-prompt">{prompt.image && <img src={prompt.image} alt="" />}<span><strong>{prompt.title}</strong><small>/{prompt.slug}</small></span></div></td><td><span className="table-category">{prompt.category}</span></td><td><Link to="/admin/trending-today" className={`admin-trending-pin-btn ${isPinned ? 'is-pinned' : ''}`}><Flame size={13} /> {isPinned ? 'In Trending Today' : 'Edit in config'}</Link></td><td>{new Date(`${prompt.createdAt.slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</td><td><Link to={`/prompt/${prompt.slug}`} className="table-open" aria-label={`Open ${prompt.title}`}><ArrowUpRight size={15} /></Link></td></tr>
+  })}</tbody></table></div></section><div className="admin-bottom-line"><span>{appConfig.appName} Admin <b>·</b> Config: <code>mywork/{TOOLS_CONFIG_PATH}</code></span><Link to="/">Return to public site <ArrowUpRight size={13} /></Link></div></>
 }
 
 function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
   const settings = useTrendingTodaySettings()
   const [filterMode, setFilterMode] = useState<'political' | 'all'>('political')
   const [search, setSearch] = useState('')
-  const [customTitle, setCustomTitle] = useState('')
-  const [customImage, setCustomImage] = useState('')
-  const [customSlug, setCustomSlug] = useState('')
-  const [notice, setNotice] = useState('')
-  const [error, setError] = useState('')
+  const [copiedKey, setCopiedKey] = useState('')
+
+  const copyText = (key: string, value: string) => {
+    void navigator.clipboard?.writeText(value)
+    setCopiedKey(key)
+    window.setTimeout(() => setCopiedKey((current) => (current === key ? '' : current)), 1800)
+  }
 
   const deduplicated = useMemo(
     () => deduplicatePrompts(prompts).filter((p) => Boolean(p.image) && !isPosterPrompt(p)),
@@ -5186,234 +5166,68 @@ function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
     )
   }, [filterMode, politicalOnly, deduplicated, search])
 
-  const persistTrending = (next: Parameters<typeof saveTrendingTodaySettings>[0], successMessage: string) => {
-    setError('')
-    setNotice('')
-    void saveTrendingTodaySettings(next)
-      .then(() => setNotice(successMessage))
-      .catch((reason) =>
-        setError(reason instanceof Error ? reason.message : 'Could not update src/config/trending-today.json.'),
-      )
-  }
-
-  const togglePost = (prompt: Prompt) => {
-    const isPinned = settings.postIds.includes(prompt.id) || settings.postIds.includes(prompt.slug)
-    const nextIds = isPinned
-      ? settings.postIds.filter((id) => id !== prompt.id && id !== prompt.slug)
-      : [prompt.id, ...settings.postIds.filter((id) => id !== prompt.id)].slice(0, 6)
-    const nextCustom = isPinned
-      ? settings.customItems.filter((c) => c.id !== prompt.id && c.slug !== prompt.slug)
-      : [
-          {
-            id: prompt.id,
-            title: prompt.title,
-            image: prompt.image || '/templates/lotus-parliament.png',
-            slug: prompt.slug,
-          },
-          ...settings.customItems.filter((c) => c.id !== prompt.id && c.slug !== prompt.slug),
-        ].slice(0, 12)
-    persistTrending(
-      {
-        ...settings,
-        postIds: nextIds,
-        customItems: nextCustom,
-      },
-      isPinned
-        ? `Removed “${prompt.title}” from Trending Today.`
-        : `Pinned “${prompt.title}” to Trending Today.`,
-    )
-  }
-
-  const movePinned = (index: number, direction: -1 | 1) => {
-    const target = index + direction
-    if (target < 0 || target >= settings.postIds.length) return
-    const nextIds = [...settings.postIds]
-    const [moved] = nextIds.splice(index, 1)
-    nextIds.splice(target, 0, moved)
-    persistTrending({ ...settings, postIds: nextIds }, 'Updated Trending Today slot order.')
-  }
-
-  const removePinnedId = (id: string) => {
-    const nextIds = settings.postIds.filter((item) => item !== id)
-    const nextCustom = settings.customItems.filter((item) => item.id !== id)
-    persistTrending({ ...settings, postIds: nextIds, customItems: nextCustom }, 'Removed post from Trending Today.')
-  }
-
-  const addCustomTrending = (event: FormEvent) => {
-    event.preventDefault()
-    setError('')
-    const cleanTitle = customTitle.trim()
-    const cleanImg = customImage.trim()
-    if (!cleanTitle || !cleanImg) {
-      setError('Enter both a post title and image URL.')
-      return
-    }
-    const slug =
-      customSlug
-        .trim()
-        .replace(/^\/prompt\//, '')
-        .replace(/^\/+/, '') ||
-      cleanTitle
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '')
-    const id = `custom-tt-${Date.now().toString(36)}`
-    const nextIds = [id, ...settings.postIds].slice(0, 6)
-    const nextCustom = [
-      { id, title: cleanTitle, image: cleanImg, slug },
-      ...settings.customItems,
-    ].slice(0, 12)
-    setCustomTitle('')
-    setCustomImage('')
-    setCustomSlug('')
-    persistTrending(
-      {
-        ...settings,
-        postIds: nextIds,
-        customItems: nextCustom,
-      },
-      `Added “${cleanTitle}” to Trending Today.`,
-    )
-  }
-
-  const resetToPoliticalAuto = () => {
-    persistTrending(
-      {
-        version: 1,
-        postIds: [],
-        customItems: [],
-        hashtag: 'Political',
-      },
-      'Reset to automatic Political hashtag posts.',
-    )
-  }
-
   return (
     <>
       <div className="admin-page-heading">
         <div>
           <span className="admin-kicker">{appConfig.appName.toUpperCase()} / TRENDING TODAY</span>
           <h1>Trending Today Posts</h1>
-          <p>Choose up to 6 posts to feature in the homepage Trending Today strip. Unfilled slots automatically show Political hashtag posts.</p>
+          <p>Configured manually in the JSON config file. Unfilled slots automatically show #{settings.hashtag} posts.</p>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
-          {settings.postIds.length > 0 && (
-            <button type="button" className="admin-secondary" onClick={resetToPoliticalAuto}>
-              <RotateCcw size={14} /> Reset to Auto (#Political)
-            </button>
-          )}
+          <button
+            type="button"
+            className="admin-secondary"
+            onClick={() => copyText('path', `mywork/${TRENDING_TODAY_CONFIG_PATH}`)}
+          >
+            {copiedKey === 'path' ? <Check size={14} /> : <Copy size={14} />}
+            {copiedKey === 'path' ? 'Path copied' : 'Copy config path'}
+          </button>
           <Link to="/" className="admin-secondary">
             <ArrowUpRight size={15} /> View site
           </Link>
         </div>
       </div>
 
-      {notice && <p className="menu-manager-message" role="status" style={{ marginBottom: '12px' }}>{notice}</p>}
-      {error && <p className="editor-error" role="alert" style={{ marginBottom: '12px' }}>{error}</p>}
+      <div className="menu-manager-notice">
+        <FileText size={16} />
+        <span>
+          <strong>Config file path:</strong> <code>mywork/{TRENDING_TODAY_CONFIG_PATH}</code> — update <code>postIds</code>, <code>customItems</code>, or <code>hashtag</code> in this file and upload/deploy.
+        </span>
+      </div>
 
       {/* LIVE 6-SLOT PREVIEW */}
       <section className="editor-panel" style={{ marginBottom: '18px' }}>
         <div className="editor-panel-heading">
           <div>
             <span className="admin-kicker">LIVE HOMEPAGE PREVIEW (6 SLOTS)</span>
-            <h2>🔥 Trending Today Strip ({pinnedItems.length} pinned by Admin)</h2>
+            <h2>🔥 Trending Today Strip ({pinnedItems.length} pinned in config)</h2>
           </div>
         </div>
         <div className="admin-trending-preview-grid">
-          {previewStrip.map((item, idx) => {
-            const pinnedIdx = settings.postIds.indexOf(item.id)
-            return (
-              <div key={item.id} className={`admin-trending-slot-card ${item.isAdminPinned ? 'is-pinned' : ''}`}>
-                <div className="admin-trending-slot-thumb">
-                  <img src={item.image} alt={item.title} loading="lazy" />
-                  <span className="admin-trending-slot-badge">
-                    #{idx + 1} · {item.isAdminPinned ? 'PINNED' : 'AUTO #POLITICAL'}
-                  </span>
-                </div>
-                <div className="admin-trending-slot-meta">
-                  <strong title={item.title}>{item.title}</strong>
-                  {item.isAdminPinned && (
-                    <div className="admin-trending-slot-actions">
-                      <button
-                        type="button"
-                        disabled={pinnedIdx <= 0}
-                        onClick={() => movePinned(pinnedIdx, -1)}
-                        title="Move left"
-                      >
-                        ←
-                      </button>
-                      <button
-                        type="button"
-                        disabled={pinnedIdx < 0 || pinnedIdx >= settings.postIds.length - 1}
-                        onClick={() => movePinned(pinnedIdx, 1)}
-                        title="Move right"
-                      >
-                        →
-                      </button>
-                      <button
-                        type="button"
-                        className="remove-slot-btn"
-                        onClick={() => removePinnedId(item.id)}
-                        title="Unpin"
-                      >
-                        <X size={13} /> Remove
-                      </button>
-                    </div>
-                  )}
-                </div>
+          {previewStrip.map((item, idx) => (
+            <div key={item.id} className={`admin-trending-slot-card ${item.isAdminPinned ? 'is-pinned' : ''}`}>
+              <div className="admin-trending-slot-thumb">
+                <img src={item.image} alt={item.title} loading="lazy" />
+                <span className="admin-trending-slot-badge">
+                  #{idx + 1} · {item.isAdminPinned ? 'PINNED' : `AUTO #${settings.hashtag.toUpperCase()}`}
+                </span>
               </div>
-            )
-          })}
+              <div className="admin-trending-slot-meta">
+                <strong title={item.title}>{item.title}</strong>
+                <small>ID: <code>{item.id}</code></small>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* ADD CUSTOM POST / IMAGE TO TRENDING TODAY */}
-      <section className="editor-panel" style={{ marginBottom: '18px' }}>
-        <div className="editor-panel-heading">
-          <div>
-            <span className="admin-kicker">CUSTOM SLOT</span>
-            <h2>Add Custom Post or Image to Trending Today</h2>
-          </div>
-        </div>
-        <form className="menu-create-form" onSubmit={addCustomTrending}>
-          <label className="editor-field">
-            Post Title
-            <input
-              value={customTitle}
-              onChange={(e) => setCustomTitle(e.target.value)}
-              placeholder="e.g. Political Campaign Greeting Poster"
-              required
-            />
-          </label>
-          <label className="editor-field">
-            Image URL
-            <input
-              value={customImage}
-              onChange={(e) => setCustomImage(e.target.value)}
-              placeholder="https://... or /templates/lotus-parliament.png"
-              required
-            />
-          </label>
-          <label className="editor-field">
-            Post Slug <span className="field-optional">OPTIONAL</span>
-            <input
-              value={customSlug}
-              onChange={(e) => setCustomSlug(e.target.value)}
-              placeholder="election-campaign-leadership-poster"
-            />
-          </label>
-          <button type="submit" className="admin-primary">
-            <Plus size={15} /> Pin to Trending Today
-          </button>
-        </form>
-      </section>
-
-      {/* SELECT FROM PUBLISHED BLOGGER & LIBRARY POSTS */}
+      {/* REFERENCE LIST OF PUBLISHED BLOGGER & LIBRARY POSTS */}
       <section className="admin-table-card">
         <div className="admin-table-head" style={{ flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <span className="admin-kicker">CHOOSE FROM LIBRARY</span>
-            <h2>Select Posts for Trending Today</h2>
+            <span className="admin-kicker">POST IDS FOR {TRENDING_TODAY_CONFIG_PATH.toUpperCase()}</span>
+            <h2>Library Posts Reference</h2>
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
             <button
@@ -5449,15 +5263,25 @@ function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
             <thead>
               <tr>
                 <th>POST</th>
-                <th>CATEGORY / TAGS</th>
-                <th>DATE</th>
-                <th>ACTION</th>
+                <th>POST ID</th>
+                <th>STATUS</th>
+                <th>COPY FOR CONFIG</th>
               </tr>
             </thead>
             <tbody>
               {candidates.map((prompt) => {
                 const isPinned =
                   settings.postIds.includes(prompt.id) || settings.postIds.includes(prompt.slug)
+                const snapshot = JSON.stringify(
+                  {
+                    id: prompt.id,
+                    title: prompt.title,
+                    image: prompt.image || '/templates/lotus-parliament.png',
+                    slug: prompt.slug,
+                  },
+                  null,
+                  2,
+                )
                 return (
                   <tr key={prompt.id}>
                     <td>
@@ -5470,23 +5294,30 @@ function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
                       </div>
                     </td>
                     <td>
-                      <span className="table-category">{prompt.category}</span>
+                      <code>{prompt.id}</code>
                     </td>
                     <td>
-                      {new Date(`${prompt.createdAt.slice(0, 10)}T00:00:00`).toLocaleDateString(
-                        undefined,
-                        { month: 'short', day: 'numeric' }
-                      )}
+                      <span className="table-category">{isPinned ? 'Pinned' : 'Not pinned'}</span>
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className={`admin-trending-pin-btn ${isPinned ? 'is-pinned' : ''}`}
-                        onClick={() => togglePost(prompt)}
-                      >
-                        <Flame size={13} />
-                        {isPinned ? 'Pinned in Trending Today' : 'Set in Trending Today'}
-                      </button>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="admin-secondary"
+                          onClick={() => copyText(`id:${prompt.id}`, prompt.id)}
+                        >
+                          {copiedKey === `id:${prompt.id}` ? <Check size={13} /> : <Copy size={13} />}
+                          {copiedKey === `id:${prompt.id}` ? 'Copied ID' : 'Copy ID'}
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-secondary"
+                          onClick={() => copyText(`json:${prompt.id}`, snapshot)}
+                        >
+                          {copiedKey === `json:${prompt.id}` ? <Check size={13} /> : <Copy size={13} />}
+                          {copiedKey === `json:${prompt.id}` ? 'Copied JSON' : 'Copy JSON'}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 )
@@ -5768,64 +5599,26 @@ function MenuManager({ menuSections, onChange }: { menuSections: SideMenuSection
 
 function ToolsManager() {
   const settings = useToolSettings()
-  const [title, setTitle] = useState('')
-  const [href, setHref] = useState('')
-  const [icon, setIcon] = useState<ToolIcon>('images')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-  const persist = async (next: ToolSettings, message: string) => {
-    if (busy) return
-    const previous = settings
-    setBusy(true); setError(''); setNotice('')
-    applyToolSettings(next)
-    try { await saveToolSettings(next); setNotice(message) }
-    catch (reason) { applyToolSettings(previous); setError(reason instanceof Error ? reason.message : 'Could not update src/config/tools.json.') }
-    finally { setBusy(false) }
+  const [copiedKey, setCopiedKey] = useState('')
+  const copyText = (key: string, value: string) => {
+    void navigator.clipboard?.writeText(value)
+    setCopiedKey(key)
+    window.setTimeout(() => setCopiedKey((current) => (current === key ? '' : current)), 1800)
   }
-  const setToolEnabled = (id: string, enabled: boolean) => {
-    const target = settings.tools.find((tool) => tool.id === id)
-    void persist(
-      { ...settings, tools: settings.tools.map((tool) => tool.id === id ? { ...tool, enabled } : tool) },
-      `“${target?.title ?? id}” turned ${enabled ? 'on' : 'off'}.`,
-    )
-  }
-  const resetDefaults = () => void persist(
-    { ...settings, tools: settings.tools.map((tool) => ({ ...tool, enabled: defaultEnabledForTool(tool.id) })) },
-    'All tools reset to their default state in src/config/tools.json.',
-  )
-  const addTool = (event: FormEvent) => {
-    event.preventDefault(); setError(''); setNotice('')
-    const cleanTitle = title.trim()
-    const cleanHref = href.trim()
-    if (!cleanTitle) { setError('Enter a tool name.'); return }
-    if (!/^https?:\/\/\S+$/i.test(cleanHref) && !/^\/[^/]/.test(cleanHref)) { setError('Enter an http(s) URL or an app path starting with "/".'); return }
-    if (settings.customTools.some((tool) => tool.title.toLowerCase() === cleanTitle.toLowerCase())) { setError(`“${cleanTitle}” is already in the list.`); return }
-    const slug = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || `tool-${Date.now().toString(36)}`
-    let id = slug
-    for (let suffix = 2; settings.customTools.some((tool) => tool.id === id) || settings.tools.some((tool) => tool.id === id); suffix += 1) id = `${slug}-${suffix}`
-    setTitle(''); setHref(''); setIcon('images')
-    void persist({ ...settings, customTools: [...settings.customTools, { id, title: cleanTitle.slice(0, 60), href: cleanHref, icon, enabled: true }] }, `“${cleanTitle}” added.`)
-  }
-  return <><div className="admin-page-heading"><div><span className="admin-kicker">{appConfig.appName.toUpperCase()} / TOOLS</span><h1>Tools</h1><p>Turn bundled tools on or off, and add link shortcuts to the public sidebar.</p></div><Link to="/" className="admin-secondary"><ArrowUpRight size={15} /> View site</Link></div>
-    <div className="menu-manager-notice"><ShieldCheck size={16} /><span>Every toggle writes straight to <code>src/config/tools.json</code> — no extra save step, no localStorage, and no <code>/api/tools-config</code> store.</span></div>
-    <div className="ai-settings-notice"><ShieldCheck size={17} /><span>All tool entries and visibility flags live in <code>src/config/tools.json</code>. Disabled tools disappear from the sidebar and their route no longer loads.</span></div>
-    <section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">BUNDLED TOOLS</span><h2>Bundled tools <small>{settings.tools.length}</small></h2></div><button className="admin-text-link" type="button" disabled={busy} onClick={resetDefaults}>Reset toggles</button></div>
+  const enabledCount = settings.tools.filter((tool) => tool.enabled !== false).length
+  return <><div className="admin-page-heading"><div><span className="admin-kicker">{appConfig.appName.toUpperCase()} / TOOLS</span><h1>Tools</h1><p>Managed directly from the JSON config file. Set <code>"enabled": true</code> or <code>false</code>, then upload/deploy.</p></div><div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}><button type="button" className="admin-secondary" onClick={() => copyText('path', `mywork/${TOOLS_CONFIG_PATH}`)}>{copiedKey === 'path' ? <Check size={14} /> : <Copy size={14} />} {copiedKey === 'path' ? 'Path copied' : 'Copy config path'}</button><Link to="/" className="admin-secondary"><ArrowUpRight size={15} /> View site</Link></div></div>
+    <div className="menu-manager-notice"><FileText size={16} /><span><strong>Config file path:</strong> <code>mywork/{TOOLS_CONFIG_PATH}</code> — change <code>"enabled": true/false</code> or edit <code>"customTools"</code> directly in this file and push/upload.</span></div>
+    <div className="ai-settings-notice"><ShieldCheck size={17} /><span>Static config only (no DB, no caching, no API). Disabled tools automatically disappear from the sidebar and their route no longer loads.</span></div>
+    <section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">BUNDLED TOOLS ({enabledCount}/{settings.tools.length} ENABLED)</span><h2>Bundled tools <small>{settings.tools.length}</small></h2></div><code>mywork/{TOOLS_CONFIG_PATH}</code></div>
       <div className="managed-menu-list">{settings.tools.map((tool) => {
         const enabled = tool.enabled !== false
         const hasLoader = Boolean(toolLoaders[tool.id])
-        return <div className="tools-manager-row" key={tool.id}><span className="tools-manager-icon"><ToolGlyph icon={tool.icon} size={15} /></span><span className="tools-manager-copy"><strong>{tool.title}</strong><small>{tool.placement} · {hasLoader ? 'bundled component' : tool.href ? 'external link' : 'coming soon'}</small></span><button className={`ai-model-toggle ${enabled ? 'enabled' : ''}`} type="button" role="switch" aria-checked={enabled} aria-label={`${enabled ? 'Disable' : 'Enable'} ${tool.title}`} disabled={busy} onClick={() => setToolEnabled(tool.id, !enabled)}><span />{enabled ? 'ON' : 'OFF'}</button></div>
+        return <div className="tools-manager-row" key={tool.id}><span className="tools-manager-icon"><ToolGlyph icon={tool.icon} size={15} /></span><span className="tools-manager-copy"><strong>{tool.title}</strong><small>id: <code>{tool.id}</code> · {tool.placement} · {hasLoader ? 'bundled component' : tool.href ? 'external link' : 'coming soon'}{tool.path ? ` · ${tool.path}` : ''}</small></span><button type="button" className="admin-text-link" onClick={() => copyText(`tool:${tool.id}`, tool.id)}>{copiedKey === `tool:${tool.id}` ? 'Copied ID' : 'Copy ID'}</button><span className={`table-category`} style={{ fontWeight: 700, color: enabled ? '#15803d' : '#b91c1c', background: enabled ? '#dcfce7' : '#fee2e2' }}>{enabled ? 'ON' : 'OFF'}</span></div>
       })}</div>
     </section>
-    <section className="editor-panel menu-create-panel tools-manager-custom"><div className="editor-panel-heading"><div><span className="admin-kicker">CUSTOM TOOL LINK</span><h2>Add a tool</h2><p>Adds a shortcut to the public sidebar. External links open in a new tab.</p></div></div>
-      <form className="tools-manager-add" onSubmit={addTool}><label className="editor-field">Tool name<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={60} placeholder="e.g. Canva" required /></label><label className="editor-field">Link<input value={href} onChange={(event) => setHref(event.target.value)} placeholder="https://www.canva.com or /store" required /></label><label className="editor-field">Icon<select value={icon} onChange={(event) => setIcon(event.target.value as ToolIcon)}>{toolIconNames.map((name) => <option key={name} value={name}>{name}</option>)}</select></label><button className="admin-primary" type="submit" disabled={busy}><Plus size={15} /> Add tool</button></form>
-    </section>
     <section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">CUSTOM TOOLS</span><h2>Custom tools <small>{settings.customTools.length}</small></h2></div></div>
-      <div className="managed-menu-list">{settings.customTools.length ? settings.customTools.map((tool) => <div className="tools-manager-row" key={tool.id}><span className="tools-manager-icon"><ToolGlyph icon={tool.icon} size={15} /></span><span className="tools-manager-copy"><strong>{tool.title}</strong><small>{tool.href}</small></span><button className={`ai-model-toggle ${tool.enabled ? 'enabled' : ''}`} type="button" role="switch" aria-checked={tool.enabled} aria-label={`${tool.enabled ? 'Disable' : 'Enable'} ${tool.title}`} disabled={busy} onClick={() => void persist({ ...settings, customTools: settings.customTools.map((item) => item.id === tool.id ? { ...item, enabled: !item.enabled } : item) }, `“${tool.title}” turned ${tool.enabled ? 'off' : 'on'}.`)}><span />{tool.enabled ? 'ON' : 'OFF'}</button><button className="menu-remove-button" type="button" disabled={busy} onClick={() => void persist({ ...settings, customTools: settings.customTools.filter((item) => item.id !== tool.id) }, `“${tool.title}” removed.`)} aria-label={`Remove ${tool.title}`}><Trash2 size={15} /></button></div>) : <p className="account-empty">No custom tools yet. Add one above.</p>}</div>
+      <div className="managed-menu-list">{settings.customTools.length ? settings.customTools.map((tool) => <div className="tools-manager-row" key={tool.id}><span className="tools-manager-icon"><ToolGlyph icon={tool.icon} size={15} /></span><span className="tools-manager-copy"><strong>{tool.title}</strong><small>id: <code>{tool.id}</code> · {tool.href}</small></span><span className="table-category" style={{ fontWeight: 700, color: tool.enabled ? '#15803d' : '#b91c1c', background: tool.enabled ? '#dcfce7' : '#fee2e2' }}>{tool.enabled ? 'ON' : 'OFF'}</span></div>) : <p className="account-empty">No custom tools configured. Add entries to <code>"customTools"</code> in <code>mywork/{TOOLS_CONFIG_PATH}</code>.</p>}</div>
     </section>
-    {error && <p className="editor-error" role="alert">{error}</p>}
-    {notice && <p className="menu-manager-message" role="status">{notice}</p>}
-    <div className="tools-manager-save"><span>{busy ? 'Writing src/config/tools.json…' : 'On/off changes write directly to src/config/tools.json.'}</span></div>
   </>
 }
 

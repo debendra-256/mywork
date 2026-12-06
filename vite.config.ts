@@ -6,8 +6,6 @@ import aiModelSettingsHandler from './api/ai-model-settings.js'
 import adminAuthHandler from './api/admin-auth.js'
 import posterPhotoHandler from './api/poster-photo.js'
 import youtubeStreamHandler from './api/youtube-stream.js'
-import toolsJsonWriterHandler from './server/tools-json-writer.js'
-import trendingTodayJsonWriterHandler from './server/trending-today-json-writer.js'
 import siteThemeHandler from './api/site-theme.js'
 import sidebarSettingsHandler from './api/sidebar-settings.js'
 import sendContactMailHandler from './api/contact.js'
@@ -43,8 +41,6 @@ function localApiMiddleware() {
         })
         await handler(request, apiResponse, serverEnv)
       }
-      server.middlewares.use('/__tools-json-writer', jsonApi(toolsJsonWriterHandler))
-      server.middlewares.use('/__trending-today-json-writer', jsonApi(trendingTodayJsonWriterHandler))
       server.middlewares.use('/api/site-theme', jsonApi(siteThemeHandler))
       server.middlewares.use('/api/sidebar-settings', jsonApi(sidebarSettingsHandler))
       server.middlewares.use('/api/scanned-elements', jsonApi(scannedElementsHandler))
