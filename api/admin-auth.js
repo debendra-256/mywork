@@ -45,6 +45,15 @@ function sign(payload, env) {
   return createHmac('sha256', secret).update(payload).digest('base64url')
 }
 
+export async function hasBloggerAuthorization(request) {
+  const token = String(request.headers.authorization ?? '').match(/^Bearer\s+(.+)$/i)?.[1]
+  if (!token) return false
+  const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(token)}`)
+  if (!response.ok) return false
+  const tokenInfo = await response.json()
+  return String(tokenInfo.scope ?? '').split(' ').includes('https://www.googleapis.com/auth/blogger')
+}
+
 export function isValidAdminSession(request, env = process.env) {
   const { userId } = getAdminConfig(env)
   const [payload, signature, extra] = cookieValue(request).split('.')

@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type F
 import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, DatabaseBackup, Download, Facebook, FileText, Video, Flame, Headphones, Heart, Home, ImagePlus, Images, Instagram, KeyRound, Layers, LayoutDashboard, LayoutGrid, Linkedin, Lock, LockOpen, LogOut, Mail, Maximize2, Menu, MessageCircle, Move, Play, Plus, RotateCcw, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Store, Sun, Trash2, Twitter, Upload, X, Zap, ZoomIn, ZoomOut } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { appConfig } from '../config/app.config'
-import { toolsConfig, type ToolDefinition, type ToolIcon } from '../config/ToolsConfig'
+import { toolLoaders, type ToolDefinition, type ToolIcon } from '../config/ToolsConfig'
 import { ToolGlyph, toolIconNames } from '../config/toolIcons'
-import { applyToolSettings, saveToolSettings, useToolSettings, useToolSettingsStatus, useTools, type ToolSettings } from '../config/toolSettings'
+import { applyToolSettings, defaultEnabledForTool, saveToolSettings, useToolSettings, useTools, type ToolSettings } from '../config/toolSettings'
 import { saveSiteTheme, useSiteTheme } from '../theme/siteTheme'
 import { useSidebarVisible } from '../tools/sidebar/sidebarSettings'
 import { themeList, type ThemeId } from '../theme/themes'
@@ -5121,7 +5121,7 @@ function AdminOverview({ prompts, blogStatus, bloggerConnected, onConnectBlogger
       ...trendingSettings,
       postIds: nextIds,
       customItems: nextCustom,
-    })
+    }).catch(() => { /* Reverts automatically if local JSON writer is unavailable. */ })
   }
   return <><div className="admin-page-heading"><div><span className="admin-kicker">{appConfig.appName.toUpperCase()} / CREATOR STUDIO</span><h1>Welcome, {appConfig.adminDisplayName} <span>✳</span></h1><p>Here’s what’s happening in your prompt library.</p></div><div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}><Link to="/admin/trending-today" className="admin-secondary"><Flame size={15} /> Trending Today ({trendingSettings.postIds.length}/6)</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-primary"><Plus size={16} /> Create prompt</Link></div></div>{publishNotice?.publishedUrl && <div className="publish-success-banner"><Check size={17} /><span>Published to Blogger successfully.</span><a href={publishNotice.publishedUrl} target="_blank" rel="noreferrer">View post <ArrowUpRight size={13} /></a></div>}<div className="admin-local-banner"><ShieldCheck size={17} /><span><strong>{bloggerConnected ? 'Blogger connected' : 'Blogger access'}</strong> — {bloggerConnected ? 'New prompts publish directly to Blogger; the public library reads published posts.' : 'Connect your Blogger account to publish posts and upload files to Google Drive.'}</span>{!bloggerConnected && <button type="button" className="admin-banner-connect-btn" onClick={() => void onConnectBlogger()} disabled={bloggerConnecting}><Sparkles size={13} /> {bloggerConnecting ? 'Connecting…' : 'Connect Blogger'}</button>}</div><section className="admin-stat-grid"><article className="admin-stat-card"><span>LIBRARY PROMPTS</span><strong>{prompts.length}</strong><small><i>↗</i> {bloggerConnected ? 'Includes Blogger posts' : 'Including sample content'}</small><div className="stat-icon violet"><Sparkles size={18} /></div></article><article className="admin-stat-card"><span>YOUR PROMPTS</span><strong>{created.length}</strong><small><i>↗</i> Created in this browser</small><div className="stat-icon green"><Plus size={19} /></div></article><article className="admin-stat-card"><span>CATEGORIES</span><strong>{promptCategories.length}</strong><small>Ready to organize prompts</small><div className="stat-icon yellow"><SlidersHorizontal size={18} /></div></article><article className="admin-stat-card"><span>BLOGGER CONNECTION</span><strong className={bloggerConnected ? 'status-connected' : 'status-waiting'}>{bloggerConnected ? 'Connected' : blogStatus === 'loading' ? 'Checking…' : 'Not connected'}</strong><small>{bloggerConnected ? 'Published posts are live' : 'Connect above to publish'}</small><div className="stat-icon blue"><ShieldCheck size={18} /></div></article></section><section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">YOUR CONTENT</span><h2>Recently added</h2></div><div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}><Link to="/admin/trending-today" className="admin-text-link"><Flame size={14} /> Manage Trending Today</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-text-link">Add a prompt <ArrowRight size={14} /></Link></div></div><div className="admin-table-scroll"><table className="prompts-table"><thead><tr><th>PROMPT</th><th>CATEGORY</th><th>TRENDING TODAY</th><th>DATE</th><th /></tr></thead><tbody>{recent.map((prompt) => {
     const isPinned = trendingSettings.postIds.includes(prompt.id) || trendingSettings.postIds.includes(prompt.slug)
@@ -5186,8 +5186,17 @@ function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
     )
   }, [filterMode, politicalOnly, deduplicated, search])
 
-  const togglePost = (prompt: Prompt) => {
+  const persistTrending = (next: Parameters<typeof saveTrendingTodaySettings>[0], successMessage: string) => {
     setError('')
+    setNotice('')
+    void saveTrendingTodaySettings(next)
+      .then(() => setNotice(successMessage))
+      .catch((reason) =>
+        setError(reason instanceof Error ? reason.message : 'Could not update src/config/trending-today.json.'),
+      )
+  }
+
+  const togglePost = (prompt: Prompt) => {
     const isPinned = settings.postIds.includes(prompt.id) || settings.postIds.includes(prompt.slug)
     const nextIds = isPinned
       ? settings.postIds.filter((id) => id !== prompt.id && id !== prompt.slug)
@@ -5203,17 +5212,16 @@ function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
           },
           ...settings.customItems.filter((c) => c.id !== prompt.id && c.slug !== prompt.slug),
         ].slice(0, 12)
-    void saveTrendingTodaySettings({
-      ...settings,
-      postIds: nextIds,
-      customItems: nextCustom,
-    }).then(() => {
-      setNotice(
-        isPinned
-          ? `Removed “${prompt.title}” from Trending Today.`
-          : `Pinned “${prompt.title}” to Trending Today.`
-      )
-    })
+    persistTrending(
+      {
+        ...settings,
+        postIds: nextIds,
+        customItems: nextCustom,
+      },
+      isPinned
+        ? `Removed “${prompt.title}” from Trending Today.`
+        : `Pinned “${prompt.title}” to Trending Today.`,
+    )
   }
 
   const movePinned = (index: number, direction: -1 | 1) => {
@@ -5222,17 +5230,13 @@ function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
     const nextIds = [...settings.postIds]
     const [moved] = nextIds.splice(index, 1)
     nextIds.splice(target, 0, moved)
-    void saveTrendingTodaySettings({ ...settings, postIds: nextIds }).then(() =>
-      setNotice('Updated Trending Today slot order.')
-    )
+    persistTrending({ ...settings, postIds: nextIds }, 'Updated Trending Today slot order.')
   }
 
   const removePinnedId = (id: string) => {
     const nextIds = settings.postIds.filter((item) => item !== id)
     const nextCustom = settings.customItems.filter((item) => item.id !== id)
-    void saveTrendingTodaySettings({ ...settings, postIds: nextIds, customItems: nextCustom }).then(() =>
-      setNotice('Removed post from Trending Today.')
-    )
+    persistTrending({ ...settings, postIds: nextIds, customItems: nextCustom }, 'Removed post from Trending Today.')
   }
 
   const addCustomTrending = (event: FormEvent) => {
@@ -5262,20 +5266,26 @@ function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
     setCustomTitle('')
     setCustomImage('')
     setCustomSlug('')
-    void saveTrendingTodaySettings({
-      ...settings,
-      postIds: nextIds,
-      customItems: nextCustom,
-    }).then(() => setNotice(`Added “${cleanTitle}” to Trending Today.`))
+    persistTrending(
+      {
+        ...settings,
+        postIds: nextIds,
+        customItems: nextCustom,
+      },
+      `Added “${cleanTitle}” to Trending Today.`,
+    )
   }
 
   const resetToPoliticalAuto = () => {
-    void saveTrendingTodaySettings({
-      version: 1,
-      postIds: [],
-      customItems: [],
-      hashtag: 'Political',
-    }).then(() => setNotice('Reset to automatic Political hashtag posts.'))
+    persistTrending(
+      {
+        version: 1,
+        postIds: [],
+        customItems: [],
+        hashtag: 'Political',
+      },
+      'Reset to automatic Political hashtag posts.',
+    )
   }
 
   return (
@@ -5758,25 +5768,32 @@ function MenuManager({ menuSections, onChange }: { menuSections: SideMenuSection
 
 function ToolsManager() {
   const settings = useToolSettings()
-  const status = useToolSettingsStatus()
   const [title, setTitle] = useState('')
   const [href, setHref] = useState('')
   const [icon, setIcon] = useState<ToolIcon>('images')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const enabledFor = (tool: ToolDefinition) => settings.overrides[tool.id] ?? tool.enabled !== false
   const persist = async (next: ToolSettings, message: string) => {
     if (busy) return
     const previous = settings
     setBusy(true); setError(''); setNotice('')
     applyToolSettings(next)
     try { await saveToolSettings(next); setNotice(message) }
-    catch (reason) { applyToolSettings(previous); setError(reason instanceof Error ? reason.message : 'Could not save tool settings.') }
+    catch (reason) { applyToolSettings(previous); setError(reason instanceof Error ? reason.message : 'Could not update src/config/tools.json.') }
     finally { setBusy(false) }
   }
-  const setOverride = (id: string, enabled: boolean) => void persist({ ...settings, overrides: { ...settings.overrides, [id]: enabled } }, `“${toolsConfig.find((tool) => tool.id === id)?.title ?? id}” turned ${enabled ? 'on' : 'off'}.`)
-  const resetOverride = (id: string) => { const overrides = { ...settings.overrides }; delete overrides[id]; void persist({ ...settings, overrides }, 'Reset to the bundled default.') }
+  const setToolEnabled = (id: string, enabled: boolean) => {
+    const target = settings.tools.find((tool) => tool.id === id)
+    void persist(
+      { ...settings, tools: settings.tools.map((tool) => tool.id === id ? { ...tool, enabled } : tool) },
+      `“${target?.title ?? id}” turned ${enabled ? 'on' : 'off'}.`,
+    )
+  }
+  const resetDefaults = () => void persist(
+    { ...settings, tools: settings.tools.map((tool) => ({ ...tool, enabled: defaultEnabledForTool(tool.id) })) },
+    'All tools reset to their default state in src/config/tools.json.',
+  )
   const addTool = (event: FormEvent) => {
     event.preventDefault(); setError(''); setNotice('')
     const cleanTitle = title.trim()
@@ -5786,20 +5803,18 @@ function ToolsManager() {
     if (settings.customTools.some((tool) => tool.title.toLowerCase() === cleanTitle.toLowerCase())) { setError(`“${cleanTitle}” is already in the list.`); return }
     const slug = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || `tool-${Date.now().toString(36)}`
     let id = slug
-    for (let suffix = 2; settings.customTools.some((tool) => tool.id === id) || toolsConfig.some((tool) => tool.id === id); suffix += 1) id = `${slug}-${suffix}`
+    for (let suffix = 2; settings.customTools.some((tool) => tool.id === id) || settings.tools.some((tool) => tool.id === id); suffix += 1) id = `${slug}-${suffix}`
     setTitle(''); setHref(''); setIcon('images')
     void persist({ ...settings, customTools: [...settings.customTools, { id, title: cleanTitle.slice(0, 60), href: cleanHref, icon, enabled: true }] }, `“${cleanTitle}” added.`)
   }
   return <><div className="admin-page-heading"><div><span className="admin-kicker">{appConfig.appName.toUpperCase()} / TOOLS</span><h1>Tools</h1><p>Turn bundled tools on or off, and add link shortcuts to the public sidebar.</p></div><Link to="/" className="admin-secondary"><ArrowUpRight size={15} /> View site</Link></div>
-    <div className="menu-manager-notice"><ShieldCheck size={16} /><span>Every toggle saves straight to the tool config — no extra save step. Disabled tools disappear from the sidebar and their route no longer loads.</span></div>
-    <div className="ai-settings-notice"><ShieldCheck size={17} /><span>Saved on the server in <code>data/tools-config.json</code>. The public sidebar reads it on every visit.</span></div>
-    {status === 'loading' && <p className="menu-manager-message">Syncing saved tool settings…</p>}
-    {status === 'error' && <p className="editor-error" role="alert">Could not reach the tool settings API. Showing the bundled defaults.</p>}
-    <section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">BUNDLED TOOLS</span><h2>Bundled tools <small>{toolsConfig.length}</small></h2></div><button className="admin-text-link" type="button" disabled={busy} onClick={() => void persist({ ...settings, overrides: {} }, 'All tools reset to their bundled defaults.')}>Reset toggles</button></div>
-      <div className="managed-menu-list">{toolsConfig.map((tool) => {
-        const enabled = enabledFor(tool)
-        const overridden = settings.overrides[tool.id] !== undefined
-        return <div className="tools-manager-row" key={tool.id}><span className="tools-manager-icon"><ToolGlyph icon={tool.icon} size={15} /></span><span className="tools-manager-copy"><strong>{tool.title}</strong><small>{tool.placement} · {tool.load ? 'bundled component' : tool.href ? 'external link' : 'coming soon'}{overridden ? ' · custom setting' : ''}</small></span>{overridden && <button className="admin-text-link" type="button" disabled={busy} onClick={() => resetOverride(tool.id)}>Reset</button>}<button className={`ai-model-toggle ${enabled ? 'enabled' : ''}`} type="button" role="switch" aria-checked={enabled} aria-label={`${enabled ? 'Disable' : 'Enable'} ${tool.title}`} disabled={busy} onClick={() => setOverride(tool.id, !enabled)}><span />{enabled ? 'ON' : 'OFF'}</button></div>
+    <div className="menu-manager-notice"><ShieldCheck size={16} /><span>Every toggle writes straight to <code>src/config/tools.json</code> — no extra save step, no localStorage, and no <code>/api/tools-config</code> store.</span></div>
+    <div className="ai-settings-notice"><ShieldCheck size={17} /><span>All tool entries and visibility flags live in <code>src/config/tools.json</code>. Disabled tools disappear from the sidebar and their route no longer loads.</span></div>
+    <section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">BUNDLED TOOLS</span><h2>Bundled tools <small>{settings.tools.length}</small></h2></div><button className="admin-text-link" type="button" disabled={busy} onClick={resetDefaults}>Reset toggles</button></div>
+      <div className="managed-menu-list">{settings.tools.map((tool) => {
+        const enabled = tool.enabled !== false
+        const hasLoader = Boolean(toolLoaders[tool.id])
+        return <div className="tools-manager-row" key={tool.id}><span className="tools-manager-icon"><ToolGlyph icon={tool.icon} size={15} /></span><span className="tools-manager-copy"><strong>{tool.title}</strong><small>{tool.placement} · {hasLoader ? 'bundled component' : tool.href ? 'external link' : 'coming soon'}</small></span><button className={`ai-model-toggle ${enabled ? 'enabled' : ''}`} type="button" role="switch" aria-checked={enabled} aria-label={`${enabled ? 'Disable' : 'Enable'} ${tool.title}`} disabled={busy} onClick={() => setToolEnabled(tool.id, !enabled)}><span />{enabled ? 'ON' : 'OFF'}</button></div>
       })}</div>
     </section>
     <section className="editor-panel menu-create-panel tools-manager-custom"><div className="editor-panel-heading"><div><span className="admin-kicker">CUSTOM TOOL LINK</span><h2>Add a tool</h2><p>Adds a shortcut to the public sidebar. External links open in a new tab.</p></div></div>
@@ -5810,7 +5825,7 @@ function ToolsManager() {
     </section>
     {error && <p className="editor-error" role="alert">{error}</p>}
     {notice && <p className="menu-manager-message" role="status">{notice}</p>}
-    <div className="tools-manager-save"><span>{busy ? 'Saving…' : 'On/off changes save automatically.'}</span></div>
+    <div className="tools-manager-save"><span>{busy ? 'Writing src/config/tools.json…' : 'On/off changes write directly to src/config/tools.json.'}</span></div>
   </>
 }
 

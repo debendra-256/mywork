@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "id": "certificate-generator",
+      "title": "Certificate Generator",
+      "placement": "library",
+      "path": "/certificate-generator",
+      "href": "/certificate-generator",
+      "icon": "award",
+      "enabled": true
+    },
+    {
+      "id": "unlock-pdf",
+      "title": "Unlock PDF",
+      "placement": "library",
+      "path": "/unlock-pdf",
+      "href": "/unlock-pdf",
+      "icon": "lock-open",
+      "enabled": true
+    },
+    {
+      "id": "screen-recorder",
+      "title": "Screen Recorder",
+      "placement": "library",
+      "path": "/Recorder",
+      "href": "/Recorder",
+      "icon": "monitor-play",
+      "enabled": true
+    },
+    {
+      "id": "qr-code",
+      "title": "QR Code Generator",
+      "placement": "library",
+      "path": "/qr-code",
+      "href": "/qr-code",
+      "icon": "qr-code",
+      "enabled": true
+    },
+    {
+      "id": "collage",
+      "title": "Photo and Video Editor",
+      "placement": "library",
+      "path": "/collage",
+      "href": "/collage",
+      "icon": "wand",
+      "editorFonts": true,
+      "enabled": true
+    },
+    {
+      "id": "compress-image",
+      "title": "Compress Image",
+      "placement": "library",
+      "path": "/compress-image",
+      "href": "/compress-image",
+      "icon": "file-archive",
+      "enabled": true
+    },
+    {
+      "id": "image-resizer",
+      "title": "Image Resizer",
+      "placement": "library",
+      "path": "/image-resizer",
+      "href": "/image-resizer",
+      "icon": "image-plus",
+      "enabled": true
+    },
+    {
+      "id": "image-converter",
+      "title": "Image Converter",
+      "placement": "library",
+      "path": "/image-converter",
+      "href": "/image-converter",
+      "icon": "layers",
+      "enabled": true
+    },
+    {
+      "id": "image-cropper",
+      "title": "Image Cropper",
+      "placement": "library",
+      "path": "/image-cropper",
+      "href": "/image-cropper",
+      "icon": "wand",
+      "enabled": true
+    },
+    {
+      "id": "shorts",
+      "title": "YouTube to Shorts Maker",
+      "placement": "library",
+      "path": "/shorts",
+      "href": "/shorts",
+      "icon": "zap",
+      "enabled": true
+    },
+    {
+      "id": "poster",
+      "title": "Create Poster",
+      "placement": "library",
+      "path": "/poster/*",
+      "href": "/poster",
+      "icon": "sparkles",
+      "editorFonts": true,
+      "enabled": true
+    },
+    {
+      "id": "fakechat",
+      "title": "FakeChat",
+      "placement": "library",
+      "path": "/fakechat",
+      "href": "/fakechat",
+      "icon": "bot",
+      "enabled": true
+    },
+    {
+      "id": "get-emoji",
+      "title": "GetEmoji – Copy and Paste Emojis",
+      "placement": "library",
+      "path": "/get-emoji",
+      "href": "/get-emoji",
+      "icon": "smile",
+      "enabled": true
+    },
+    {
+      "id": "emoji-text",
+      "title": "Emoji Text Generator",
+      "placement": "library",
+      "path": "/emoji-text",
+      "href": "/emoji-text",
+      "icon": "smile",
+      "enabled": true
+    },
+    {
+      "id": "remove-object",
+      "title": "Remove Object from Image",
+      "placement": "library",
+      "path": "/remove-object",
+      "href": "/remove-object",
+      "icon": "eraser",
+      "enabled": true
+    },
+    {
+      "id": "watermark-remover",
+      "title": "Watermark Remover",
+      "placement": "library",
+      "path": "/watermark-remover",
+      "href": "/watermark-remover",
+      "icon": "droplets",
+      "enabled": true
+    },
+    {
+      "id": "mindcloud",
+      "title": "Mind Cloud",
+      "placement": "feature",
+      "path": "/mindcloud",
+      "href": "/mindcloud",
+      "icon": "network",
+      "enabled": true,
+      "menu": {
+        "heading": "Mind Cloud",
+        "mark": "M",
+        "label": "Mind map maker"
+      }
+    },
+    {
+      "id": "prompt-generator",
+      "title": "Prompt Generator",
+      "placement": "feature",
+      "path": "/prompt-generator",
+      "href": "/prompt-generator",
+      "icon": "sparkles",
+      "enabled": true,
+      "menu": {
+        "heading": "Prompt Studio",
+        "mark": "P",
+        "label": "AI prompt generator"
+      }
+    },
+    {
+      "id": "passport-photo",
+      "title": "Passport Photo Maker",
+      "placement": "feature",
+      "path": "/passport-photo",
+      "href": "/passport-photo",
+      "icon": "id-card",
+      "enabled": true,
+      "menu": {
+        "heading": "Passport Photo",
+        "mark": "P",
+        "label": "Passport photo maker"
+      }
+    },
+    {
+      "id": "video-downloader",
+      "title": "Video Downloader",
+      "placement": "library",
+      "icon": "download",
+      "enabled": false
+    },
+    {
+      "id": "element-scanner",
+      "title": "Element Scanner",
+      "placement": "admin",
+      "path": "/admin/elements",
+      "icon": "scan",
+      "enabled": true
+    },
+    {
+      "id": "poster-splitter",
+      "title": "Poster Split",
+      "placement": "admin",
+      "path": "/admin/poster-split",
+      "icon": "layers",
+      "enabled": true
+    },
+    {
+      "id": "site-theme",
+      "title": "Site Theme",
+      "placement": "admin",
+      "path": "/admin/themes",
+      "icon": "palette",
+      "enabled": true
+    },
+    {
+      "id": "sidebar",
+      "title": "Sidebar",
+      "placement": "admin",
+      "path": "/admin/sidebar",
+      "icon": "panel-left",
+      "enabled": true
+    }
+  ],
+  "customTools": []
+}

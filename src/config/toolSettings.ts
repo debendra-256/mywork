@@ -1,21 +1,19 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { getBloggerAccessTokenIfAvailable } from '../data/blogger-auth'
-import { toolsConfig, type ToolDefinition, type ToolIcon } from './ToolsConfig'
+import {
+  attachToolLoaders,
+  initialToolsJson,
+  toolLoaders,
+  type CustomToolJsonEntry,
+  type ToolDefinition,
+  type ToolIcon,
+  type ToolJsonEntry,
+  type ToolPlacement,
+  type ToolsJsonFile,
+} from './ToolsConfig'
 
-export interface CustomTool {
-  id: string
-  title: string
-  href: string
-  icon: ToolIcon
-  enabled: boolean
-}
-
-/** Runtime settings saved by the admin Tools page, layered over the bundled registry. */
-export interface ToolSettings {
-  version: 1
-  overrides: Record<string, boolean>
-  customTools: CustomTool[]
-}
+export type CustomTool = CustomToolJsonEntry
+export type ToolSettings = ToolsJsonFile
 
 export interface EffectiveTools {
   all: ToolDefinition[]
@@ -27,24 +25,60 @@ export interface EffectiveTools {
   feature: ToolDefinition[]
 }
 
-const storageKey = 'promptseen:tools-config'
-const toolIcons: readonly ToolIcon[] = ['images', 'youtube', 'image-plus', 'video', 'qr-code', 'download', 'scan', 'layers', 'message', 'network', 'eraser', 'droplets', 'sparkles', 'wand', 'bot', 'monitor-play', 'zap', 'instagram', 'smile', 'palette', 'panel-left', 'id-card', 'file-archive', 'lock-open', 'award']
+const toolIcons: readonly ToolIcon[] = [
+  'images', 'youtube', 'image-plus', 'video', 'qr-code', 'download', 'scan', 'layers',
+  'message', 'network', 'eraser', 'droplets', 'sparkles', 'wand', 'bot', 'monitor-play', 'zap',
+  'instagram', 'smile', 'palette', 'panel-left', 'id-card', 'file-archive', 'lock-open', 'award',
+]
+const validPlacements: readonly ToolPlacement[] = ['library', 'utility', 'admin', 'feature']
 const idPattern = /^[a-z0-9][a-z0-9-]{1,47}$/
-const emptySettings: ToolSettings = { version: 1, overrides: {}, customTools: [] }
 
 function isToolIcon(value: unknown): value is ToolIcon {
   return typeof value === 'string' && (toolIcons as readonly string[]).includes(value)
 }
 
+function isToolPlacement(value: unknown): value is ToolPlacement {
+  return typeof value === 'string' && (validPlacements as readonly string[]).includes(value)
+}
+
 export function normalizeToolSettings(input: unknown): ToolSettings {
-  const source = input && typeof input === 'object' ? input as Partial<ToolSettings> : {}
-  const overrides: Record<string, boolean> = {}
-  if (source.overrides && typeof source.overrides === 'object' && !Array.isArray(source.overrides)) {
-    for (const [id, enabled] of Object.entries(source.overrides)) {
-      if (idPattern.test(id) && typeof enabled === 'boolean') overrides[id] = enabled
+  const source = input && typeof input === 'object' ? (input as Partial<ToolsJsonFile>) : {}
+  const rawTools = Array.isArray(source.tools) ? source.tools : initialToolsJson.tools
+  const tools: ToolJsonEntry[] = []
+  const seenToolIds = new Set<string>()
+
+  for (const item of rawTools) {
+    const id = typeof item?.id === 'string' ? item.id.trim() : ''
+    const title = typeof item?.title === 'string' ? item.title.trim() : ''
+    if (!idPattern.test(id) || seenToolIds.has(id) || !title) continue
+    const placement: ToolPlacement = isToolPlacement(item?.placement) ? item.placement : 'library'
+    const icon: ToolIcon = isToolIcon(item?.icon) ? item.icon : 'images'
+
+    const entry: ToolJsonEntry = {
+      id,
+      title: title.slice(0, 80),
+      placement,
+      icon,
+      enabled: item?.enabled !== false,
     }
+    if (typeof item?.path === 'string' && item.path.trim()) entry.path = item.path.trim()
+    if (typeof item?.href === 'string' && item.href.trim()) entry.href = item.href.trim()
+    if (item?.overlay === true) entry.overlay = true
+    if (item?.editorFonts === true) entry.editorFonts = true
+    if (item?.external === true) entry.external = true
+    if (item?.menu && typeof item.menu === 'object') {
+      const heading = typeof item.menu.heading === 'string' ? item.menu.heading.trim() : ''
+      const mark = typeof item.menu.mark === 'string' ? item.menu.mark.trim() : ''
+      const label = typeof item.menu.label === 'string' ? item.menu.label.trim() : ''
+      if (heading && mark && label) entry.menu = { heading, mark, label }
+    }
+
+    seenToolIds.add(id)
+    tools.push(entry)
   }
+
   const customTools: CustomTool[] = []
+  const seenCustomIds = new Set<string>()
   if (Array.isArray(source.customTools)) {
     for (const item of source.customTools) {
       const id = typeof item?.id === 'string' ? item.id.trim() : ''
@@ -52,26 +86,26 @@ export function normalizeToolSettings(input: unknown): ToolSettings {
       const href = typeof item?.href === 'string' ? item.href.trim() : ''
       if (!idPattern.test(id) || !title || title.length > 60) continue
       if (!/^https?:\/\/\S+$/i.test(href) && !/^\/[^/]/.test(href)) continue
-      if (customTools.some((tool) => tool.id === id) || toolsConfig.some((tool) => tool.id === id)) continue
-      customTools.push({ id, title: title.slice(0, 60), href, icon: isToolIcon(item?.icon) ? item.icon : 'images', enabled: item?.enabled !== false })
+      if (seenCustomIds.has(id) || seenToolIds.has(id)) continue
+      seenCustomIds.add(id)
+      customTools.push({
+        id,
+        title: title.slice(0, 60),
+        href,
+        icon: isToolIcon(item?.icon) ? item.icon : 'images',
+        enabled: item?.enabled !== false,
+      })
     }
   }
-  return { version: 1, overrides, customTools: customTools.slice(0, 40) }
-}
 
-function readCachedSettings(): ToolSettings {
-  try {
-    const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(storageKey)
-    return stored ? normalizeToolSettings(JSON.parse(stored)) : emptySettings
-  } catch {
-    return emptySettings
+  return {
+    version: 1,
+    tools: tools.length ? tools : initialToolsJson.tools,
+    customTools: customTools.slice(0, 40),
   }
 }
 
-let settings: ToolSettings = readCachedSettings()
-let status: 'idle' | 'loading' | 'ready' | 'error' = 'idle'
-let request: Promise<void> | null = null
-let revision = 0
+let settings: ToolSettings = normalizeToolSettings(initialToolsJson)
 const listeners = new Set<() => void>()
 
 function notify() {
@@ -79,57 +113,43 @@ function notify() {
 }
 
 function commit(next: ToolSettings) {
-  revision += 1
   settings = next
-  status = 'ready'
-  try { window.localStorage.setItem(storageKey, JSON.stringify(next)) } catch { /* Settings still apply for this visit. */ }
   notify()
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
-  return () => { listeners.delete(listener) }
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 const getSettings = () => settings
-const getStatus = () => status
+const getStatus = () => 'ready' as const
 
-/** One small request per visit; the cached copy paints instantly on repeat visits. */
+// Sync in-memory state immediately if src/config/tools.json is updated on disk during Vite dev.
+if (import.meta.hot) {
+  import.meta.hot.accept('./tools.json', (updated) => {
+    if (updated?.default) {
+      commit(normalizeToolSettings(updated.default))
+    }
+  })
+}
+
 export function ensureToolSettings() {
-  if (request) return request
-  const startRevision = revision
-  status = 'loading'
-  notify()
-  request = fetch('/api/tools-config', { headers: { Accept: 'application/json' }, cache: 'no-store' })
-    .then(async (response) => {
-      if (!response.ok) throw new Error(`Could not load tool settings (${response.status}).`)
-      return normalizeToolSettings(await response.json())
-    })
-    .then((loaded) => {
-      if (revision === startRevision) commit(loaded)
-    })
-    .catch(() => {
-      if (revision === startRevision) {
-        status = 'error'
-        notify()
-      }
-      request = null
-    })
-  return request
+  return Promise.resolve()
 }
 
 export function useToolSettings(): ToolSettings {
-  useEffect(() => { void ensureToolSettings() }, [])
   return useSyncExternalStore(subscribe, getSettings, getSettings)
 }
 
-export function useToolSettingsStatus() {
-  useEffect(() => { void ensureToolSettings() }, [])
+export function useToolSettingsStatus(): 'idle' | 'loading' | 'ready' | 'error' {
   return useSyncExternalStore(subscribe, getStatus, getStatus)
 }
 
 export function mergeToolSettings(current: ToolSettings): EffectiveTools {
-  const bundled: ToolDefinition[] = toolsConfig.map((tool) => current.overrides[tool.id] === undefined ? tool : { ...tool, enabled: current.overrides[tool.id] })
+  const bundled: ToolDefinition[] = attachToolLoaders(current.tools)
   const custom: ToolDefinition[] = current.customTools.map((tool) => ({
     id: tool.id,
     title: tool.title,
@@ -146,7 +166,9 @@ export function mergeToolSettings(current: ToolSettings): EffectiveTools {
     enabled,
     utility: enabled.filter((tool) => tool.placement === 'utility'),
     admin: enabled.filter((tool) => tool.placement === 'admin'),
-    pages: enabled.filter((tool) => (tool.placement === 'library' || tool.placement === 'feature') && Boolean(tool.path) && typeof tool.load === 'function'),
+    pages: enabled.filter(
+      (tool) => (tool.placement === 'library' || tool.placement === 'feature') && Boolean(tool.path) && typeof tool.load === 'function',
+    ),
     libraryMenu: all.filter((tool) => tool.placement === 'library' && tool.enabled !== false),
     feature: enabled.filter((tool) => tool.placement === 'feature'),
   }
@@ -157,25 +179,40 @@ export function useTools(): EffectiveTools {
   return useMemo(() => mergeToolSettings(current), [current])
 }
 
-/** Optimistic local apply; saveToolSettings() is what persists it to the server config. */
+/** Default enabled state for bundled tools when resetting toggles. */
+export function defaultEnabledForTool(id: string): boolean {
+  return Boolean(toolLoaders[id])
+}
+
+/** Optimistic in-memory apply; saveToolSettings() writes directly to src/config/tools.json. */
 export function applyToolSettings(next: ToolSettings) {
   commit(normalizeToolSettings(next))
 }
 
+/** Writes the full tools configuration directly to src/config/tools.json via Vite's local JSON writer. */
 export async function saveToolSettings(next: ToolSettings): Promise<ToolSettings> {
   const token = getBloggerAccessTokenIfAvailable()
-  const response = await fetch('/api/tools-config', {
+  const payload = normalizeToolSettings(next)
+  const response = await fetch('/__tools-json-writer', {
     method: 'PUT',
     credentials: 'same-origin',
-    // Password admins authenticate with the session cookie; Blogger admins also send their token.
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify(normalizeToolSettings(next)),
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(payload),
   })
-  const result = await response.json().catch(() => ({})) as ToolSettings & { error?: string }
-  if (!response.ok) throw new Error(result.error || `Could not save tool settings (${response.status}).`)
+  const contentType = response.headers.get('content-type') ?? ''
+  if (!contentType.includes('application/json')) {
+    throw new Error('JSON file writer is only available during local development (npm run dev). Toggle locally to update src/config/tools.json, then deploy.')
+  }
+  const result = (await response.json().catch(() => ({}))) as ToolSettings & { error?: string }
+  if (!response.ok) {
+    throw new Error(result.error || `Could not write src/config/tools.json (${response.status}).`)
+  }
   const saved = normalizeToolSettings(result)
   commit(saved)
   return saved
 }
 
-export const bundledToolIds = new Set(toolsConfig.map((tool) => tool.id))
+export const bundledToolIds = new Set(initialToolsJson.tools.map((tool) => tool.id))
