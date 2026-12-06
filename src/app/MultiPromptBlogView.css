@@ -430,7 +430,7 @@ html[data-scheme="dark"] .mpb-media-frame {
   border-color: rgba(148, 163, 184, 0.22);
 }
 
-.mpb-media-frame img {
+.mpb-media-frame > img {
   display: block;
   width: 100%;
   max-height: 620px;

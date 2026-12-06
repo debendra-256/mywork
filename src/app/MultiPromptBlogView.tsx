@@ -10,6 +10,7 @@ import {
   Download,
   Layers,
   Maximize2,
+  Move,
   RotateCcw,
   Search,
   Share2,
@@ -157,6 +158,9 @@ function PromptSectionCard({
   const [placedEmblems, setPlacedEmblems] = useState<MultiPromptPlacedEmblem[]>([])
   const [selectedEmblemId, setSelectedEmblemId] = useState<string | null>(null)
   const [draggingEmblemId, setDraggingEmblemId] = useState<string | null>(null)
+  const [isResizing, setIsResizing] = useState(false)
+  const [resizingEmblemId, setResizingEmblemId] = useState<string | null>(null)
+  const [resizeStart, setResizeStart] = useState<{ startX: number; startY: number; initialSize: number } | null>(null)
   const [isPosterDragOver, setIsPosterDragOver] = useState(false)
   const [customUploadedLogos, setCustomUploadedLogos] = useState<MultiPromptPartyLogo[]>([])
   const [partySearchQuery, setPartySearchQuery] = useState('')
@@ -308,7 +312,12 @@ function PromptSectionCard({
   }
 
   const handleEmblemPointerDown = (e: PointerEvent, id: string) => {
-    if ((e.target as HTMLElement).closest('.emblem-delete-btn')) return
+    if (
+      (e.target as HTMLElement).closest('.poster-resize-handle') ||
+      (e.target as HTMLElement).closest('.emblem-delete-btn')
+    ) {
+      return
+    }
     e.preventDefault()
     e.stopPropagation()
     setSelectedEmblemId(id)
@@ -339,6 +348,48 @@ function PromptSectionCard({
     }
   }
 
+  const handleResizePointerDown = (e: PointerEvent, emblem: MultiPromptPlacedEmblem) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsResizing(true)
+    setResizingEmblemId(emblem.id)
+    setSelectedEmblemId(emblem.id)
+    setResizeStart({
+      startX: e.clientX,
+      startY: e.clientY,
+      initialSize: emblem.size,
+    })
+    try {
+      ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const handleResizePointerMove = (e: PointerEvent) => {
+    if (!isResizing || !resizingEmblemId || !resizeStart) return
+    const dx = e.clientX - resizeStart.startX
+    const dy = e.clientY - resizeStart.startY
+    const delta = (dx + dy) / 2
+    const newSize = Math.max(28, Math.min(240, Math.round(resizeStart.initialSize + delta * 1.6)))
+    setPlacedEmblems((prev) =>
+      prev.map((emb) => (emb.id === resizingEmblemId ? { ...emb, size: newSize } : emb)),
+    )
+  }
+
+  const handleResizePointerUp = (e: PointerEvent) => {
+    if (isResizing) {
+      setIsResizing(false)
+      setResizingEmblemId(null)
+      setResizeStart(null)
+      try {
+        ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
   const removeEmblem = (id: string) => {
     setPlacedEmblems((prev) => prev.filter((e) => e.id !== id))
     if (selectedEmblemId === id) setSelectedEmblemId(null)
@@ -346,7 +397,7 @@ function PromptSectionCard({
 
   const updateSelectedEmblemSize = (nextSize: number) => {
     if (!selectedEmblem) return
-    const clamped = Math.max(32, Math.min(130, nextSize))
+    const clamped = Math.max(28, Math.min(240, nextSize))
     setPlacedEmblems((prev) =>
       prev.map((emb) => (emb.id === selectedEmblem.id ? { ...emb, size: clamped } : emb)),
     )
@@ -593,9 +644,25 @@ function PromptSectionCard({
                     onPointerDown={(e) => handleEmblemPointerDown(e, emblem.id)}
                     onPointerMove={(e) => handleEmblemPointerMove(e, emblem.id)}
                     onPointerUp={(e) => handleEmblemPointerUp(e, emblem.id)}
-                    title={`Drag to move ${emblem.name}`}
+                    onPointerCancel={(e) => handleEmblemPointerUp(e, emblem.id)}
+                    title={`Drag to move "${emblem.name}". Drag bottom-right corner handle to resize.`}
                   >
-                    <img src={emblem.src} alt={emblem.name} draggable={false} />
+                    <div className="poster-symbol-badge">
+                      <img src={emblem.src} alt={emblem.name} draggable={false} />
+                    </div>
+
+                    {/* Interactive Corner Resize Handle */}
+                    <div
+                      className="poster-resize-handle"
+                      onPointerDown={(e) => handleResizePointerDown(e, emblem)}
+                      onPointerMove={handleResizePointerMove}
+                      onPointerUp={handleResizePointerUp}
+                      onPointerCancel={handleResizePointerUp}
+                      title="Drag corner handle to resize logo"
+                    >
+                      <span className="resize-handle-dot" />
+                    </div>
+
                     <button
                       type="button"
                       className="emblem-delete-btn"
@@ -606,8 +673,12 @@ function PromptSectionCard({
                       title="Remove emblem"
                       aria-label={`Remove ${emblem.name}`}
                     >
-                      <X size={10} />
+                      <X size={11} />
                     </button>
+
+                    <span className="poster-symbol-drag-hint">
+                      <Move size={9} /> {emblem.size}px
+                    </span>
                   </div>
                 )
               })}
@@ -631,8 +702,8 @@ function PromptSectionCard({
                   <span>Logo Size ({selectedEmblem.size}px)</span>
                   <input
                     type="range"
-                    min={32}
-                    max={120}
+                    min={28}
+                    max={240}
                     value={selectedEmblem.size}
                     onChange={(e) => updateSelectedEmblemSize(Number(e.target.value))}
                   />

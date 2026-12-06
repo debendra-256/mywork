@@ -1604,6 +1604,9 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
     let items = allPrompts
     if (cleanFilter && cleanFilter !== 'all') {
       items = items.filter((item) => {
+        if (cleanFilter === 'non-political' || cleanFilter === 'daily-viral' || cleanFilter === 'exclude-politics') {
+          return !isPoliticalBlog(item)
+        }
         if (cleanFilter === 'political' || cleanFilter === 'politics') return isPoliticalBlog(item)
         const itemTags = promptTags(item).map((t) => t.replace(/^#+/, ''))
         const cat = (item.category || '').toLowerCase().replace(/^#+/, '')
@@ -1717,7 +1720,13 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
               onClick={() => setActiveFilter('')}
               title="Clear category filter"
             >
-              <span>{activeFilter}</span>
+              <span>
+                {cleanFilter === 'non-political' || cleanFilter === 'daily-viral' || cleanFilter === 'exclude-politics'
+                  ? 'Daily Viral Prompts'
+                  : cleanFilter === 'political' || cleanFilter === 'politics'
+                    ? '#Political'
+                    : activeFilter}
+              </span>
               <X size={13} />
             </button>
           )}

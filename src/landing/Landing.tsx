@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   ArrowRight,
   FileText,
@@ -279,13 +279,12 @@ function getUpcomingEventPosts(
 }
 
 export function HomeLanding({
-  onJump,
   onOpenTool,
   onNavigate,
   allPrompts = [],
   politicalPrompts = [],
 }: {
-  onJump: (id: string) => void
+  onJump?: (id: string) => void
   onOpenTool: (toolId: string) => void
   onNavigate: (href: string) => void
   allPrompts?: Prompt[]
@@ -293,28 +292,19 @@ export function HomeLanding({
   onSelectCategory?: (category: string) => void
 }) {
   const [showAll, setShowAll] = useState(false)
-  const [builtInTemplateCount, setBuiltInTemplateCount] = useState(24)
   const { utility, libraryMenu, feature } = useTools()
   const trendingSettings = useTrendingTodaySettings()
 
-  useEffect(() => {
-    let active = true
-    void import('../tools/poster/template-studio/data/templates.js')
-      .then((mod) => {
-        if (active && Array.isArray(mod.TEMPLATES)) {
-          setBuiltInTemplateCount(mod.TEMPLATES.length)
-        }
-      })
-      .catch(() => { /* keep initial template count */ })
-    return () => { active = false }
-  }, [])
-
-  const dailyPromptsCount = allPrompts.length > 0 ? allPrompts.length : promptCatalog.length
-  const posterTemplatePromptsCount = useMemo(
-    () => allPrompts.filter(isPosterPrompt).length,
-    [allPrompts]
-  )
-  const freeTemplatesCount = builtInTemplateCount + posterTemplatePromptsCount
+  const { dailyPromptsCount, freeTemplatesCount } = useMemo(() => {
+    const politicalIds = new Set(politicalPrompts.map((p) => p.id))
+    const visibleAll = allPrompts.filter((p) => Boolean(p.image) && !isPosterPrompt(p))
+    const visiblePolitical = politicalPrompts.filter((p) => Boolean(p.image) && !isPosterPrompt(p))
+    const visibleNonPolitical = visibleAll.filter((p) => !politicalIds.has(p.id))
+    return {
+      dailyPromptsCount: visibleNonPolitical.length,
+      freeTemplatesCount: visiblePolitical.length,
+    }
+  }, [allPrompts, politicalPrompts])
   const allTools = useMemo(
     () => [
       ...utility,
@@ -428,7 +418,7 @@ export function HomeLanding({
           {/* LEFT CARD: DAILY VIRAL PROMPTS */}
           <article
             className="hero-cat-card hero-card-prompts"
-            onClick={() => onJump('explore')}
+            onClick={() => onNavigate('/Globalsearch?filter=non-political')}
           >
             <div className="hero-cat-copy">
               <h2 className="hero-cat-title">
@@ -474,7 +464,7 @@ export function HomeLanding({
                 className="hero-cat-btn"
                 onClick={(e) => {
                   e.stopPropagation()
-                  onJump('explore')
+                  onNavigate('/Globalsearch?filter=non-political')
                 }}
               >
                 <span>Explore Prompts</span>
@@ -511,7 +501,7 @@ export function HomeLanding({
           {/* RIGHT CARD: FREE TEMPLATES */}
           <article
             className="hero-cat-card hero-card-templates"
-            onClick={() => onOpenTool('poster')}
+            onClick={() => onNavigate('/Globalsearch?filter=political')}
           >
             <div className="hero-cat-copy">
               <h2 className="hero-cat-title">
@@ -536,7 +526,7 @@ export function HomeLanding({
                 className="hero-cat-btn"
                 onClick={(e) => {
                   e.stopPropagation()
-                  onOpenTool('poster')
+                  onNavigate('/Globalsearch?filter=political')
                 }}
               >
                 <span>Browse Templates</span>
