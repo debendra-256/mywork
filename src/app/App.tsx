@@ -24,7 +24,7 @@ import { loadSocialProviders, mountGoogleSignInButton, requestFacebookToken, typ
 import { WATERMARK_BENEFIT, productPrice, type StoreFeature, type StoreProduct, type StoreSnapshot } from '../domain/store'
 import { createMenuItemId, defaultSideMenus, type SideMenuSection } from '../data/side-menus'
 import { TRENDING_TODAY_CONFIG_PATH, useTrendingTodaySettings } from '../data/trending-today'
-import { isPosterPrompt, promptLabels, promptTags, type Prompt } from '../domain/prompt'
+import { expandPromptSections, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
 import { useInView, whenIdle } from './useInView'
 import { InfoPage, type InfoKind } from './InfoPage'
 import AboutUs from './Pages/AboutUs'
@@ -478,7 +478,7 @@ function Header({
       const chosen = matchingPromptsResult.items[activeIndex]
       setAutocompleteOpen(false)
       setActiveIndex(-1)
-      navigate(`/prompt/${chosen.slug}`)
+      navigate(promptHref(chosen))
       return
     }
     setAutocompleteOpen(false)
@@ -493,7 +493,7 @@ function Header({
   const handleSelectPrompt = (prompt: Prompt) => {
     setAutocompleteOpen(false)
     setActiveIndex(-1)
-    navigate(`/prompt/${prompt.slug}`)
+    navigate(promptHref(prompt))
   }
 
   const handleSelectTag = (label: string) => {
@@ -877,6 +877,7 @@ function PromptCard({ prompt, index, saved, onToggleSave }: { prompt: Prompt; in
   const [isPlaying, setIsPlaying] = useState(false)
   const cardTitle = prompt.title?.trim() || prompt.category || 'Creative Prompt'
   const cardDesc = prompt.description?.trim() || prompt.promptText?.trim() || 'AI photo prompt.'
+  const cardHref = promptHref(prompt)
   return (
     <article className={`prompt-tile ${prompt.video ? 'is-video-tile' : ''}`}>
       {prompt.video ? (
@@ -969,7 +970,7 @@ function PromptCard({ prompt, index, saved, onToggleSave }: { prompt: Prompt; in
                 </span>
               )}
               <Link
-                to={`/prompt/${prompt.slug}`}
+                to={cardHref}
                 className="tile-open"
                 aria-label={`View ${cardTitle} details`}
                 onClick={(e) => e.stopPropagation()}
@@ -981,7 +982,7 @@ function PromptCard({ prompt, index, saved, onToggleSave }: { prompt: Prompt; in
         </div>
       ) : (
         <div className={`tile-image tile-image-${index % 6}`}>
-          <Link to={`/prompt/${prompt.slug}`} className="tile-image-link" aria-label={`View ${cardTitle} details`}>
+          <Link to={cardHref} className="tile-image-link" aria-label={`View ${cardTitle} details`}>
             {prompt.image ? (
               <img
                 {...responsiveImage(prompt.image, '(max-width: 700px) 45vw, 23vw')}
@@ -1013,7 +1014,7 @@ function PromptCard({ prompt, index, saved, onToggleSave }: { prompt: Prompt; in
       )}
       <div className="tile-content">
         <div className="tile-heading">
-          <Link to={`/prompt/${prompt.slug}`} className="tile-title">{cardTitle}</Link>
+          <Link to={cardHref} className="tile-title">{cardTitle}</Link>
           <button className={`tile-save ${saved ? 'is-saved' : ''}`} onClick={onToggleSave} aria-label={saved ? 'Remove from saved' : 'Save prompt'}>
             <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
           </button>
@@ -1354,8 +1355,8 @@ function HomePage({ prompts, blogStatus, adminLoggedIn = false }: { prompts: Pro
     return () => window.removeEventListener('imgmojo:open-utility', openPending)
   }, [utility])
 
-  // Deduplicate prompts so posters never appear twice
-  const deduplicatedPrompts = useMemo(() => deduplicatePrompts(prompts), [prompts])
+  // Deduplicate prompts, then expand multi-prompt blog posts so each image + prompt appears separately
+  const deduplicatedPrompts = useMemo(() => expandPromptSections(deduplicatePrompts(prompts)), [prompts])
   const { categories, hashtags } = useMemo(() => collectPromptFilters(deduplicatedPrompts), [deduplicatedPrompts])
   const politicsPrompts = useMemo(() => deduplicatedPrompts.filter(isPoliticsPrompt), [deduplicatedPrompts])
   const bridalPrompts = useMemo(() => deduplicatedPrompts.filter(isBridalPrompt), [deduplicatedPrompts])
@@ -1434,7 +1435,7 @@ function HomePage({ prompts, blogStatus, adminLoggedIn = false }: { prompts: Pro
                 <span className="curated-section-count">
                   {politicsPrompts.length} {politicsPrompts.length === 1 ? 'POSTER' : 'POSTERS'}
                 </span>
-                <Link to="/Globalsearch" className="landing-trending-viewall">
+                <Link to="/Globalsearch?filter=political" className="landing-trending-viewall">
                   <span>View All</span>
                   <ArrowRight size={14} />
                 </Link>
@@ -1536,10 +1537,8 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
 
   useEffect(() => {
     const params = new URLSearchParams(location.search)
-    const qParam = params.get('q')
-    const filterParam = params.get('filter')
-    if (qParam !== null) setSearch(qParam)
-    if (filterParam !== null) setActiveFilter(filterParam)
+    setSearch(params.get('q') ?? '')
+    setActiveFilter(params.get('filter') ?? '')
   }, [location.search])
 
   useEffect(() => {
@@ -1554,7 +1553,7 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
   }, [autocompleteOpen])
 
   const allPrompts = useMemo(
-    () => deduplicatePrompts(prompts).filter((p) => Boolean(p.image) && !isPosterPrompt(p)),
+    () => expandPromptSections(deduplicatePrompts(prompts)).filter((p) => Boolean(p.image) && !isPosterPrompt(p)),
     [prompts]
   )
 
@@ -1651,7 +1650,7 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
       const chosen = autocompleteItems[activeIndex]
       setAutocompleteOpen(false)
       setActiveIndex(-1)
-      navigate(`/prompt/${chosen.slug}`)
+      navigate(promptHref(chosen))
       return
     }
     setAutocompleteOpen(false)
@@ -1797,7 +1796,7 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
                           onMouseEnter={() => setActiveIndex(idx)}
                           onClick={() => {
                             setAutocompleteOpen(false)
-                            navigate(`/prompt/${item.slug}`)
+                            navigate(promptHref(item))
                           }}
                         >
                           <div className="autocomplete-prompt-thumb">
@@ -1849,7 +1848,7 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
             <div className="globalsearch-masonry">
               {filteredPrompts.map((prompt) => (
                 <Link
-                  to={`/prompt/${prompt.slug}`}
+                  to={promptHref(prompt)}
                   key={prompt.id}
                   className="globalsearch-pin-card"
                   title={prompt.title}
@@ -2944,6 +2943,7 @@ async function downloadCompositePoster(
 function PromptPage({ prompts }: { prompts: Prompt[] }) {
   const { slug = '' } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const [copied, setCopied] = useState(false)
   const [shareMenuOpen, setShareMenuOpen] = useState(false)
   const [shareMessage, setShareMessage] = useState('')
@@ -2954,14 +2954,79 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
   const toggleSave = (id: string) =>
     setSavedIds((ids) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]))
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [slug])
-
   const normalizeSlug = (s: string) => (s || '').replace(/\.html$/i, '').toLowerCase()
   const prompt = prompts.find(
     (item) => item.slug === slug || item.id === slug || normalizeSlug(item.slug) === normalizeSlug(slug || '')
   )
+
+  const activeSectionId = useMemo(
+    () => decodeURIComponent(location.hash.replace(/^#/, '')).trim(),
+    [location.hash]
+  )
+
+  useEffect(() => {
+    if (!activeSectionId) {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+      return
+    }
+    if (!prompt) return
+
+    let userInteracted = false
+    let settled = false
+    const HEADER_OFFSET = 88
+
+    const stopTracking = () => {
+      userInteracted = true
+    }
+
+    const alignToTarget = (behavior: ScrollBehavior = 'auto'): boolean => {
+      if (userInteracted) return false
+      const target = document.getElementById(activeSectionId)
+      if (!target) return false
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET)
+      window.scrollTo({ top, behavior })
+      return true
+    }
+
+    const rafId = window.requestAnimationFrame(() => {
+      alignToTarget('auto')
+    })
+    const t1 = window.setTimeout(() => alignToTarget('auto'), 140)
+    const t2 = window.setTimeout(() => alignToTarget('auto'), 450)
+    const t3 = window.setTimeout(() => alignToTarget('auto'), 950)
+    const stopTimer = window.setTimeout(() => {
+      settled = true
+    }, 2200)
+
+    let ro: ResizeObserver | null = null
+    const listEl = document.querySelector('.mpb-list')
+    if (typeof ResizeObserver !== 'undefined' && listEl) {
+      ro = new ResizeObserver(() => {
+        if (!settled && !userInteracted) {
+          alignToTarget('auto')
+        }
+      })
+      ro.observe(listEl)
+    }
+
+    window.addEventListener('wheel', stopTracking, { passive: true })
+    window.addEventListener('touchstart', stopTracking, { passive: true })
+    window.addEventListener('pointerdown', stopTracking, { passive: true })
+    window.addEventListener('keydown', stopTracking)
+
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+      window.clearTimeout(t3)
+      window.clearTimeout(stopTimer)
+      ro?.disconnect()
+      window.removeEventListener('wheel', stopTracking)
+      window.removeEventListener('touchstart', stopTracking)
+      window.removeEventListener('pointerdown', stopTracking)
+      window.removeEventListener('keydown', stopTracking)
+    }
+  }, [slug, activeSectionId, prompt?.id, prompt?.sections?.length])
 
   const otherBlogs = useMemo(() => {
     if (!prompts || prompts.length === 0) return []
@@ -3720,6 +3785,7 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
           <MultiPromptBlogView
             prompt={prompt}
             sections={prompt.sections}
+            activeSectionId={activeSectionId}
             hashtags={hashtags}
             pageUrl={pageUrl}
             isPolitical={isPolitical}

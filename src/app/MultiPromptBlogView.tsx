@@ -120,6 +120,8 @@ function PromptSectionCard({
   postTitle,
   postSlug,
   isBlogPolitical,
+  isTarget = false,
+  eagerLoad = false,
   helpers,
   onRecord,
   onOpenLightbox,
@@ -129,6 +131,8 @@ function PromptSectionCard({
   postTitle: string
   postSlug: string
   isBlogPolitical: boolean
+  isTarget?: boolean
+  eagerLoad?: boolean
   helpers: MultiPromptCustomizerHelpers
   onRecord: (action: 'copy' | 'share') => void
   onOpenLightbox: (src: string, alt: string) => void
@@ -590,7 +594,7 @@ function PromptSectionCard({
   )
 
   return (
-    <article className="mpb-card" id={section.id}>
+    <article className={`mpb-card${isTarget ? ' is-target-section' : ''}`} id={section.id}>
       <header className="mpb-card-header">
         <div className="mpb-card-title-group">
           <span className="mpb-index-pill">
@@ -624,7 +628,7 @@ function PromptSectionCard({
               <img
                 src={imgUrl}
                 alt={section.imageAlt || heading}
-                loading={section.index <= 2 ? 'eager' : 'lazy'}
+                loading={eagerLoad || section.index <= 2 ? 'eager' : 'lazy'}
                 decoding="async"
                 draggable={false}
               />
@@ -1107,6 +1111,7 @@ function PromptSectionCard({
 export function MultiPromptBlogView({
   prompt,
   sections,
+  activeSectionId,
   pageUrl,
   isPolitical,
   helpers,
@@ -1114,6 +1119,7 @@ export function MultiPromptBlogView({
 }: {
   prompt: Prompt
   sections: PromptSection[]
+  activeSectionId?: string
   hashtags?: string[]
   pageUrl: string
   isPolitical: boolean
@@ -1121,6 +1127,11 @@ export function MultiPromptBlogView({
   onRecord: (action: 'copy' | 'share') => void
 }) {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
+  const targetSectionIndex = useMemo(() => {
+    if (!activeSectionId) return 0
+    const match = sections.find((s) => s.id === activeSectionId)
+    return match ? match.index : 0
+  }, [activeSectionId, sections])
 
   return (
     <div className="mpb-article">
@@ -1143,6 +1154,8 @@ export function MultiPromptBlogView({
               postTitle={prompt.title}
               postSlug={prompt.slug}
               isBlogPolitical={isPolitical}
+              isTarget={Boolean(activeSectionId && activeSectionId === section.id)}
+              eagerLoad={section.index <= Math.max(2, targetSectionIndex)}
               helpers={helpers}
               onRecord={onRecord}
               onOpenLightbox={(src, alt) => setLightbox({ src, alt })}

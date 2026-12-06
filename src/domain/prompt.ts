@@ -17,6 +17,10 @@ export interface Prompt {
   introText?: string
   /** Structured image + prompt cards when a single blog post contains multiple prompts. */
   sections?: PromptSection[]
+  /** When expanded into an individual card from a multi-prompt post, points back to the parent post ID. */
+  parentId?: string
+  /** Anchor ID (e.g. "prompt-item-2") to jump straight to that specific prompt card on the blog page. */
+  sectionAnchor?: string
   category: string
   tool: string
   style: string
@@ -64,6 +68,44 @@ export const posterLabel = 'CreativePoster'
 /** Photo posts carry a picture and a poster-editor link, never prompt copy. */
 export function isPosterPrompt(prompt: Prompt): boolean {
   return promptTags(prompt).includes(posterLabel.toLowerCase())
+}
+
+export function promptHref(prompt: { slug: string; sectionAnchor?: string }): string {
+  return prompt.sectionAnchor
+    ? `/prompt/${prompt.slug}#${prompt.sectionAnchor}`
+    : `/prompt/${prompt.slug}`
+}
+
+/**
+ * Expands multi-section Blogger posts into individual standalone prompt cards
+ * so each image + prompt appears separately in galleries, Political Posters, and search.
+ */
+export function expandPromptSections(items: Prompt[]): Prompt[] {
+  const expanded: Prompt[] = []
+  for (const item of items) {
+    if (item.sections && item.sections.length >= 2) {
+      for (const sec of item.sections) {
+        expanded.push({
+          ...item,
+          id: `${item.id}::${sec.id}`,
+          parentId: item.id,
+          sectionAnchor: sec.id,
+          title: sec.title || `${item.title} (#${sec.index})`,
+          description:
+            sec.promptText.length > 180
+              ? `${sec.promptText.slice(0, 177)}…`
+              : sec.promptText || item.description,
+          promptText: sec.promptText || item.promptText,
+          image: sec.image || item.image,
+          imageAlt: sec.imageAlt || sec.title || item.title,
+          sections: undefined,
+        })
+      }
+    } else {
+      expanded.push(item)
+    }
+  }
+  return expanded
 }
 
 export interface PromptQuery {

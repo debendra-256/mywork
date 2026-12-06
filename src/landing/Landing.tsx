@@ -15,7 +15,7 @@ import { promptCatalog } from '../data/prompt-catalog'
 import { responsiveImage } from '../data/prompt-image'
 import { defaultSideMenus, type MenuItem, type SideMenuSection } from '../data/side-menus'
 import { useTrendingTodaySettings } from '../data/trending-today'
-import { isPosterPrompt, promptTags, type Prompt } from '../domain/prompt'
+import { isPosterPrompt, promptHref, promptTags, type Prompt } from '../domain/prompt'
 
 interface CategoryCardItem {
   id: string
@@ -317,7 +317,7 @@ export function HomeLanding({
   // Trending Today prioritizes upcoming Event/Festival posters (within 5 days before date, matched by hashtag),
   // then displays Admin-selected posts and fills with Political hashtag posts in the same 6-slot strip area
   const { trendingPoliticalPosts, trendingEventLabel } = useMemo(() => {
-    const result: Array<{ id: string; title: string; image?: string; imageAlt?: string; slug: string }> = []
+    const result: Array<{ id: string; title: string; image?: string; imageAlt?: string; slug: string; sectionAnchor?: string }> = []
     const seen = new Set<string>()
 
     // 0. Upcoming Events / Festivals (within 5 days before event date) matched by hashtag
@@ -337,8 +337,8 @@ export function HomeLanding({
     // 1. Admin-pinned post IDs (in exact admin order)
     for (const pinnedId of trendingSettings.postIds) {
       const found =
-        allPrompts.find((p) => p.id === pinnedId || p.slug === pinnedId) ||
-        politicalPrompts.find((p) => p.id === pinnedId || p.slug === pinnedId) ||
+        allPrompts.find((p) => p.id === pinnedId || p.parentId === pinnedId || p.slug === pinnedId) ||
+        politicalPrompts.find((p) => p.id === pinnedId || p.parentId === pinnedId || p.slug === pinnedId) ||
         promptCatalog.find((p) => p.id === pinnedId || p.slug === pinnedId)
       if (found && found.image && !seen.has(found.id)) {
         seen.add(found.id)
@@ -661,7 +661,7 @@ export function HomeLanding({
               type="button"
               key={item.id}
               className="landing-trending-thumb"
-              onClick={() => onNavigate(`/prompt/${item.slug}`)}
+              onClick={() => onNavigate(promptHref(item))}
               title={item.title}
             >
               <img
