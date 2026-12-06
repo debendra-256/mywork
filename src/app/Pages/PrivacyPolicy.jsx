@@ -1,56 +1,22 @@
 import React, { useEffect, useState } from 'react'
-import {
-  Camera,
-  Clock,
-  Globe,
-  HardDriveDownload,
-  Lock,
-  Mail,
-  Mic,
-  MonitorPlay,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react'
+import { Clock, Cookie, Globe, ImageOff, Lock, Mail, ShieldCheck } from 'lucide-react'
 import './PrivacyPolicy.css'
 
 const TOC_ITEMS = [
-  { id: 'pp-sec-1', num: '01', label: 'About ImgMojo' },
-  { id: 'pp-sec-2', num: '02', label: 'Information We Collect' },
-  { id: 'pp-sec-3', num: '03', label: 'Camera, Mic & Screen Permissions' },
-  { id: 'pp-sec-4', num: '04', label: 'How We Use Your Information' },
-  { id: 'pp-sec-5', num: '05', label: 'Cookies & Tracking Technologies' },
+  { id: 'pp-sec-1', num: '01', label: 'Who We Are' },
+  { id: 'pp-sec-2', num: '02', label: 'Your Photos & Prompts' },
+  { id: 'pp-sec-3', num: '03', label: 'Information We Collect' },
+  { id: 'pp-sec-4', num: '04', label: 'Cookies & Local Preferences' },
+  { id: 'pp-sec-5', num: '05', label: 'Analytics' },
   { id: 'pp-sec-6', num: '06', label: 'Google AdSense & Advertising' },
-  { id: 'pp-sec-7', num: '07', label: 'Third-Party Services & Sharing' },
-  { id: 'pp-sec-8', num: '08', label: 'File Processing and Storage' },
-  { id: 'pp-sec-9', num: '09', label: 'Data Security' },
-  { id: 'pp-sec-10', num: '10', label: 'Data Retention and Deletion' },
-  { id: 'pp-sec-11', num: '11', label: 'Account Info & Deletion' },
-  { id: 'pp-sec-12', num: '12', label: "Children's Privacy" },
-  { id: 'pp-sec-13', num: '13', label: 'Your Privacy Rights' },
-  { id: 'pp-sec-14', num: '14', label: 'Third-Party Websites & Services' },
-  { id: 'pp-sec-15', num: '15', label: 'Changes to This Privacy Policy' },
-  { id: 'pp-sec-16', num: '16', label: 'Contact Us' },
+  { id: 'pp-sec-7', num: '07', label: 'External Websites & AI Platforms' },
+  { id: 'pp-sec-8', num: '08', label: 'Your Choices & Rights' },
+  { id: 'pp-sec-9', num: '09', label: "Children's Privacy" },
+  { id: 'pp-sec-10', num: '10', label: 'Changes & Contact' },
 ]
 
 export default function PrivacyPolicy() {
   const [activeId, setActiveId] = useState('pp-sec-1')
-
-  useEffect(() => {
-    const canonicalUrl = 'https://www.imgmojo.com/privacy'
-    let canonical = document.querySelector('link[rel="canonical"]')
-
-    if (!canonical) {
-      canonical = document.createElement('link')
-      canonical.setAttribute('rel', 'canonical')
-      document.head.appendChild(canonical)
-    }
-
-    canonical.setAttribute('href', canonicalUrl)
-
-    return () => {
-      canonical?.remove()
-    }
-  }, [])
 
   useEffect(() => {
     const onScroll = () => {
@@ -82,15 +48,14 @@ export default function PrivacyPolicy() {
 
   return (
     <main className="pp-page">
-      {/* HERO BANNER */}
       <header className="pp-hero">
         <div className="pp-hero-inner">
           <div className="pp-hero-top">
             <span className="pp-kicker">
-              <ShieldCheck size={14} /> PRIVACY &amp; DATA PROTECTION CENTER
+              <ShieldCheck size={14} /> PRIVACY POLICY
             </span>
             <span className="pp-updated-pill">
-              <Clock size={13} /> Last Updated: November 17, 2026
+              <Clock size={13} /> Last Updated: December 6, 2026
             </span>
           </div>
 
@@ -98,34 +63,25 @@ export default function PrivacyPolicy() {
 
           <div className="pp-hero-intro">
             <p>
-              Welcome to ImgMojo (
-              <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>). Your privacy is
-              important to us.
-            </p>
-            <p>
-              This Privacy Policy explains how ImgMojo collects, accesses, uses, processes, stores,
-              shares, and protects information when you visit or use our website, Android
-              application, and online tools.
-            </p>
-            <p>
-              This policy applies to all ImgMojo services, including image editing, image
-              compression, file conversion, QR code generation, screen recording, PDF utilities,
-              video tools, and other digital services.
+              Welcome to <strong>ImgMojo</strong> (
+              <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>). Your privacy matters
+              to us, and this page explains in plain terms what information is collected when you
+              browse our AI poster creation prompts, AI video creation prompts, and free templates,
+              how it is used, and the choices available to you.
             </p>
             <div className="pp-hero-ack">
-              By accessing or using ImgMojo, you acknowledge that you have read this Privacy Policy.
+              By visiting or using ImgMojo, you agree to the practices described in this Privacy Policy.
             </div>
           </div>
 
-          {/* QUICK HIGHLIGHTS */}
           <div className="pp-trust-strip">
             <div className="pp-trust-pill">
               <span className="pp-trust-pill-icon">
-                <ShieldCheck size={18} />
+                <ImageOff size={18} />
               </span>
               <div>
-                <strong>No Data Selling</strong>
-                <span>We never sell personal info</span>
+                <strong>No Photo Uploads Here</strong>
+                <span>We never collect your personal photos</span>
               </div>
             </div>
             <div className="pp-trust-pill">
@@ -133,37 +89,35 @@ export default function PrivacyPolicy() {
                 <Lock size={18} />
               </span>
               <div>
-                <strong>No Account Needed</strong>
-                <span>Public tools work instantly</span>
+                <strong>No Sign-Up Needed</strong>
+                <span>Copy prompts freely without an account</span>
               </div>
             </div>
             <div className="pp-trust-pill">
               <span className="pp-trust-pill-icon">
-                <HardDriveDownload size={18} />
+                <ShieldCheck size={18} />
               </span>
               <div>
-                <strong>Web &amp; Android App</strong>
-                <span>Unified transparent policy</span>
+                <strong>No Selling of Data</strong>
+                <span>We never sell personal information</span>
               </div>
             </div>
             <div className="pp-trust-pill">
               <span className="pp-trust-pill-icon">
-                <Sparkles size={18} />
+                <Cookie size={18} />
               </span>
               <div>
-                <strong>User-Controlled</strong>
-                <span>Explicit device permissions</span>
+                <strong>Cookie Controls</strong>
+                <span>Manage ad &amp; browser preferences anytime</span>
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* TWO-COLUMN INTERACTIVE LAYOUT */}
       <div className="pp-layout">
-        {/* STICKY TABLE OF CONTENTS */}
         <aside className="pp-toc" aria-label="Privacy Policy Sections">
-          <p className="pp-toc-title">On This Page (16 Sections)</p>
+          <p className="pp-toc-title">On This Page ({TOC_ITEMS.length} Sections)</p>
           <ul className="pp-toc-list">
             {TOC_ITEMS.map((item) => (
               <li key={item.id}>
@@ -180,592 +134,16 @@ export default function PrivacyPolicy() {
           </ul>
         </aside>
 
-        {/* MAIN CONTENT CARDS */}
         <div className="pp-content">
-          {/* 1. ABOUT IMGMOJO */}
           <section className="pp-card" id="pp-sec-1">
             <div className="pp-card-head">
               <span className="pp-sec-badge">01</span>
-              <h2>1. About ImgMojo</h2>
+              <h2>1. Who We Are</h2>
             </div>
             <p>
-              ImgMojo is a digital platform providing free online tools and utilities that help
-              users perform everyday digital tasks.
-            </p>
-            <p>Our services include:</p>
-            <ul className="pp-list">
-              <li>Image editing, resizing, compression, and conversion.</li>
-              <li>Video editing and processing tools.</li>
-              <li>Screen recording and audio recording functionality.</li>
-              <li>PDF utilities and document processing.</li>
-              <li>QR code generation.</li>
-              <li>Other online tools and digital services.</li>
-            </ul>
-            <p>
-              ImgMojo is accessible through its website and, where available, its Android
-              application.
-            </p>
-            <div className="pp-meta-row">
-              <span className="pp-meta-chip">
-                <Globe size={15} /> Website:{' '}
-                <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>
-              </span>
-              <span className="pp-meta-chip">
-                <Mail size={15} /> Privacy Contact:{' '}
-                <a href="mailto:Imgmojo@gmail.com">Imgmojo@gmail.com</a>
-              </span>
-            </div>
-          </section>
-
-          {/* 2. INFORMATION WE COLLECT */}
-          <section className="pp-card" id="pp-sec-2">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">02</span>
-              <h2>2. Information We Collect</h2>
-            </div>
-            <p>
-              We may collect or access certain information when you visit or use ImgMojo.
-            </p>
-
-            <div className="pp-subgrid">
-              <div className="pp-subcard">
-                <h3>2.1 Personal Information</h3>
-                <p>
-                  We do not require users to create an account to access our publicly available
-                  tools.
-                </p>
-                <p>
-                  However, we may collect personal information when you voluntarily contact us
-                  through email or other communication channels.
-                </p>
-                <p>This information may include:</p>
-                <ul className="pp-list">
-                  <li>Name.</li>
-                  <li>Email address.</li>
-                  <li>Information included in your messages.</li>
-                  <li>Other information you voluntarily provide.</li>
-                </ul>
-                <p>
-                  If account registration or additional account-based services are introduced, the
-                  information associated with those services will be handled in accordance with
-                  this Privacy Policy and any applicable additional disclosures.
-                </p>
-              </div>
-
-              <div className="pp-subcard">
-                <h3>2.2 Non-Personal and Technical Information</h3>
-                <p>
-                  We or our service providers may automatically collect certain technical
-                  information, including:
-                </p>
-                <ul className="pp-list">
-                  <li>IP address.</li>
-                  <li>Browser type and version.</li>
-                  <li>Device type and model.</li>
-                  <li>Operating system and version.</li>
-                  <li>App version and device-related technical information.</li>
-                  <li>Pages or tools accessed.</li>
-                  <li>Date and time of visits.</li>
-                  <li>Referring website addresses.</li>
-                  <li>Diagnostic, performance, and crash information, where applicable.</li>
-                </ul>
-                <p>
-                  This information may be used to maintain, secure, analyse, and improve our
-                  services.
-                </p>
-              </div>
-
-              <div className="pp-subcard">
-                <h3>2.3 Uploaded Files and User Content</h3>
-                <p>
-                  When you use ImgMojo tools, you may select or upload files such as:
-                </p>
-                <ul className="pp-list">
-                  <li>Images and photographs.</li>
-                  <li>Videos and audio recordings.</li>
-                  <li>PDF documents.</li>
-                  <li>Other supported file formats.</li>
-                </ul>
-                <p>
-                  Depending on the specific tool, files may be processed directly on your device or
-                  browser, through our servers, or through third-party service providers.
-                </p>
-                <p>
-                  We access or process uploaded content only as necessary to provide the
-                  functionality requested by the user.
-                </p>
-                <p>
-                  Users should avoid uploading confidential, sensitive, or personally identifiable
-                  documents unless they understand how the relevant tool processes those files.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* 3. CAMERA, MICROPHONE, AND SCREEN RECORDING PERMISSIONS */}
-          <section className="pp-card" id="pp-sec-3">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">03</span>
-              <h2>3. Camera, Microphone, and Screen Recording Permissions</h2>
-            </div>
-            <p>
-              Certain ImgMojo features may require access to device hardware or Android operating
-              system capabilities.
-            </p>
-            <p>
-              These permissions are requested only when required for the relevant functionality.
-            </p>
-
-            <div className="pp-subgrid">
-              <div className="pp-subcard">
-                <h3>
-                  <Camera size={17} /> 3.1 Camera Access
-                </h3>
-                <p>
-                  If you use a feature that requires camera functionality, ImgMojo may request
-                  camera permission.
-                </p>
-                <p>Camera access may be used for:</p>
-                <ul className="pp-list">
-                  <li>Capturing photographs.</li>
-                  <li>Recording videos.</li>
-                  <li>Camera-based recording features.</li>
-                  <li>Other camera-related functionality offered by the application.</li>
-                </ul>
-                <p>
-                  Camera access is subject to the permissions granted by the user and the
-                  applicable operating system controls.
-                </p>
-              </div>
-
-              <div className="pp-subcard">
-                <h3>
-                  <Mic size={17} /> 3.2 Microphone Access
-                </h3>
-                <p>
-                  ImgMojo may request microphone permission when you use audio or video recording
-                  functionality.
-                </p>
-                <p>Microphone access may be used for:</p>
-                <ul className="pp-list">
-                  <li>Recording voice or audio.</li>
-                  <li>Adding microphone audio to screen recordings.</li>
-                  <li>Recording audio alongside camera video.</li>
-                  <li>Other audio-related features.</li>
-                </ul>
-                <p>
-                  The microphone is accessed only when the relevant feature is activated and the
-                  necessary permission has been granted.
-                </p>
-              </div>
-
-              <div className="pp-subcard">
-                <h3>
-                  <MonitorPlay size={17} /> 3.3 Screen Recording and Screen Capture
-                </h3>
-                <p>
-                  ImgMojo may provide screen recording functionality that allows users to capture
-                  their device screen.
-                </p>
-                <p>When using this feature:</p>
-                <ul className="pp-list pp-list-single">
-                  <li>The application may request Android&apos;s screen-capture permission.</li>
-                  <li>
-                    Screen recording starts only after the user initiates the recording process and
-                    grants the required operating system permission.
-                  </li>
-                  <li>
-                    Users may be able to record selected screen content, depending on the Android
-                    version and available functionality.
-                  </li>
-                  <li>
-                    Audio recording may be available depending on device capabilities and user
-                    permissions.
-                  </li>
-                  <li>
-                    Recorded content may contain information visible on the user&apos;s screen,
-                    including notifications or other personal information.
-                  </li>
-                  <li>
-                    Users should avoid recording or sharing confidential information without
-                    appropriate authorisation.
-                  </li>
-                </ul>
-                <p>
-                  Screen recordings are processed and stored according to the functionality of the
-                  particular tool. Where a recording is uploaded to our servers or a third-party
-                  provider, the applicable processing and retention practices described in this
-                  policy apply.
-                </p>
-                <p>
-                  Users can control or revoke applicable permissions through their Android device
-                  settings.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* 4. HOW WE USE YOUR INFORMATION */}
-          <section className="pp-card" id="pp-sec-4">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">04</span>
-              <h2>4. How We Use Your Information</h2>
-            </div>
-            <p>We may use collected information for the following purposes:</p>
-            <ul className="pp-list pp-list-single">
-              <li>To operate and maintain the ImgMojo website and application.</li>
-              <li>
-                To provide image, video, audio, file conversion, and other requested tools.
-              </li>
-              <li>To process uploaded files and generate requested outputs.</li>
-              <li>To respond to questions, feedback, and support requests.</li>
-              <li>To understand how visitors use our services.</li>
-              <li>To monitor website and application performance.</li>
-              <li>To diagnose technical problems and prevent misuse.</li>
-              <li>To improve features, functionality, and user experience.</li>
-              <li>To maintain security and prevent fraudulent or unauthorised activities.</li>
-              <li>
-                To display advertisements and measure advertising performance, where applicable.
-              </li>
-              <li>To comply with applicable legal obligations.</li>
-            </ul>
-            <div className="pp-callout">
-              <ShieldCheck size={18} />
-              <span>We do not sell personal information to third parties.</span>
-            </div>
-          </section>
-
-          {/* 5. COOKIES AND TRACKING TECHNOLOGIES */}
-          <section className="pp-card" id="pp-sec-5">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">05</span>
-              <h2>5. Cookies and Tracking Technologies</h2>
-            </div>
-            <p>
-              ImgMojo may use cookies, pixels, local storage, and similar technologies to improve
-              website functionality and user experience.
-            </p>
-            <p>These technologies may be used to:</p>
-            <ul className="pp-list">
-              <li>Remember user preferences.</li>
-              <li>Understand website traffic and visitor behaviour.</li>
-              <li>Analyse website and tool performance.</li>
-              <li>Support advertising services.</li>
-              <li>Maintain security and prevent misuse.</li>
-            </ul>
-            <p>
-              Users can manage or disable cookies through their browser settings. Disabling certain
-              cookies may affect some website functionality.
-            </p>
-            <p>
-              The use of similar technologies within the Android application, where applicable,
-              depends on the services and software development kits integrated into the
-              application.
-            </p>
-          </section>
-
-          {/* 6. GOOGLE ADSENSE AND THIRD-PARTY ADVERTISING */}
-          <section className="pp-card" id="pp-sec-6">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">06</span>
-              <h2>6. Google AdSense and Third-Party Advertising</h2>
-            </div>
-            <p>
-              We may use third-party advertising services, including Google AdSense, to display
-              advertisements on our website.
-            </p>
-            <p>
-              Google and its advertising partners may use cookies or similar technologies to serve
-              advertisements based on a user&apos;s visits to this website or other websites.
-            </p>
-            <p>
-              Users may receive personalised or non-personalised advertisements depending on
-              applicable settings, consent, and regional requirements.
-            </p>
-            <p>
-              If advertising services or advertising SDKs are integrated into our Android
-              application, those services may collect or process certain device or usage
-              information to deliver and measure advertisements.
-            </p>
-            <p>
-              The actual data collection and sharing practices depend on the advertising services
-              implemented in the relevant product.
-            </p>
-            <p>
-              For more information about how Google uses data, please visit:{' '}
-              <a
-                href="https://policies.google.com/technologies/partner-sites"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                https://policies.google.com/technologies/partner-sites
-              </a>
-            </p>
-            <p>
-              You can manage Google&apos;s advertising personalisation preferences here:{' '}
-              <a
-                href="https://adssettings.google.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                https://adssettings.google.com/
-              </a>
-            </p>
-          </section>
-
-          {/* 7. THIRD-PARTY SERVICES AND DATA SHARING */}
-          <section className="pp-card" id="pp-sec-7">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">07</span>
-              <h2>7. Third-Party Services and Data Sharing</h2>
-            </div>
-            <p>
-              ImgMojo may use third-party service providers to support its website and application
-              functionality.
-            </p>
-            <p>These services may include:</p>
-            <ul className="pp-list">
-              <li>Website hosting and infrastructure providers.</li>
-              <li>Cloud storage and file-processing providers.</li>
-              <li>Analytics and performance monitoring services.</li>
-              <li>Advertising networks.</li>
-              <li>Security and fraud-prevention services.</li>
-              <li>Other technical service providers.</li>
-            </ul>
-            <p>
-              Depending on the functionality used, certain technical information, usage
-              information, or uploaded content may be processed by these providers.
-            </p>
-            <p>
-              Third-party providers may process information according to their own privacy policies
-              and contractual arrangements with ImgMojo.
-            </p>
-            <p>
-              We aim to limit information shared with service providers to what is necessary for
-              providing or supporting the relevant services.
-            </p>
-            <div className="pp-callout">
-              <ShieldCheck size={18} />
-              <span>We do not sell personal information to third parties.</span>
-            </div>
-            <p style={{ marginTop: '14px' }}>
-              Our website or application may also contain links to external websites. ImgMojo is
-              not responsible for the privacy practices or content of external websites. Users
-              should review the privacy policies of those services independently.
-            </p>
-          </section>
-
-          {/* 8. FILE PROCESSING AND STORAGE */}
-          <section className="pp-card" id="pp-sec-8">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">08</span>
-              <h2>8. File Processing and Storage</h2>
-            </div>
-            <p>
-              Some ImgMojo tools allow users to upload, process, edit, convert, or download images,
-              videos, audio recordings, and documents.
-            </p>
-            <p>Depending on the specific tool:</p>
-            <ul className="pp-list pp-list-single">
-              <li>
-                Files may be processed directly within the user&apos;s browser or on their device.
-              </li>
-              <li>Files may be temporarily transmitted to our servers for processing.</li>
-              <li>Files may be processed using third-party service providers.</li>
-              <li>Generated files may be made available for download.</li>
-              <li>
-                Temporary files may be retained for the period necessary to provide the requested
-                functionality.
-              </li>
-            </ul>
-            <p>The exact processing and storage arrangements may differ between tools.</p>
-            <p>
-              Users should review any tool-specific notices provided before uploading files.
-            </p>
-            <p>
-              We do not intend to use private user-uploaded content for unrelated purposes such as
-              advertising or public distribution.
-            </p>
-          </section>
-
-          {/* 9. DATA SECURITY */}
-          <section className="pp-card" id="pp-sec-9">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">09</span>
-              <h2>9. Data Security</h2>
-            </div>
-            <p>
-              We take reasonable technical and organisational measures to protect information
-              against unauthorised access, misuse, alteration, loss, or disclosure.
-            </p>
-            <p>Depending on the services involved, these measures may include:</p>
-            <ul className="pp-list">
-              <li>Secure HTTPS connections.</li>
-              <li>Access restrictions.</li>
-              <li>Security monitoring.</li>
-              <li>Appropriate infrastructure and application safeguards.</li>
-              <li>Measures designed to protect stored and transmitted information.</li>
-            </ul>
-            <p>
-              However, no method of internet transmission or electronic storage is completely
-              secure. Therefore, we cannot guarantee absolute security.
-            </p>
-          </section>
-
-          {/* 10. DATA RETENTION AND DELETION */}
-          <section className="pp-card" id="pp-sec-10">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">10</span>
-              <h2>10. Data Retention and Deletion</h2>
-            </div>
-            <p>
-              We retain information only for as long as reasonably necessary to fulfil the purposes
-              described in this Privacy Policy, provide our services, maintain security, resolve
-              disputes, and comply with applicable legal obligations.
-            </p>
-            <p>
-              The retention period may vary depending on the type of information and the
-              functionality used.
-            </p>
-            <p>For uploaded files:</p>
-            <ul className="pp-list pp-list-single">
-              <li>
-                Files processed locally on a user&apos;s device generally remain under the
-                user&apos;s device storage controls.
-              </li>
-              <li>
-                Files processed through our servers or third-party providers may be retained for
-                the period necessary to complete the requested processing and any applicable
-                operational requirements.
-              </li>
-              <li>Users should download any generated files they wish to retain.</li>
-            </ul>
-            <p>
-              Users may contact us to request the deletion of personal information where
-              applicable.
-            </p>
-            <p>
-              Requests will be reviewed and handled in accordance with applicable laws and
-              legitimate data-retention requirements.
-            </p>
-          </section>
-
-          {/* 11. ACCOUNT INFORMATION AND ACCOUNT DELETION */}
-          <section className="pp-card" id="pp-sec-11">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">11</span>
-              <h2>11. Account Information and Account Deletion</h2>
-            </div>
-            <p>
-              ImgMojo currently provides publicly available tools without requiring users to create
-              an account.
-            </p>
-            <p>
-              If account registration or account-based services are introduced in the future, users
-              will be informed about the applicable account information and associated data
-              practices.
-            </p>
-            <p>
-              Where account creation is supported, users will be provided with an appropriate
-              method to request account deletion and deletion of associated personal information,
-              subject to applicable legal retention requirements.
-            </p>
-            <p>
-              Users may also contact us at{' '}
-              <a href="mailto:Imgmojo@gmail.com">Imgmojo@gmail.com</a> regarding privacy or data
-              deletion requests.
-            </p>
-          </section>
-
-          {/* 12. CHILDREN'S PRIVACY */}
-          <section className="pp-card" id="pp-sec-12">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">12</span>
-              <h2>12. Children&apos;s Privacy</h2>
-            </div>
-            <p>
-              ImgMojo provides general-purpose digital tools and is not specifically designed to
-              collect personal information from children.
-            </p>
-            <p>
-              We do not knowingly collect personal information from children in violation of
-              applicable privacy laws.
-            </p>
-            <p>
-              If you believe a child has provided personal information to us, please contact us so
-              that we can review the matter and take appropriate action.
-            </p>
-          </section>
-
-          {/* 13. YOUR PRIVACY RIGHTS */}
-          <section className="pp-card" id="pp-sec-13">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">13</span>
-              <h2>13. Your Privacy Rights</h2>
-            </div>
-            <p>
-              Depending on your location and applicable laws, you may have rights regarding your
-              personal information, including:
-            </p>
-            <ul className="pp-list pp-list-single">
-              <li>Requesting access to personal information we hold about you.</li>
-              <li>Requesting correction of inaccurate information.</li>
-              <li>Requesting deletion of personal information where applicable.</li>
-              <li>Withdrawing consent where processing is based on consent.</li>
-              <li>Managing cookie and advertising preferences.</li>
-              <li>Requesting information about how your data is processed or shared.</li>
-            </ul>
-            <p>
-              To exercise applicable privacy rights, please contact us using the details provided
-              below.
-            </p>
-          </section>
-
-          {/* 14. THIRD-PARTY WEBSITES AND SERVICES */}
-          <section className="pp-card" id="pp-sec-14">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">14</span>
-              <h2>14. Third-Party Websites and Services</h2>
-            </div>
-            <p>
-              Our website and application may contain links to third-party websites, tools, or
-              services.
-            </p>
-            <p>
-              When you access third-party services, their own terms, privacy policies, and
-              data-handling practices apply.
-            </p>
-            <p>
-              ImgMojo does not control the privacy practices of external websites or services and
-              encourages users to review their respective privacy policies.
-            </p>
-          </section>
-
-          {/* 15. CHANGES TO THIS PRIVACY POLICY */}
-          <section className="pp-card" id="pp-sec-15">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">15</span>
-              <h2>15. Changes to This Privacy Policy</h2>
-            </div>
-            <p>
-              We may update this Privacy Policy from time to time to reflect changes in our
-              website, Android application, services, legal requirements, or privacy practices.
-            </p>
-            <p>
-              Any updates will be published on this page along with the revised Last Updated date.
-            </p>
-            <p>We encourage users to review this page periodically.</p>
-          </section>
-
-          {/* 16. CONTACT US */}
-          <section className="pp-card" id="pp-sec-16">
-            <div className="pp-card-head">
-              <span className="pp-sec-badge">16</span>
-              <h2>16. Contact Us</h2>
-            </div>
-            <p>
-              If you have any questions, concerns, or requests regarding this Privacy Policy or the
-              handling of your personal information, please contact us:
+              ImgMojo is an independent online resource sharing ready-to-copy AI poster creation
+              prompts, AI video creation prompts, visual examples, and free templates for use with
+              popular AI platforms such as ChatGPT, Google Gemini, and other creative generators.
             </p>
             <div className="pp-meta-row">
               <span className="pp-meta-chip">
@@ -774,18 +152,203 @@ export default function PrivacyPolicy() {
               </span>
               <span className="pp-meta-chip">
                 <Mail size={15} /> Email:{' '}
-                <a href="mailto:Imgmojo@gmail.com">Imgmojo@gmail.com</a>
+                <a href="mailto:imgmojo@gmail.com">imgmojo@gmail.com</a>
               </span>
             </div>
-            <p style={{ marginTop: '14px' }}>
-              We will make reasonable efforts to respond to privacy-related enquiries.
+          </section>
+
+          <section className="pp-card" id="pp-sec-2">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">02</span>
+              <h2>2. Your Photos &amp; Prompt Usage</h2>
+            </div>
+            <p>
+              When you browse ImgMojo, you copy prompt text or view example posters. You do{' '}
+              <strong>not</strong> upload your personal portraits or images to ImgMojo servers to
+              generate AI art.
+            </p>
+            <p>
+              Whenever you paste a prompt and attach your own photo inside a third-party AI service
+              (such as ChatGPT or Google Gemini), that image is uploaded directly to that external
+              provider under their own privacy policy. ImgMojo cannot view, access, or store photos
+              you submit to external AI platforms.
+            </p>
+            <p>
+              If you preview a photo inside a browser-side poster layout, the image stays locally in
+              your browser memory and is never sent to our servers.
             </p>
           </section>
 
-          {/* END OF PRIVACY POLICY */}
+          <section className="pp-card" id="pp-sec-3">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">03</span>
+              <h2>3. Information We Collect</h2>
+            </div>
+            <div className="pp-subgrid">
+              <div className="pp-subcard">
+                <h3>3.1 Information You Voluntarily Provide</h3>
+                <p>
+                  You can browse and copy prompts without creating an account. If you choose to
+                  email us or submit a message through our contact page, we receive the details you
+                  share—typically your name, email address, and message content—solely to reply to
+                  your request.
+                </p>
+              </div>
+              <div className="pp-subcard">
+                <h3>3.2 Automatically Collected Usage Data</h3>
+                <p>
+                  Like most websites, our hosting infrastructure and analytics providers may record
+                  standard technical data such as IP address, browser type, device category,
+                  operating system, referring URL, pages viewed, and timestamps. We use this
+                  information in aggregate to keep the site fast, secure, and reliable.
+                </p>
+              </div>
+              <div className="pp-subcard">
+                <h3>3.3 On-Device Site Interactions</h3>
+                <p>
+                  Non-identifiable preferences—such as your saved prompts list, display theme, or
+                  simple prompt interaction counts—may be stored locally in your browser so the site
+                  remembers your choices between visits.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="pp-card" id="pp-sec-4">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">04</span>
+              <h2>4. Cookies &amp; Similar Technologies</h2>
+            </div>
+            <p>
+              ImgMojo and our third-party partners may use cookies and similar browser technologies
+              to remember preferences, understand which prompt categories readers find helpful,
+              guard against abuse, and display relevant advertisements.
+            </p>
+            <p>
+              You can block, clear, or restrict cookies at any time through your browser settings.
+              Note that disabling cookies may affect certain site preferences or how ads appear.
+            </p>
+          </section>
+
+          <section className="pp-card" id="pp-sec-5">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">05</span>
+              <h2>5. Analytics</h2>
+            </div>
+            <p>
+              We may use web analytics and search performance services—such as Google Analytics and
+              Google Search Console—to understand overall visitor traffic, popular prompt pages,
+              and loading performance. These reports help us decide which new poster and video
+              prompt styles to publish next.
+            </p>
+          </section>
+
+          <section className="pp-card" id="pp-sec-6">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">06</span>
+              <h2>6. Google AdSense &amp; Third-Party Advertising</h2>
+            </div>
+            <p>
+              To keep ImgMojo free to browse, we may display advertisements served by third-party
+              vendors, including Google AdSense.
+            </p>
+            <p>
+              Google and its advertising partners may use cookies (including advertising cookies) to
+              serve ads based on your prior visits to ImgMojo or other websites on the internet.
+              Depending on your region and consent settings, you may see personalized or
+              non-personalized ads.
+            </p>
+            <ul className="pp-list pp-list-single">
+              <li>
+                Learn how Google uses information from partner sites:{' '}
+                <a
+                  href="https://policies.google.com/technologies/partner-sites"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  https://policies.google.com/technologies/partner-sites
+                </a>
+              </li>
+              <li>
+                Manage or opt out of personalized Google ads:{' '}
+                <a
+                  href="https://adssettings.google.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  https://adssettings.google.com/
+                </a>
+              </li>
+            </ul>
+            <div className="pp-callout">
+              <ShieldCheck size={18} />
+              <span>We never sell your personal information to third parties.</span>
+            </div>
+          </section>
+
+          <section className="pp-card" id="pp-sec-7">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">07</span>
+              <h2>7. External Websites &amp; Third-Party AI Platforms</h2>
+            </div>
+            <p>
+              ImgMojo includes links to external services such as ChatGPT, Google Gemini, social
+              media channels, and other third-party sites. Once you leave ImgMojo, we do not control
+              the content or privacy practices of those websites. We encourage you to read the
+              privacy policy of any external platform before uploading photos or personal data.
+            </p>
+          </section>
+
+          <section className="pp-card" id="pp-sec-8">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">08</span>
+              <h2>8. Your Choices &amp; Privacy Rights</h2>
+            </div>
+            <p>Depending on where you live, you have the right to:</p>
+            <ul className="pp-list pp-list-single">
+              <li>Manage or disable cookies directly from your browser settings.</li>
+              <li>Opt out of personalized advertising through Google Ad Settings.</li>
+              <li>Clear locally saved prompts and preferences from your browser storage.</li>
+              <li>
+                Request access to or deletion of any email correspondence or contact form messages
+                you have sent us by writing to{' '}
+                <a href="mailto:imgmojo@gmail.com">imgmojo@gmail.com</a>.
+              </li>
+            </ul>
+          </section>
+
+          <section className="pp-card" id="pp-sec-9">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">09</span>
+              <h2>9. Children&apos;s Privacy</h2>
+            </div>
+            <p>
+              ImgMojo is intended for a general audience and is not directed to children under the
+              age of 13. We do not knowingly collect personal information from children. If you
+              believe a child has shared personal details with us via email or a contact form,
+              please contact us and we will promptly remove that information.
+            </p>
+          </section>
+
+          <section className="pp-card" id="pp-sec-10">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">10</span>
+              <h2>10. Changes to This Policy &amp; Contact Us</h2>
+            </div>
+            <p>
+              We may revise this Privacy Policy occasionally to reflect updates to our website,
+              advertising setup, or legal obligations. When changes are made, the &ldquo;Last
+              Updated&rdquo; date at the top of this page will be updated.
+            </p>
+            <p>
+              Questions about this Privacy Policy? Reach out anytime at{' '}
+              <a href="mailto:imgmojo@gmail.com">imgmojo@gmail.com</a>.
+            </p>
+          </section>
+
           <div className="pp-end-banner">
             <strong>End of Privacy Policy</strong>
-            <span>ImgMojo – Simple Tools. Smart Solutions. Free for Everyone.</span>
+            <span>ImgMojo – AI Poster Creation Prompts &amp; AI Video Creation Prompts</span>
           </div>
         </div>
       </div>

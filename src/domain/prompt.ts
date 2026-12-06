@@ -1,9 +1,22 @@
+export interface PromptSection {
+  id: string
+  index: number
+  title?: string
+  image?: string
+  imageAlt?: string
+  promptText: string
+}
+
 export interface Prompt {
   id: string
   slug: string
   title: string
   description: string
   promptText: string
+  /** Optional introductory copy before the first image/prompt in a multi-prompt blog post. */
+  introText?: string
+  /** Structured image + prompt cards when a single blog post contains multiple prompts. */
+  sections?: PromptSection[]
   category: string
   tool: string
   style: string

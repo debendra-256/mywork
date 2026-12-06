@@ -9,7 +9,7 @@ import { saveSiteTheme, useSiteTheme } from '../theme/siteTheme'
 import { useSidebarVisible } from '../tools/sidebar/sidebarSettings'
 import { themeList, type ThemeId } from '../theme/themes'
 import { HomeLanding } from '../landing/Landing'
-import { LandingEditorial } from '../landing/LandingEditorial'
+import { PosterGuideBlog } from '../landing/PosterGuideBlog'
 import { ToolSurface } from '../tools/toolRuntime'
 import { promptCatalog, promptCategories } from '../data/prompt-catalog'
 import { createPromptRepository } from '../data/prompt-repository'
@@ -29,10 +29,13 @@ import { useInView, whenIdle } from './useInView'
 import { InfoPage, type InfoKind } from './InfoPage'
 import AboutUs from './Pages/AboutUs'
 import ContactUs from './Pages/ContactUs'
+import Disclaimer from './Pages/Disclaimer'
 import PrivacyPolicy from './Pages/PrivacyPolicy'
+import TermsConditions from './Pages/TermsConditions'
 import { SocialFollowPopup } from './SocialFollowPopup'
 import { SeoHead } from '../seo/SeoHead'
 import { CustomizedPosterGuide } from './CustomizedPosterGuide'
+import { MultiPromptBlogView } from './MultiPromptBlogView'
 
 const PromptsContext = createContext<Prompt[]>(promptCatalog)
 
@@ -992,6 +995,11 @@ function PromptCard({ prompt, index, saved, onToggleSave }: { prompt: Prompt; in
             )}
             <span className="tile-vignette" />
             <span className="tile-tag">{prompt.category}</span>
+            {prompt.sections && prompt.sections.length > 1 && (
+              <span className="tile-multi-badge">
+                <Layers size={11} /> {prompt.sections.length} Prompts
+              </span>
+            )}
             {prompt.featured && (
               <span className="tile-featured">
                 <Sparkles size={12} /> EDITOR’S PICK
@@ -1511,7 +1519,7 @@ function HomePage({ prompts, blogStatus, adminLoggedIn = false }: { prompts: Pro
         <div className="results-heading"><div><span className="results-label">BROWSE THE LIBRARY</span><h3>{title}</h3></div><span className="results-number">{String(shown.length).padStart(2, '0')} <span>prompts</span></span></div>
         {shown.length ? <><div className="prompt-grid">{pageItems.map((prompt, index) => <PromptCard key={prompt.id} prompt={prompt} index={(currentPage - 1) * libraryPageSize + index} saved={savedIds.includes(prompt.id)} engagement={engagementFor(counts, prompt.id)} onToggleSave={() => toggleSave(prompt.id)} onCopy={() => record(prompt.id, 'copy')} onHashtag={showHashtag} />)}</div>{totalPages > 1 && <nav className="library-pagination" aria-label="Prompt pages"><button className="pagination-edge" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page"><ArrowLeft size={15} /> Prev</button><div className="pagination-pages">{pageNumbers(currentPage, totalPages).map((entry, index) => entry === 'gap' ? <span className="pagination-gap" key={`gap-${index}`}>…</span> : <button key={entry} className={`pagination-page ${entry === currentPage ? 'is-current' : ''}`} onClick={() => goToPage(entry)} aria-current={entry === currentPage ? 'page' : undefined}>{entry}</button>)}</div><span className="pagination-range">{String((currentPage - 1) * libraryPageSize + 1).padStart(2, '0')}–{String((currentPage - 1) * libraryPageSize + pageItems.length).padStart(2, '0')} of {String(shown.length).padStart(2, '0')}</span><button className="pagination-edge" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Next page">Next <ArrowRight size={15} /></button></nav>}</> : <div className="no-results"><span>✳</span><h3>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'No published posts yet' : 'No prompts here yet'}</h3><p>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'Your Blogger connection is working. Publish a post on the blog and it will appear here.' : 'Try another category or search term.'}</p>{!(blogStatus === 'connected' && deduplicatedPrompts.length === 0) && <button onClick={() => { setActive('All'); setQuery('') }}>Show all prompts <ArrowRight size={15} /></button>}</div>}
       </section>
-      <LandingEditorial />
+      <PosterGuideBlog />
       <SiteFooter />
     </div></main></div></div>
 }
@@ -1649,7 +1657,7 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
 
   return (
     <div className="detail-shell globalsearch-shell">
-      <SeoHead title={`Global Search | ${appConfig.appName}`} />
+      <SeoHead pageKey="search" />
       <Header
         onMenu={() => navigate('/')}
         onFilter={(filter) => {
@@ -1866,8 +1874,6 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
             </div>
           )}
         </section>
-
-        <LandingEditorial />
       </main>
 
       <SiteFooter />
@@ -1898,7 +1904,7 @@ function SiteFooter() {
               <img className="footer-logo-full" src="/images/imgmojo-logo.png" alt="ImgMojo" />
             </Link>
             <p className="footer-brand-desc">
-              Your all-in-one creative suite for fast, free and powerful media tools. Reframing, compressing, removing backgrounds, and crafting captivating visual content seamlessly.
+              Daily viral AI poster creation prompts, AI video creation prompts, and free templates with real example previews—ready to copy and customize in seconds.
             </p>
             <div className="footer-social-row" aria-label="Social media">
               <a href={instagramUrl} target="_blank" rel="noreferrer" className="footer-social-link footer-social-instagram" aria-label="Instagram" title="Follow us on Instagram">
@@ -1935,7 +1941,8 @@ function SiteFooter() {
             <strong>Company</strong>
             <Link to="/about">About Us</Link>
             <Link to="/privacy">Privacy Policy</Link>
-            <Link to="/terms">Terms of Service</Link>
+            <Link to="/disclaimer">Disclaimer</Link>
+            <Link to="/terms">Terms &amp; Conditions</Link>
             <Link to="/store">Digital Store</Link>
           </nav>
 
@@ -1950,10 +1957,12 @@ function SiteFooter() {
 
         <div className="footer-bottom-bar">
           <p className="footer-copyright">
-            &copy; {currentYear} ImgMojo. All rights reserved. Free &amp; privacy-first media tools.
+            &copy; {currentYear} ImgMojo. All rights reserved. AI Poster &amp; Video Creation Prompts.
           </p>
           <div className="footer-bottom-links">
             <Link to="/privacy">Privacy</Link>
+            <span className="footer-dot" aria-hidden="true">&bull;</span>
+            <Link to="/disclaimer">Disclaimer</Link>
             <span className="footer-dot" aria-hidden="true">&bull;</span>
             <Link to="/terms">Terms</Link>
             <span className="footer-dot" aria-hidden="true">&bull;</span>
@@ -1974,6 +1983,12 @@ function InfoRoute({ kind }: { kind: InfoKind }) {
   }
   if (kind === 'privacy') {
     return <div className="detail-shell"><SeoHead pageKey="privacy" /><Header onMenu={() => {}} /><PrivacyPolicy /><SiteFooter /></div>
+  }
+  if (kind === 'disclaimer') {
+    return <div className="detail-shell"><SeoHead pageKey="disclaimer" /><Header onMenu={() => {}} /><Disclaimer /><SiteFooter /></div>
+  }
+  if (kind === 'terms') {
+    return <div className="detail-shell"><SeoHead pageKey="terms" /><Header onMenu={() => {}} /><TermsConditions /><SiteFooter /></div>
   }
   return <div className="detail-shell"><SeoHead pageKey={kind} /><Header onMenu={() => {}} /><InfoPage kind={kind} /><SiteFooter /></div>
 }
@@ -3614,7 +3629,10 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
   }
 
   const hashtags = (prompt.hashtags ?? []).map((tag) => tag.replace(/^#/, '')).filter(Boolean)
-  const pageUrl = `${window.location.origin}/prompt/${encodeURIComponent(prompt.slug)}`
+  const shareOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(window.location.origin)
+    ? (appConfig.siteUrl || 'https://www.imgmojo.com')
+    : window.location.origin
+  const pageUrl = `${shareOrigin.replace(/\/+$/, '')}/prompt/${encodeURIComponent(prompt.slug)}`
   const promptImage = prompt.image ? (imageAtWidth(prompt.image, 1200) ?? undefined) : undefined
   const copy = async () => {
     try {
@@ -3631,7 +3649,7 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
       try {
         await navigator.share({
           title: prompt?.title || 'AI Prompt on ImgMojo',
-          text: `${prompt?.title ? `${prompt.title}\n\n` : ''}${effectivePrompt}\n\n`,
+          text: `${prompt?.title ? `${prompt.title}\n\n` : ''}${effectivePrompt}`,
           url: pageUrl,
         })
         if (prompt) record(prompt.id, 'share')
@@ -3643,7 +3661,7 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
     setShareMenuOpen((open) => !open)
   }
   const shareText = prompt
-    ? `${prompt.title}\n\n${effectivePrompt}${prompt.image ? `\n\nImage:\n${imageAtWidth(prompt.image, 1200)}` : ''}\n\n${pageUrl}`
+    ? `${prompt.title}\n\n${effectivePrompt}\n\n${pageUrl}`
     : ''
   const copyForAiTool = (label: string) => {
     if (!navigator.clipboard?.writeText) {
@@ -3689,6 +3707,25 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
         <button className="detail-back" onClick={() => navigate(-1)}>
           <ArrowLeft size={16} /> Back to prompts
         </button>
+        {prompt.sections && prompt.sections.length >= 2 ? (
+          <MultiPromptBlogView
+            prompt={prompt}
+            sections={prompt.sections}
+            hashtags={hashtags}
+            pageUrl={pageUrl}
+            isPolitical={isPolitical}
+            helpers={{
+              posterSizes: POSTER_SIZES,
+              partyLogos: POLITICAL_PARTY_LOGOS,
+              parsePlaceholders: parsePromptPlaceholders,
+              applyCustomizations: applyPromptCustomizations,
+              getPositionDescription,
+              getEmblemSizeDescription,
+              downloadCompositePoster,
+            }}
+            onRecord={(action) => record(prompt.id, action)}
+          />
+        ) : (
         <div className="detail-columns">
           <div className="detail-cover-wrapper">
             <div
@@ -4270,9 +4307,21 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
             </div>
 
             {/* Display the Prompt for all Blogger / Prompt Pages */}
-            <div className="detail-prompt-block">
+            <div className="detail-prompt-block is-decorated">
               <div className="detail-prompt-label">
-                THE PROMPT <span>READY TO COPY</span>
+                <div className="mpb-prompt-label">
+                  <span className="mpb-prompt-dot" aria-hidden="true" />
+                  <span>THE PROMPT</span>
+                  <span className="mpb-prompt-tag">READY TO COPY</span>
+                </div>
+                <button
+                  type="button"
+                  className={`mpb-copy-top-btn ${copied ? 'is-copied' : ''}`}
+                  onClick={copy}
+                >
+                  {copied ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copied ? 'Copied!' : 'Copy Prompt'}</span>
+                </button>
               </div>
               <div className="detail-prompt-text">{effectivePrompt}</div>
             </div>
@@ -4304,7 +4353,7 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
                         const url =
                           target.id === 'whatsapp'
                             ? `${target.baseUrl}?text=${encodeURIComponent(shareText)}`
-                            : `${target.baseUrl}?url=${encodeURIComponent(prompt.image || pageUrl)}&text=${encodeURIComponent(`${prompt.title}\n\n${effectivePrompt}${prompt.image ? `\n\n${pageUrl}` : ''}`)}`
+                            : `${target.baseUrl}?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(`${prompt.title}\n\n${effectivePrompt}`)}`
                         return (
                           <a
                             key={target.id}
@@ -4366,6 +4415,7 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
             )}
           </div>
         </div>
+        )}
 
         {/* Step-by-Step Procedure to Create Customized Post (Stacked Down by Down) */}
         <CustomizedPosterGuide />
@@ -5805,6 +5855,6 @@ export default function App() {
   const adminAllowed = adminAuthenticated
   const screenRecorderPage = pages.find((tool) => tool.id === 'screen-recorder')
   const certificateGeneratorEnabled = pages.some((tool) => tool.id === 'certificate-generator')
-  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
+  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
 }
 

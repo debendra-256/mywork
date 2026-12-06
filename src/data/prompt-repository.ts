@@ -1,4 +1,4 @@
-import { promptTags, type Prompt, type PromptQuery, type PromptRepository } from '../domain/prompt'
+import { promptTags, type Prompt, type PromptQuery, type PromptRepository, type PromptSection } from '../domain/prompt'
 import { posterPhotoUrl } from './blogger-poster-split'
 import { getBloggerAccessTokenIfAvailable } from './blogger-auth'
 import { demoPrompts } from './demo-prompts'
@@ -31,10 +31,308 @@ function stripHtml(html: string): string {
     .replace(/&#0*39;/gi, "'").replace(/\s+/g, ' ').trim()
 }
 
-function extractBloggerPrompt(html: string): string {
-  const document = new DOMParser().parseFromString(html, 'text/html')
-  const enteredPrompt = document.querySelector('pre')?.textContent?.trim()
-  return enteredPrompt || stripHtml(html)
+function upgradeBloggerImageUrl(url: string): string {
+  const clean = url.trim()
+  if (!clean) return ''
+  if (/blogger\.googleusercontent\.com|bp\.blogspot\.com/i.test(clean)) {
+    return clean.replace(/\/s\d+(-[a-z0-9-]+)?\//i, '/s1600/').replace(/=s\d+(-[a-z0-9-]+)?$/i, '=s1600')
+  }
+  return clean
+}
+
+function extractBlockImage(el: Element): { src: string; alt?: string } | null {
+  const img = el.tagName === 'IMG' ? el : el.querySelector('img')
+  if (!img) return null
+  const imgSrc = (img.getAttribute('src') || img.getAttribute('data-src') || '').trim()
+  const parentLink = img.closest('a')?.getAttribute('href')?.trim() || ''
+  const looksLikeImageHref =
+    Boolean(parentLink) &&
+    (/\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(parentLink) ||
+      /blogger\.googleusercontent\.com|bp\.blogspot\.com/i.test(parentLink))
+  const chosen = looksLikeImageHref ? parentLink : imgSrc
+  if (!chosen) return null
+  const alt = (img.getAttribute('alt') || '').trim() || undefined
+  return { src: upgradeBloggerImageUrl(chosen), alt }
+}
+
+function extractCleanBlockText(el: Element): string {
+  const tag = el.tagName
+  if (tag === 'UL' || tag === 'OL') {
+    const items = Array.from(el.querySelectorAll(':scope > li'))
+      .map((li) => (li.textContent || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+    return items.map((line) => `- ${line}`).join('\n')
+  }
+  if (tag === 'PRE') {
+    return (el.textContent || '').replace(/\u00a0/g, ' ').trim()
+  }
+  const clone = el.cloneNode(true) as Element
+  clone.querySelectorAll('br').forEach((br) => br.replaceWith('\n'))
+  const raw = (clone.textContent || '').replace(/\u00a0/g, ' ')
+  return raw
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n')
+}
+
+function isHeadingCandidate(el: Element, text: string): boolean {
+  if (!text || text.length > 120) return false
+  if (/^H[1-4]$/.test(el.tagName)) return true
+  if (/^#{1,4}\s+\S/.test(text)) return true
+  // Explicit numbered prompt header like "Prompt 1:" or "1. Ganesh Puja Sunset Look"
+  if (/^(?:prompt\s*#?\d+[\s:.-]*|(?:\d{1,2})\.\s+[A-Z0-9])/i.test(text) && text.length <= 95 && !text.includes('{{')) {
+    // Avoid treating long sentences starting with "1." inside a prompt as section breaks
+    if (!/[.!?]\s+\S/.test(text.replace(/^\d{1,2}\.\s*/, ''))) return true
+  }
+  return false
+}
+
+function cleanHeadingLabel(text: string): string {
+  return text
+    .replace(/^#{1,4}\s+/, '')
+    .replace(/^\*\*(.+)\*\*$/, '$1')
+    .trim()
+}
+
+function collectAtomicBlocks(root: Element): Element[] {
+  const blocks: Element[] = []
+  const visit = (parent: Element) => {
+    for (const node of Array.from(parent.childNodes)) {
+      if (node.nodeType === 3) {
+        const txt = (node.textContent || '').replace(/\u00a0/g, ' ').trim()
+        if (txt) {
+          const p = parent.ownerDocument.createElement('p')
+          p.textContent = txt
+          blocks.push(p)
+        }
+        continue
+      }
+      if (node.nodeType !== 1) continue
+      const el = node as Element
+      const tag = el.tagName
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'BR') continue
+      if (tag === 'HR' || tag === 'PRE' || tag === 'BLOCKQUOTE' || tag === 'UL' || tag === 'OL' || /^H[1-6]$/.test(tag) || tag === 'IMG') {
+        blocks.push(el)
+        continue
+      }
+      const imgs = el.querySelectorAll('img')
+      if (imgs.length === 1) {
+        // Check if this container holds only the image (like Blogger's <div class="separator"><a><img/></a></div>)
+        const clone = el.cloneNode(true) as Element
+        clone.querySelectorAll('img').forEach((i) => i.remove())
+        const remainingText = (clone.textContent || '').replace(/\u00a0/g, ' ').trim()
+        if (remainingText.length <= 80 && !clone.querySelector('p, div, h1, h2, h3, h4, pre, blockquote, ul, ol')) {
+          blocks.push(el)
+          continue
+        }
+      }
+      if (tag === 'DIV' || tag === 'SECTION' || tag === 'ARTICLE' || tag === 'FIGURE' || (tag === 'P' && Boolean(el.querySelector('h1, img')))) {
+        const hasChildBlocks = Boolean(el.querySelector('p, div, h1, h2, h3, h4, pre, blockquote, ul, ol, hr, img'))
+        if (hasChildBlocks) {
+          visit(el)
+          continue
+        }
+      }
+      blocks.push(el)
+    }
+  }
+  visit(root)
+  return blocks
+}
+
+export function parseBloggerContent(html: string): {
+  promptText: string
+  introText?: string
+  sections?: PromptSection[]
+} {
+  if (!html || typeof DOMParser === 'undefined') {
+    return { promptText: stripHtml(html || '') }
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const blocks = collectAtomicBlocks(doc.body)
+
+  // Pre-scan blocks so we can tell when an H1/H2/heading directly precedes an image
+  const isImageBlock = (el: Element | undefined) => Boolean(el && extractBlockImage(el))
+  const nextNonEmptyBlock = (startIdx: number): Element | undefined => {
+    for (let i = startIdx; i < blocks.length; i += 1) {
+      const b = blocks[i]
+      if (isImageBlock(b) || b.tagName === 'HR') return b
+      if (extractCleanBlockText(b)) return b
+    }
+    return undefined
+  }
+
+  const introParts: string[] = []
+  const rawSections: Array<{ title?: string; image?: string; imageAlt?: string; lines: string[] }> = []
+  let pendingHeading: string | undefined
+  let current: { title?: string; image?: string; imageAlt?: string; lines: string[] } | null = null
+
+  const flushCurrent = () => {
+    if (!current) return
+    if (current.image) {
+      rawSections.push(current)
+    }
+    current = null
+  }
+
+  for (let i = 0; i < blocks.length; i += 1) {
+    const el = blocks[i]
+    if (el.tagName === 'HR') {
+      flushCurrent()
+      pendingHeading = undefined
+      continue
+    }
+
+    const imgInfo = extractBlockImage(el)
+    if (imgInfo) {
+      // Each separate post starts from an image paired with its heading (H1/H2 before or after)
+      flushCurrent()
+      current = {
+        title: pendingHeading,
+        image: imgInfo.src,
+        imageAlt: imgInfo.alt,
+        lines: [],
+      }
+      pendingHeading = undefined
+      const caption = el.querySelector('figcaption')?.textContent?.trim()
+      if (caption && !current.title) current.title = caption
+      continue
+    }
+
+    const text = extractCleanBlockText(el)
+    if (!text) continue
+
+    if (/^[-=_*]{3,}$/.test(text)) {
+      flushCurrent()
+      pendingHeading = undefined
+      continue
+    }
+
+    const nextBlock = nextNonEmptyBlock(i + 1)
+    const precedesImage = isImageBlock(nextBlock)
+
+    // H1 tag is always a separate post title; H2 or heading directly before an image is also that image's post title
+    const isPostTitleTag =
+      el.tagName === 'H1' ||
+      (precedesImage && (/^H[1-4]$/.test(el.tagName) || isHeadingCandidate(el, text)))
+
+    if (isPostTitleTag) {
+      const heading = cleanHeadingLabel(text)
+      if (current && current.image && !current.title && current.lines.length === 0) {
+        current.title = heading
+      } else if (current) {
+        flushCurrent()
+        pendingHeading = heading
+      } else {
+        pendingHeading = heading
+      }
+      continue
+    }
+
+    // A heading placed immediately after an image (before prompt text) becomes that post's title
+    if (current && current.image && !current.title && current.lines.length === 0 && isHeadingCandidate(el, text)) {
+      current.title = cleanHeadingLabel(text)
+      continue
+    }
+
+    // Internal subheadings (H2/H3/H4 inside a prompt body) stay inside the active post's prompt!
+    if (/^H[2-6]$/.test(el.tagName)) {
+      if (current) {
+        current.lines.push(`**${cleanHeadingLabel(text)}**`)
+      } else if (rawSections.length === 0) {
+        introParts.push(cleanHeadingLabel(text))
+      }
+      continue
+    }
+
+    if (el.tagName === 'PRE' || el.tagName === 'BLOCKQUOTE') {
+      if (current) {
+        current.lines.push(text)
+      }
+      continue
+    }
+
+    // Only attach prompt text to an image-backed post; text before the first image stays as intro
+    if (!current) {
+      if (rawSections.length === 0) {
+        introParts.push(text)
+      }
+    } else {
+      current.lines.push(text)
+    }
+  }
+  flushCurrent()
+
+  // Strictly keep only posts that have an image and prompt text (never create blank / image-less posts)
+  const validSections: PromptSection[] = rawSections
+    .filter((sec) => Boolean(sec.image))
+    .map((sec) => ({
+      title: sec.title,
+      image: sec.image,
+      imageAlt: sec.imageAlt,
+      promptText: sec.lines.join('\n\n').trim(),
+    }))
+    .filter((sec) => Boolean(sec.image && sec.promptText))
+    .map((sec, idx) => ({
+      id: `prompt-item-${idx + 1}`,
+      index: idx + 1,
+      ...sec,
+    }))
+
+  if (validSections.length >= 2) {
+    const introText = introParts.join('\n\n').trim() || undefined
+    const primaryPrompt = validSections[0].promptText || stripHtml(html)
+    return {
+      promptText: primaryPrompt,
+      introText,
+      sections: validSections,
+    }
+  }
+
+  // Single-prompt post: preserve clean paragraph formatting
+  const enteredPre = doc.querySelector('pre')?.textContent?.trim()
+  if (enteredPre) return { promptText: enteredPre }
+  const singleLines = [
+    ...introParts,
+    ...(validSections[0]?.title ? [`## ${validSections[0].title}`] : []),
+    ...(validSections[0]?.promptText ? [validSections[0].promptText] : []),
+  ]
+  const formattedSingle = singleLines.join('\n\n').trim()
+  return { promptText: formattedSingle || stripHtml(html) }
+}
+
+function mapBloggerPost(post: BloggerPost): Prompt {
+  const content = stripHtml(post.content)
+  const parsed = parseBloggerContent(post.content)
+  const pathParts = new URL(post.url).pathname.split('/').filter(Boolean)
+  const video = post.video || extractVideoUrl(post.content)
+  const image =
+    parsed.sections?.[0]?.image ||
+    posterPhotoUrl(post.content, post.images?.[0]?.url ?? '') ||
+    extractVideoThumbnail(video)
+  const rawTitle = stripHtml(post.title).trim()
+  const derivedTitle = rawTitle || post.labels?.find((l) => !l.startsWith('#')) || post.labels?.[0]?.replace(/^#/, '') || (video ? 'AI Video' : 'Creative Photo')
+  const summarySource = parsed.introText || content
+  return {
+    id: post.id,
+    slug: pathParts.at(-1) || post.id,
+    title: derivedTitle,
+    description: summarySource.length > 180 ? `${summarySource.slice(0, 177)}…` : (summarySource || derivedTitle),
+    promptText: parsed.promptText,
+    introText: parsed.introText,
+    sections: parsed.sections,
+    category: post.labels?.find((l) => !l.startsWith('#')) ?? post.labels?.[0]?.replace(/^#/, '') ?? (video ? 'AI Video' : 'Articles'),
+    tool: video ? 'Video AI' : 'Blogger',
+    style: video ? 'Video' : 'Article',
+    featured: post.labels?.some((label) => label.toLowerCase() === 'featured') ?? false,
+    hashtags: post.labels?.filter((label) => label.startsWith('#')).map((label) => label.slice(1)),
+    labels: post.labels,
+    createdAt: post.published,
+    image,
+    video,
+    sourceUrl: post.url,
+  }
 }
 
 function mapPost(post: WordPressPost): Prompt {
@@ -159,32 +457,6 @@ function extractVideoThumbnail(videoUrl: string | undefined): string | undefined
   const ytMatch = videoUrl.match(/(?:youtube\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i)
   if (ytMatch?.[1]) return `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`
   return undefined
-}
-
-function mapBloggerPost(post: BloggerPost): Prompt {
-  const content = stripHtml(post.content)
-  const pathParts = new URL(post.url).pathname.split('/').filter(Boolean)
-  const video = post.video || extractVideoUrl(post.content)
-  const image = posterPhotoUrl(post.content, post.images?.[0]?.url ?? '') || extractVideoThumbnail(video)
-  const rawTitle = stripHtml(post.title).trim()
-  const derivedTitle = rawTitle || post.labels?.find((l) => !l.startsWith('#')) || post.labels?.[0]?.replace(/^#/, '') || (video ? 'AI Video' : 'Creative Photo')
-  return {
-    id: post.id,
-    slug: pathParts.at(-1) || post.id,
-    title: derivedTitle,
-    description: content.length > 180 ? `${content.slice(0, 177)}…` : (content || derivedTitle),
-    promptText: extractBloggerPrompt(post.content),
-    category: post.labels?.find((l) => !l.startsWith('#')) ?? post.labels?.[0]?.replace(/^#/, '') ?? (video ? 'AI Video' : 'Articles'),
-    tool: video ? 'Video AI' : 'Blogger',
-    style: video ? 'Video' : 'Article',
-    featured: post.labels?.some((label) => label.toLowerCase() === 'featured') ?? false,
-    hashtags: post.labels?.filter((label) => label.startsWith('#')).map((label) => label.slice(1)),
-    labels: post.labels,
-    createdAt: post.published,
-    image,
-    video,
-    sourceUrl: post.url,
-  }
 }
 
 class DemoPromptRepository implements PromptRepository {

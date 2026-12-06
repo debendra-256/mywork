@@ -1,125 +1,86 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Image,
-  QrCode,
-  FileText,
-  Video,
-  Wrench,
-  Target,
-  Code2,
-  CheckCircle2,
-  Mail,
-  ArrowRight,
-} from 'lucide-react'
+import { ArrowRight, CheckCircle2, Mail, Sparkles } from 'lucide-react'
 import './AboutUs.css'
 
-const categories = [
-  {
-    icon: <Image size={22} />,
-    title: 'Image Tools',
-    description: 'Resize, compress, convert, and edit images.',
-  },
-  {
-    icon: <QrCode size={22} />,
-    title: 'QR Code Tools',
-    description: 'Generate QR codes for links, text, and other purposes.',
-  },
-  {
-    icon: <FileText size={22} />,
-    title: 'PDF Tools',
-    description: 'Simplify common PDF-related tasks.',
-  },
-  {
-    icon: <Video size={22} />,
-    title: 'Screen Recording',
-    description: 'Record screen activities for tutorials, presentations, and demonstrations.',
-  },
-  {
-    icon: <Wrench size={22} />,
-    title: 'Other Online Utilities',
-    description: 'Explore useful tools that make everyday digital work simpler.',
-  },
-]
-
 const commitments = [
-  'Providing useful and accessible online tools.',
-  'Continuously improving website functionality and user experience.',
-  'Making our tools easy to understand and operate.',
-  'Maintaining transparency about our services and offerings.',
-  'Respecting user privacy and working towards a safe browsing experience.',
+  'Pairing every AI poster and video prompt with a clear example preview.',
+  'Writing clean, adaptable prompt wording you can customize with your own photo and text.',
+  'Organizing festival, political, birthday, and social templates so you can find a style fast.',
+  'Keeping the library free to browse with transparent policies and zero sign-up barriers.',
 ]
 
 export default function AboutUs() {
   return (
     <main className="simple-page">
       <div className="simple-container">
-        {/* PAGE HEADER */}
-        <header className="simple-header">
-          <h1>About Us</h1>
-          <p className="simple-lead">
-            Welcome to <strong>ImgMojo.com</strong>, a software platform focused on building simple, useful, and accessible online tools for everyone.
-          </p>
-          <p>
-            At ImgMojo, our goal is to make everyday digital tasks easier by providing free, easy-to-use online tools that help individuals, students, professionals, creators, and businesses save time and work more efficiently.
-          </p>
-        </header>
-
-        {/* WHAT WE DO */}
-        <section className="simple-section">
-          <h2>What We Do</h2>
-          <p>
-            We develop and provide a growing collection of online tools designed to solve everyday digital needs. Our tools cover different categories, including:
+        {/* PROMPT SHOWCASE CARD (INSPIRED BY QUICK-START FORMAT) */}
+        <section className="about-quickstart-box" aria-label="How ImgMojo works">
+          <h1 className="about-quickstart-title">
+            ImgMojo: AI Poster Creation Prompts, AI Video Creation Prompts &amp; Free Templates
+          </h1>
+          <p className="about-quickstart-intro">
+            Here you can copy prompts for ChatGPT, Gemini, and other AI generators, each shown with
+            the example poster or image it produced. We also share free poster templates with clear
+            steps so you can add your own photo, wording, and colors without starting from a blank
+            screen.
           </p>
 
-          <div className="simple-grid">
-            {categories.map((cat, idx) => (
-              <div className="simple-card" key={idx}>
-                <div className="simple-card-icon">{cat.icon}</div>
-                <div className="simple-card-body">
-                  <h3>{cat.title}</h3>
-                  <p>{cat.description}</p>
-                </div>
-              </div>
-            ))}
+          <div className="about-steps-row">
+            <div className="about-step-card">
+              <h3>1. Pick a post</h3>
+              <p>Open one that matches the poster or video look you want.</p>
+            </div>
+            <div className="about-step-card">
+              <h3>2. Copy the prompt</h3>
+              <p>Each prompt sits right under its own example image.</p>
+            </div>
+            <div className="about-step-card">
+              <h3>3. Use your own photo</h3>
+              <p>Change the details in the prompt to suit you. Results differ slightly every time.</p>
+            </div>
           </div>
 
-          <p className="simple-note">
-            We continuously work to improve our existing tools and introduce new features based on user needs.
+          <div className="about-browse-row">
+            <strong>Browse:</strong>{' '}
+            <Link to="/Globalsearch?q=poster">Poster Prompts</Link>
+            <span> &middot; </span>
+            <Link to="/Globalsearch?q=video">Video Prompts</Link>
+            <span> &middot; </span>
+            <Link to="/#explore">Daily Viral Prompts</Link>
+            <span> &middot; </span>
+            <Link to="/Globalsearch?q=political">Political Posters</Link>
+            <span> &middot; </span>
+            <Link to="/Globalsearch?q=festival">Festival Prompts</Link>
+            <span> &middot; </span>
+            <Link to="/Globalsearch?q=birthday">Birthday Prompts</Link>
+          </div>
+
+          <p className="about-editorial-line">
+            Maintained by the ImgMojo creative team. Read our{' '}
+            <Link to="/disclaimer">Disclaimer</Link> and{' '}
+            <Link to="/privacy">Privacy Policy</Link> to see how posts are shared and used.
           </p>
         </section>
 
-        {/* OUR MISSION */}
+        {/* WHAT WE SHARE */}
         <section className="simple-section">
-          <h2>Our Mission</h2>
-          <div className="simple-highlight-box">
-            <p>
-              Our mission is to make useful technology accessible to everyone. We believe that essential online utilities should be simple, convenient, and affordable.
-            </p>
-            <p>
-              That is why we aim to make our tools free to use, without creating unnecessary barriers for users.
-            </p>
-          </div>
-        </section>
-
-        {/* SOFTWARE DEVELOPMENT SERVICES */}
-        <section className="simple-section">
-          <h2>Software Development Services</h2>
+          <h2>What You Will Find on ImgMojo</h2>
           <p>
-            In addition to developing our own online tools, we also undertake small-scale software development projects.
+            ImgMojo started with a straightforward idea: most people know the kind of festival
+            greeting, campaign banner, birthday poster, or short video visual they want, yet writing
+            a prompt from scratch takes a lot of trial and error.
           </p>
           <p>
-            We welcome opportunities to work with individuals, startups, and small businesses on website development, custom software solutions, and other practical technology requirements.
-          </p>
-          <p className="simple-quote">
-            We believe every idea deserves an opportunity to grow, regardless of its size.
+            Instead of guessing lighting, framing, typography placement, and mood every time, you
+            can browse real examples on ImgMojo, copy the exact wording, swap in your own name or
+            portrait, and generate a fresh result in ChatGPT, Gemini, or your preferred AI platform.
           </p>
         </section>
 
         {/* OUR COMMITMENT */}
         <section className="simple-section">
-          <h2>Our Commitment</h2>
-          <p>We are committed to:</p>
+          <h2>How We Curate Posts</h2>
           <ul className="simple-list">
             {commitments.map((item, idx) => (
               <li key={idx}>
@@ -134,7 +95,8 @@ export default function AboutUs() {
         <section className="simple-section">
           <h2>Get in Touch</h2>
           <p>
-            We value feedback, suggestions, and collaboration opportunities. If you have questions about our tools, want to suggest a new feature, or need help with a small software development project, we would be happy to hear from you.
+            Looking for a specific festival theme, regional poster style, or video prompt idea?
+            Send us a note anytime—we read every request and add popular styles regularly.
           </p>
           <div className="simple-actions">
             <Link to="/contact" className="simple-btn">
@@ -143,13 +105,12 @@ export default function AboutUs() {
           </div>
         </section>
 
-        {/* THANK YOU FOOTER */}
         <section className="simple-footer-card">
-          <h2>Thank you for visiting ImgMojo!</h2>
-          <p>Our goal is simple: to make everyday digital work easier for everyone.</p>
-          <div className="simple-tagline">
-            <strong>ImgMojo – Simple Tools. Smart Solutions. Free for Everyone.</strong>
-          </div>
+          <h2>
+            <Sparkles size={18} style={{ verticalAlign: '-2px', marginRight: '6px' }} />
+            Thank you for visiting ImgMojo
+          </h2>
+          <p>Fresh AI poster creation prompts, AI video creation prompts, and free templates—ready when you need them.</p>
         </section>
       </div>
     </main>

@@ -1,7 +1,7 @@
 import { Mail } from 'lucide-react'
 import { appConfig } from '../config/app.config'
 
-export type InfoKind = 'about' | 'privacy' | 'terms' | 'contact' | 'report-bug' | 'feature-request'
+export type InfoKind = 'about' | 'privacy' | 'disclaimer' | 'terms' | 'contact' | 'report-bug' | 'feature-request'
 
 interface InfoSection {
   heading?: string
@@ -95,6 +95,17 @@ const content: Record<InfoKind, InfoContent> = {
       },
     ],
     cta: { label: 'Email Imgmojo@gmail.com', subject: 'Privacy Policy Inquiry' },
+  },
+  disclaimer: {
+    title: 'Disclaimer',
+    sections: [
+      {
+        paragraphs: [
+          'All AI poster creation prompts, AI video creation prompts, and templates on ImgMojo are shared for general informational and creative use only.',
+        ],
+      },
+    ],
+    cta: { label: 'Email imgmojo@gmail.com', subject: 'Disclaimer Inquiry' },
   },
   terms: {
     title: 'Terms of Service',

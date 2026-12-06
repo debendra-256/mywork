@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
   FileText,
@@ -15,7 +15,7 @@ import { promptCatalog } from '../data/prompt-catalog'
 import { responsiveImage } from '../data/prompt-image'
 import { defaultSideMenus, type MenuItem, type SideMenuSection } from '../data/side-menus'
 import { useTrendingTodaySettings } from '../data/trending-today'
-import { promptTags, type Prompt } from '../domain/prompt'
+import { isPosterPrompt, promptTags, type Prompt } from '../domain/prompt'
 
 interface CategoryCardItem {
   id: string
@@ -293,8 +293,28 @@ export function HomeLanding({
   onSelectCategory?: (category: string) => void
 }) {
   const [showAll, setShowAll] = useState(false)
+  const [builtInTemplateCount, setBuiltInTemplateCount] = useState(24)
   const { utility, libraryMenu, feature } = useTools()
   const trendingSettings = useTrendingTodaySettings()
+
+  useEffect(() => {
+    let active = true
+    void import('../tools/poster/template-studio/data/templates.js')
+      .then((mod) => {
+        if (active && Array.isArray(mod.TEMPLATES)) {
+          setBuiltInTemplateCount(mod.TEMPLATES.length)
+        }
+      })
+      .catch(() => { /* keep initial template count */ })
+    return () => { active = false }
+  }, [])
+
+  const dailyPromptsCount = allPrompts.length > 0 ? allPrompts.length : promptCatalog.length
+  const posterTemplatePromptsCount = useMemo(
+    () => allPrompts.filter(isPosterPrompt).length,
+    [allPrompts]
+  )
+  const freeTemplatesCount = builtInTemplateCount + posterTemplatePromptsCount
   const allTools = useMemo(
     () => [
       ...utility,
@@ -439,8 +459,14 @@ export function HomeLanding({
                 <span>Daily Viral Prompts</span>
               </h2>
 
+              <div className="hero-cat-meta-row">
+                <span className="hero-cat-count hero-count-prompts">
+                  {dailyPromptsCount.toLocaleString()} {dailyPromptsCount === 1 ? 'Prompt' : 'Prompts'}
+                </span>
+              </div>
+
               <p className="hero-cat-desc">
-                Explore trending prompts for stunning AI images, portraits, cinematic art and more.
+                Explore trending prompts for stunning AI posters, portraits, videos and more.
               </p>
 
               <button
@@ -495,8 +521,14 @@ export function HomeLanding({
                 <span>Free Templates</span>
               </h2>
 
+              <div className="hero-cat-meta-row">
+                <span className="hero-cat-count hero-count-templates">
+                  {freeTemplatesCount.toLocaleString()} {freeTemplatesCount === 1 ? 'Template' : 'Templates'}
+                </span>
+              </div>
+
               <p className="hero-cat-desc">
-                Create posters from <strong>1000+ templates</strong> for social media, YouTube, posters, invites and more.
+                Create posters from <strong>{freeTemplatesCount.toLocaleString()} ready templates</strong> for social media, festivals, invites and more.
               </p>
 
               <button

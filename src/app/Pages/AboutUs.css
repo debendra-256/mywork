@@ -618,3 +618,102 @@
     justify-content: center;
   }
 }
+
+
+/* ==========================================================================
+   About Us Quick-Start Showcase Box
+   ========================================================================== */
+.about-quickstart-box {
+  background: #fff9f2;
+  border: 1.5px solid #f0d7b8;
+  border-radius: 18px;
+  padding: 28px 28px 24px;
+  margin-bottom: 44px;
+  box-shadow: 0 10px 28px -16px rgba(180, 110, 30, 0.22);
+}
+
+.about-quickstart-title {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  color: #1f160f;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  margin: 0 0 14px 0;
+}
+
+.about-quickstart-intro {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #3f3126;
+  margin: 0 0 20px 0;
+}
+
+.about-steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 18px 0;
+}
+
+.about-step-card {
+  background: #ffffff;
+  border: 1.5px solid #e7c294;
+  border-top: 3px solid #d97706;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.about-step-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1f160f;
+  margin: 0 0 6px 0;
+}
+
+.about-step-card p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #4b3d32;
+  margin: 0;
+}
+
+.about-browse-row {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #3f3126;
+  margin: 0 0 10px 0;
+}
+
+.about-browse-row a {
+  color: #b45309;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-browse-row a:hover {
+  color: #92400e;
+}
+
+.about-editorial-line {
+  font-size: 14px;
+  color: #5c4b3d;
+  margin: 0;
+}
+
+.about-editorial-line a {
+  color: #b45309;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .about-quickstart-box {
+    padding: 22px 18px;
+  }
+
+  .about-steps-row {
+    grid-template-columns: 1fr;
+  }
+}

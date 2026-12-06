@@ -25,34 +25,14 @@ function escapeXml(unsafe = '') {
     .replace(/'/g, '&apos;')
 }
 
-// 1. Core Tool and Information Pages
+// 1. Core Prompt, Template, and Legal Pages (excluding utility tool routes)
 const STATIC_ROUTES = [
-  { path: '/', title: 'ImgMojo – Free Online Image, Video & PDF Tools' },
-  { path: '/certificate-generator', title: 'Free Certificate Generator – Create, Edit & Download in HD' },
-  { path: '/unlock-pdf', title: 'Unlock PDF – Free Online PDF Password Remover' },
-  { path: '/Recorder', title: 'Free Online Screen Recorder' },
-  { path: '/screen-recorder', title: 'Screen Recorder Online' },
-  { path: '/qr-code', title: 'Free QR Code Generator Online' },
-  { path: '/compress-image', title: 'Compress Image Online' },
-  { path: '/image-resizer', title: 'Image Resizer Online' },
-  { path: '/image-converter', title: 'Image Converter Online' },
-  { path: '/image-cropper', title: 'Image Cropper Online' },
-  { path: '/passport-photo', title: 'Passport Photo Maker Online' },
-  { path: '/watermark-remover', title: 'Watermark Remover Online' },
-  { path: '/remove-object', title: 'Remove Object from Image Online' },
-  { path: '/collage', title: 'Photo and Video Collage Studio' },
-  { path: '/shorts', title: 'YouTube Video to Shorts & Reels Maker' },
-  { path: '/poster', title: 'Create Poster Online' },
-  { path: '/fakechat', title: 'FakeChat Generator Online' },
-  { path: '/get-emoji', title: 'GetEmoji – Copy and Paste Emojis' },
-  { path: '/emoji-text', title: 'Emoji Text Generator' },
-  { path: '/mindcloud', title: 'Mind Cloud Mind Mapping Tool' },
-  { path: '/prompt-generator', title: 'AI Prompt Generator Studio' },
-  { path: '/store', title: 'ImgMojo Digital Store' },
-  { path: '/Globalsearch', title: 'Search Prompts & Tools' },
+  { path: '/', title: 'ImgMojo – AI Poster Creation Prompts & AI Video Creation Prompts' },
+  { path: '/Globalsearch', title: 'Search AI Poster & Video Prompts' },
   { path: '/about', title: 'About Us' },
   { path: '/privacy', title: 'Privacy Policy' },
-  { path: '/terms', title: 'Terms of Service' },
+  { path: '/disclaimer', title: 'Disclaimer' },
+  { path: '/terms', title: 'Terms & Conditions' },
   { path: '/contact', title: 'Contact Us' },
 ]
 
