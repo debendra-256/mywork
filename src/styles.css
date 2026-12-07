@@ -5826,6 +5826,152 @@ html[data-scheme="dark"] .globalsearch-pill-bar {
   }
 }
 
+/* ============================================================
+   Left Sidebar — Collections, Counts & Expandable Political Menu
+   ============================================================ */
+.sidebar {
+  width: 268px;
+  flex: 0 0 268px;
+  padding: 24px 12px 18px 14px;
+}
+
+.sidebar-bottom {
+  margin: 10px -12px -18px -14px;
+  padding: 15px 12px 13px 14px;
+}
+
+.side-collections {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.side-collections .side-item {
+  gap: 8px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+
+.side-collections .side-item svg {
+  flex: none;
+}
+
+.side-expandable-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.side-item-text {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-expand-trigger {
+  cursor: pointer;
+}
+
+.side-expand-trigger.has-active-child {
+  color: #087d4e;
+  font-weight: 700;
+}
+
+.side-expand-trigger.has-active-child svg:first-child {
+  color: var(--brand);
+}
+
+.side-count-badge {
+  flex: none;
+  margin-left: auto;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #edf4ef;
+  color: #167a4e;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-item.selected .side-count-badge,
+.side-expand-trigger.has-active-child .side-count-badge {
+  background: #087d4e;
+  color: #ffffff;
+}
+
+.side-expand-chevron {
+  flex: none;
+  color: #9ba49e;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.side-expand-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.side-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 4px 0 6px 12px;
+  padding-left: 7px;
+  border-left: 1.5px solid #e2eae4;
+}
+
+.side-collections .side-sub-item {
+  min-height: 32px;
+  padding: 0 7px;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.side-sub-dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: #c1cbc4;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.side-sub-item:hover .side-sub-dot,
+.side-sub-item.selected .side-sub-dot {
+  background: var(--brand);
+  transform: scale(1.25);
+}
+
+.side-sub-count {
+  flex: none;
+  margin-left: auto;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #f3f5f4;
+  color: #7c8780;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-sub-item.selected .side-sub-count {
+  background: #087d4e;
+  color: #ffffff;
+}
+
+
 
 
 

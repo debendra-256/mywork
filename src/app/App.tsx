@@ -25,6 +25,16 @@ import { WATERMARK_BENEFIT, productPrice, type StoreFeature, type StoreProduct, 
 import { createMenuItemId, defaultSideMenus, type SideMenuSection } from '../data/side-menus'
 import { TRENDING_TODAY_CONFIG_PATH, useTrendingTodaySettings } from '../data/trending-today'
 import { expandPromptSections, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
+import {
+  classifyPoliticalPoster,
+  collectPoliticalCategories,
+  DAILY_VIRAL_FILTER,
+  getPoliticalCategoryLabel,
+  parsePoliticalCategoryFilter,
+  POLITICAL_ALL_FILTER,
+  politicalCategoryFilterKey,
+  type PoliticalCategorySummary,
+} from '../domain/political-categories'
 import { useInView, whenIdle } from './useInView'
 import { InfoPage, type InfoKind } from './InfoPage'
 import AboutUs from './Pages/AboutUs'
@@ -768,9 +778,34 @@ function ThemeMenu() {
   </div>
 }
 
-function Sidebar({ open, active, onSelect, onHome, onClose, activeUtility, onOpenUtility }: { open: boolean; active: string; onSelect: (category: string) => void; onHome: () => void; onClose: () => void; activeUtility: string | null; onOpenUtility: (id: string) => void }) {
+function Sidebar({
+  open,
+  active,
+  onSelect,
+  onHome,
+  onClose,
+  activeUtility,
+  onOpenUtility,
+  politicalCount,
+  dailyViralCount,
+  politicalCategories,
+}: {
+  open: boolean
+  active: string
+  onSelect: (category: string) => void
+  onHome: () => void
+  onClose: () => void
+  activeUtility: string | null
+  onOpenUtility: (id: string) => void
+  politicalCount: number
+  dailyViralCount: number
+  politicalCategories: PoliticalCategorySummary[]
+}) {
   const { utility, libraryMenu, feature } = useTools()
   const allTools = [...utility, ...libraryMenu, ...feature].filter((tool) => tool.enabled !== false)
+  const [politicalOpen, setPoliticalOpen] = useState(true)
+  const isPoliticalActive = active === POLITICAL_ALL_FILTER || Boolean(parsePoliticalCategoryFilter(active))
+
   return <>
     {open && <button className="sidebar-scrim" aria-label="Close navigation" onClick={onClose} />}
     <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
@@ -779,51 +814,108 @@ function Sidebar({ open, active, onSelect, onHome, onClose, activeUtility, onOpe
         <Link className="side-item" to="/" onClick={onHome}><Home size={17} />Home</Link>
         <button className={`side-item ${active === 'All' && !activeUtility ? 'selected' : ''}`} onClick={() => onSelect('All')}><Headphones size={17} />Discover</button>
       </div>
-      <div className="side-section">
-        <p className="side-label">TOOLS</p>
-        {allTools.map((tool) => {
-          if (tool.placement === 'utility') {
-            return (
+      <div className="side-section side-collections">
+        <p className="side-label">COLLECTIONS</p>
+        <div className="side-expandable-group">
+          <button
+            type="button"
+            className={`side-item side-expand-trigger ${isPoliticalActive && !activeUtility ? 'has-active-child' : ''}`}
+            aria-expanded={politicalOpen}
+            onClick={() => setPoliticalOpen((prev) => !prev)}
+          >
+            <ShieldCheck size={16} />
+            <span className="side-item-text">Political Posters</span>
+            <span className="side-count-badge">{politicalCount}</span>
+            <ChevronDown size={14} className={`side-expand-chevron ${politicalOpen ? 'is-open' : ''}`} />
+          </button>
+          {politicalOpen && (
+            <div className="side-submenu" role="group" aria-label="Political Poster categories">
               <button
-                key={tool.id}
-                className={`side-item side-tool side-tool-${tool.icon} ${activeUtility === tool.id ? 'selected' : ''}`}
-                onClick={() => { onOpenUtility(tool.id); onClose() }}
+                type="button"
+                className={`side-item side-sub-item ${active === POLITICAL_ALL_FILTER && !activeUtility ? 'selected' : ''}`}
+                onClick={() => onSelect(POLITICAL_ALL_FILTER)}
               >
-                <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
-                <span className="side-tool-label">{tool.title}</span>
+                <span className="side-sub-dot" aria-hidden="true" />
+                <span className="side-item-text">All Political</span>
+                <span className="side-sub-count">{politicalCount}</span>
               </button>
-            )
-          }
-          if (tool.href && /^https?:/i.test(tool.href)) {
+              {politicalCategories.map((cat) => {
+                const filterKey = politicalCategoryFilterKey(cat.key)
+                const isSelected = active === filterKey && !activeUtility
+                return (
+                  <button
+                    type="button"
+                    key={cat.key}
+                    className={`side-item side-sub-item ${isSelected ? 'selected' : ''}`}
+                    onClick={() => onSelect(filterKey)}
+                  >
+                    <span className="side-sub-dot" aria-hidden="true" />
+                    <span className="side-item-text">{cat.label}</span>
+                    <span className="side-sub-count">{cat.count}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          className={`side-item ${active === DAILY_VIRAL_FILTER && !activeUtility ? 'selected' : ''}`}
+          onClick={() => onSelect(DAILY_VIRAL_FILTER)}
+        >
+          <Sparkles size={17} />
+          <span className="side-item-text">Daily Viral Prompts</span>
+          <span className="side-count-badge">{dailyViralCount}</span>
+        </button>
+      </div>
+      {allTools.length > 0 && (
+        <div className="side-section">
+          <p className="side-label">TOOLS</p>
+          {allTools.map((tool) => {
+            if (tool.placement === 'utility') {
+              return (
+                <button
+                  key={tool.id}
+                  className={`side-item side-tool side-tool-${tool.icon} ${activeUtility === tool.id ? 'selected' : ''}`}
+                  onClick={() => { onOpenUtility(tool.id); onClose() }}
+                >
+                  <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
+                  <span className="side-tool-label">{tool.title}</span>
+                </button>
+              )
+            }
+            if (tool.href && /^https?:/i.test(tool.href)) {
+              return (
+                <a
+                  key={tool.id}
+                  className={`side-item side-tool side-tool-${tool.icon}`}
+                  href={tool.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={onClose}
+                >
+                  <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
+                  <span className="side-tool-label">{tool.title}</span>
+                </a>
+              )
+            }
             return (
-              <a
+              <Link
                 key={tool.id}
                 className={`side-item side-tool side-tool-${tool.icon}`}
-                href={tool.href}
-                target="_blank"
-                rel="noreferrer"
+                to={tool.href ?? '/'}
                 onClick={onClose}
               >
                 <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
                 <span className="side-tool-label">{tool.title}</span>
-              </a>
+                {tool.placement === 'feature' && <small>New</small>}
+              </Link>
             )
-          }
-          return (
-            <Link
-              key={tool.id}
-              className={`side-item side-tool side-tool-${tool.icon}`}
-              to={tool.href ?? '/'}
-              onClick={onClose}
-            >
-              <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
-              <span className="side-tool-label">{tool.title}</span>
-              {tool.placement === 'feature' && <small>New</small>}
-            </Link>
-          )
-        })}
-      </div>
+          })}
+        </div>
+      )}
       <div className="side-section">
+        <p className="side-label">BROWSE</p>
         <button className={`side-item ${active === 'Trending' ? 'selected' : ''}`} onClick={() => onSelect('Trending')}><Flame size={17} />Trending prompts<span className="side-live-dot" /></button>
         <button className={`side-item ${active === 'Latest' ? 'selected' : ''}`} onClick={() => onSelect('Latest')}><Clock3 size={17} />Latest prompts</button>
         <button className={`side-item ${active === 'Saved' ? 'selected' : ''}`} onClick={() => onSelect('Saved')}><Bookmark size={17} />Saved collection</button>
@@ -1319,7 +1411,7 @@ function isBridalPrompt(p: Prompt): boolean {
   )
 }
 
-function HomePage({ prompts, blogStatus, adminLoggedIn = false }: { prompts: Prompt[]; blogStatus: 'idle' | 'loading' | 'connected' | 'error'; menuSections?: SideMenuSection[]; adminLoggedIn?: boolean }) {
+function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminLoggedIn = false }: { prompts: Prompt[]; blogStatus: 'idle' | 'loading' | 'connected' | 'error'; menuSections?: SideMenuSection[]; adminLoggedIn?: boolean }) {
   const [active, setActive] = useState('All')
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '')
   const [savedIds, setSavedIds] = useState<string[]>([])
@@ -1360,12 +1452,31 @@ function HomePage({ prompts, blogStatus, adminLoggedIn = false }: { prompts: Pro
   const { categories, hashtags } = useMemo(() => collectPromptFilters(deduplicatedPrompts), [deduplicatedPrompts])
   const politicsPrompts = useMemo(() => deduplicatedPrompts.filter(isPoliticsPrompt), [deduplicatedPrompts])
   const bridalPrompts = useMemo(() => deduplicatedPrompts.filter(isBridalPrompt), [deduplicatedPrompts])
+  const visiblePoliticalPrompts = useMemo(
+    () => politicsPrompts.filter((item) => Boolean(item.image) && !isPosterPrompt(item)),
+    [politicsPrompts]
+  )
+  const visibleDailyViralPrompts = useMemo(() => {
+    const politicalIds = new Set(politicsPrompts.map((item) => item.id))
+    return deduplicatedPrompts.filter((item) => Boolean(item.image) && !isPosterPrompt(item) && !politicalIds.has(item.id))
+  }, [deduplicatedPrompts, politicsPrompts])
+  const politicalCategories = useMemo(
+    () => collectPoliticalCategories(visiblePoliticalPrompts, menuSections),
+    [visiblePoliticalPrompts, menuSections]
+  )
 
   const shown = useMemo(() => {
     const term = query.trim().toLowerCase()
     const activeNorm = active.toLowerCase().replace(/^#+/, '')
+    const politicalCatKey = parsePoliticalCategoryFilter(active)
     let items = deduplicatedPrompts
-    if (active === 'Trending') items = items.filter((item) => item.featured || promptTags(item).includes('trending'))
+    if (active === DAILY_VIRAL_FILTER || activeNorm === 'non-political' || activeNorm === 'daily-viral') {
+      items = visibleDailyViralPrompts
+    } else if (politicalCatKey === 'all' || activeNorm === 'political' || activeNorm === 'politics') {
+      items = visiblePoliticalPrompts
+    } else if (politicalCatKey) {
+      items = visiblePoliticalPrompts.filter((item) => classifyPoliticalPoster(item, menuSections).key === politicalCatKey)
+    } else if (active === 'Trending') items = items.filter((item) => item.featured || promptTags(item).includes('trending'))
     else if (active === 'Latest') items = [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     else if (active === 'Saved') items = items.filter((item) => savedIds.includes(item.id))
     else if (activeNorm !== 'all') {
@@ -1377,7 +1488,7 @@ function HomePage({ prompts, blogStatus, adminLoggedIn = false }: { prompts: Pro
     }
     if (term) items = items.filter((item) => `${item.title} ${item.description} ${item.category} ${item.tool} ${item.style} ${promptTags(item).join(' ')}`.toLowerCase().includes(term))
     return items
-  }, [active, query, savedIds, deduplicatedPrompts])
+  }, [active, query, savedIds, deduplicatedPrompts, visibleDailyViralPrompts, visiblePoliticalPrompts, menuSections])
 
   useEffect(() => { setPage(1) }, [active, query, savedIds])
   const toggleSave = (id: string) => setSavedIds((ids) => ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id])
@@ -1413,8 +1524,24 @@ function HomePage({ prompts, blogStatus, adminLoggedIn = false }: { prompts: Pro
     const id = decodeURIComponent(location.hash.slice(1))
     if (id) window.setTimeout(() => jumpTo(id), 80)
   }, [location.hash])
-  const title = active === 'All' ? 'All prompts' : active === 'Saved' ? 'Your saved prompts' : active === 'Trending' ? 'Trending prompts' : active === 'Latest' ? 'Latest prompts' : `${active} prompts`
-  return <div className={`app-layout ${sidebarVisible ? '' : 'no-sidebar'}`}><SeoHead pageKey="home" /><Header onMenu={() => setSidebarOpen(true)} onJump={jumpTo} onFilter={(filter) => { setActive(filter); setActiveUtility(null); jumpTo('explore') }} onSearch={(q) => { setQuery(q); setActiveUtility(null) }} adminLoggedIn={adminLoggedIn} prompts={deduplicatedPrompts} /><div className="page-body">{sidebarVisible && <Sidebar open={sidebarOpen} active={active} onHome={() => { setActive('All'); setQuery(''); setActiveUtility(null); setSidebarOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }} activeUtility={activeUtility} onOpenUtility={(id) => { setActiveUtility(id); setSidebarOpen(false); window.setTimeout(() => document.getElementById('home-utility-area')?.scrollIntoView({ behavior: 'smooth' }), 0) }} onSelect={(category) => { setActive(category); setActiveUtility(null); setSidebarOpen(false); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }} onClose={() => setSidebarOpen(false)} />}
+  const activePoliticalCat = parsePoliticalCategoryFilter(active)
+  const title =
+    active === 'All'
+      ? 'All prompts'
+      : active === 'Saved'
+        ? 'Your saved prompts'
+        : active === 'Trending'
+          ? 'Trending prompts'
+          : active === 'Latest'
+            ? 'Latest prompts'
+            : active === DAILY_VIRAL_FILTER
+              ? 'Daily Viral Prompts'
+              : activePoliticalCat === 'all'
+                ? 'Political Posters'
+                : activePoliticalCat
+                  ? `Political Posters · ${getPoliticalCategoryLabel(activePoliticalCat, politicalCategories)}`
+                  : `${active} prompts`
+  return <div className={`app-layout ${sidebarVisible ? '' : 'no-sidebar'}`}><SeoHead pageKey="home" /><Header onMenu={() => setSidebarOpen(true)} onJump={jumpTo} onFilter={(filter) => { setActive(filter); setActiveUtility(null); jumpTo('explore') }} onSearch={(q) => { setQuery(q); setActiveUtility(null) }} adminLoggedIn={adminLoggedIn} prompts={deduplicatedPrompts} /><div className="page-body">{sidebarVisible && <Sidebar open={sidebarOpen} active={active} politicalCount={visiblePoliticalPrompts.length} dailyViralCount={visibleDailyViralPrompts.length} politicalCategories={politicalCategories} onHome={() => { setActive('All'); setQuery(''); setActiveUtility(null); setSidebarOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }} activeUtility={activeUtility} onOpenUtility={(id) => { setActiveUtility(id); setSidebarOpen(false); window.setTimeout(() => document.getElementById('home-utility-area')?.scrollIntoView({ behavior: 'smooth' }), 0) }} onSelect={(category) => { setActive(category); setActiveUtility(null); setSidebarOpen(false); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }} onClose={() => setSidebarOpen(false)} />}
     <main className={`main-content ${utilityOpen ? 'recorder-main-wide' : ''}`}><div className={`content-inner ${utilityOpen ? 'recorder-content-wide' : ''}`}>{!utilityOpen && <HomeLanding onJump={jumpTo} onOpenTool={openTool} onNavigate={navigate} allPrompts={deduplicatedPrompts} politicalPrompts={politicsPrompts} onSelectCategory={(cat) => { setActive(cat); setActiveUtility(null); jumpTo('explore') }} />}<div id="home-utility-area">{utilityTool?.overlay ? null : utilityTool && <ToolSurface tool={utilityTool} />}</div>{utilityTool?.overlay && <ToolSurface tool={utilityTool} onClose={() => setActiveUtility(null)} />}        <FeatureHero prompts={deduplicatedPrompts} />
 
         {politicsPrompts.length > 0 && (
@@ -1606,7 +1733,13 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
         if (cleanFilter === 'non-political' || cleanFilter === 'daily-viral' || cleanFilter === 'exclude-politics') {
           return !isPoliticalBlog(item)
         }
-        if (cleanFilter === 'political' || cleanFilter === 'politics') return isPoliticalBlog(item)
+        const politicalCat = parsePoliticalCategoryFilter(cleanFilter)
+        if (politicalCat === 'all' || cleanFilter === 'political' || cleanFilter === 'politics') {
+          return isPoliticalBlog(item)
+        }
+        if (politicalCat) {
+          return isPoliticalBlog(item) && classifyPoliticalPoster(item).key === politicalCat
+        }
         const itemTags = promptTags(item).map((t) => t.replace(/^#+/, ''))
         const cat = (item.category || '').toLowerCase().replace(/^#+/, '')
         return itemTags.includes(cleanFilter) || cat === cleanFilter
@@ -1722,9 +1855,11 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
               <span>
                 {cleanFilter === 'non-political' || cleanFilter === 'daily-viral' || cleanFilter === 'exclude-politics'
                   ? 'Daily Viral Prompts'
-                  : cleanFilter === 'political' || cleanFilter === 'politics'
-                    ? '#Political'
-                    : activeFilter}
+                  : parsePoliticalCategoryFilter(cleanFilter)
+                    ? `Political · ${getPoliticalCategoryLabel(parsePoliticalCategoryFilter(cleanFilter)!)}`
+                    : cleanFilter === 'political' || cleanFilter === 'politics'
+                      ? '#Political'
+                      : activeFilter}
               </span>
               <X size={13} />
             </button>

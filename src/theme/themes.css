@@ -51,8 +51,10 @@
 :root[data-theme] .sidebar{background:var(--paper);border-right-color:var(--line);scrollbar-color:var(--line) transparent}
 :root[data-theme] .side-label,:root[data-theme] .side-label-row,:root[data-theme] .sidebar-version{color:var(--faint)}
 :root[data-theme] .side-item{color:var(--muted)}
-:root[data-theme] .side-item:hover{background:var(--brand-soft);color:var(--brand)}
+:root[data-theme] .side-item:hover{background:var(--brand-softer);color:var(--brand)}
 :root[data-theme] .side-item.selected{background:var(--brand-soft);color:var(--brand-dark);font-weight:700}
+:root[data-theme] .side-expand-trigger.has-active-child{color:var(--brand-dark)}
+:root[data-theme] .side-expand-trigger.has-active-child svg:first-child{color:var(--brand)}
 :root[data-theme] .side-item.selected svg{color:var(--brand)}
 :root[data-theme] .side-item:disabled{color:var(--faint)}
 :root[data-theme] .side-item:disabled:hover{background:transparent;color:var(--faint)}
@@ -68,6 +70,14 @@
 :root[data-theme] .side-menu-mark{background:var(--brand-soft);color:var(--brand-dark)}
 :root[data-theme] .side-menu-count{color:var(--faint)}
 :root[data-theme] .side-menu-items{border-left-color:var(--brand-line)}
+:root[data-theme] .side-count-badge{background:var(--brand-soft);color:var(--brand-dark)}
+:root[data-theme] .side-item.selected .side-count-badge,:root[data-theme] .side-expand-trigger.has-active-child .side-count-badge{background:var(--brand);color:#fff}
+:root[data-theme] .side-expand-chevron{color:var(--faint)}
+:root[data-theme] .side-submenu{border-left-color:var(--brand-line)}
+:root[data-theme] .side-sub-dot{background:var(--faint)}
+:root[data-theme] .side-sub-item:hover .side-sub-dot,:root[data-theme] .side-sub-item.selected .side-sub-dot{background:var(--brand)}
+:root[data-theme] .side-sub-count{background:var(--chip-bg);color:var(--muted)}
+:root[data-theme] .side-sub-item.selected .side-sub-count{background:var(--brand);color:#fff}
 :root[data-theme] .side-tool-label{color:var(--ink-soft)}
 :root[data-theme] .side-tool-chip{background:var(--chip-bg);color:var(--muted)}
 
