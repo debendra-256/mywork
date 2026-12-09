@@ -22,6 +22,7 @@ import {
 import { appConfig } from '../config/app.config'
 import { downloadImageFile, imageAtWidth } from '../data/prompt-image'
 import type { Prompt, PromptSection } from '../domain/prompt'
+import { BloggerCommonText } from './BloggerCommonText'
 import './MultiPromptBlogView.css'
 
 export interface MultiPromptPlaceholder {
@@ -1135,8 +1136,17 @@ export function MultiPromptBlogView({
 
   return (
     <div className="mpb-article">
+      {/* COMMON INTRODUCTORY TEXT FROM LEADING <text>...</text> BLOCK */}
+      {prompt.commonTextHtml && (
+        <BloggerCommonText
+          html={prompt.commonTextHtml}
+          jumpTargetId="prompt-sections-start"
+          promptCount={sections.length}
+        />
+      )}
+
       {/* MULTI-PROMPT CARDS LIST */}
-      <div className="mpb-list">
+      <div className="mpb-list" id="prompt-sections-start">
         {sections.map((section, idx) => (
           <div key={`${prompt.id}-${section.id}`} className="mpb-post-unit">
             {idx > 0 && (

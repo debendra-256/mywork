@@ -31,6 +31,187 @@ function stripHtml(html: string): string {
     .replace(/&#0*39;/gi, "'").replace(/\s+/g, ' ').trim()
 }
 
+const COMMON_TEXT_OPEN_RE = /(?:&lt;\s*text\s*&gt;|<\s*text(?:\s[^>]*)?>)/i
+const COMMON_TEXT_CLOSE_RE = /(?:&lt;\s*\/\s*text\s*&gt;|<\s*\/\s*text\s*>)/i
+const LEADING_DANGLING_CLOSERS_RE = /^(?:\s|&nbsp;|<\/(?:span|p|div|b|strong|em|i|font|u|h[1-6])\s*>|<br\s*\/?>)+/i
+const TRAILING_DANGLING_OPENERS_RE = /(?:\s|&nbsp;|<(?:span|p|div|b|strong|em|i|font|u|h[1-6])(?:\s[^>]*)?>|<br\s*\/?>)+$/i
+
+const ALLOWED_COMMON_TAGS = new Set([
+  'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+  'P', 'STRONG', 'B', 'EM', 'I', 'U',
+  'UL', 'OL', 'LI', 'BR', 'CODE', 'HR', 'A', 'BLOCKQUOTE',
+])
+const DROP_COMMON_TAGS = new Set([
+  'SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'META', 'LINK', 'NOSCRIPT',
+])
+
+function isSafeLinkHref(href: string): boolean {
+  const clean = href.trim()
+  return /^https?:\/\//i.test(clean) || /^mailto:/i.test(clean) || clean.startsWith('/') || clean.startsWith('#')
+}
+
+function sanitizeCommonTextHtml(rawHtml: string): { html?: string; text?: string } {
+  const trimmed = rawHtml.trim()
+  if (!trimmed) return {}
+  if (typeof DOMParser === 'undefined') {
+    const plain = stripHtml(trimmed)
+    return plain ? { html: `<p>${plain}</p>`, text: plain } : {}
+  }
+
+  const sourceDoc = new DOMParser().parseFromString(trimmed, 'text/html')
+  const outDoc = new DOMParser().parseFromString('', 'text/html')
+
+  // Blogger Compose often wraps pasted sections inside a single outer <blockquote>
+  const meaningfulTopNodes = Array.from(sourceDoc.body.childNodes).filter((node) => {
+    if (node.nodeType === 3) return Boolean((node.textContent || '').replace(/\u00a0/g, ' ').trim())
+    if (node.nodeType === 1) {
+      const el = node as Element
+      return Boolean((el.textContent || '').replace(/\u00a0/g, ' ').trim() || el.querySelector('hr'))
+    }
+    return false
+  })
+  const rootContainer: Element =
+    meaningfulTopNodes.length === 1 &&
+    meaningfulTopNodes[0].nodeType === 1 &&
+    (meaningfulTopNodes[0] as Element).tagName === 'BLOCKQUOTE'
+      ? (meaningfulTopNodes[0] as Element)
+      : sourceDoc.body
+
+  const cloneNodeSafe = (node: Node): Node | DocumentFragment | null => {
+    if (node.nodeType === 3) {
+      const normalized = (node.textContent || '').replace(/\u00a0/g, ' ')
+      if (!normalized.trim()) return normalized.includes(' ') ? outDoc.createTextNode(' ') : null
+      return outDoc.createTextNode(normalized)
+    }
+    if (node.nodeType !== 1) return null
+
+    const el = node as Element
+    const tag = el.tagName
+    if (DROP_COMMON_TAGS.has(tag)) return null
+
+    if (tag === 'BR' || tag === 'HR') {
+      return outDoc.createElement(tag.toLowerCase())
+    }
+
+    if (!ALLOWED_COMMON_TAGS.has(tag)) {
+      const frag = outDoc.createDocumentFragment()
+      for (const child of Array.from(el.childNodes)) {
+        const cleanChild = cloneNodeSafe(child)
+        if (cleanChild) frag.appendChild(cleanChild)
+      }
+      return frag.childNodes.length ? frag : null
+    }
+
+    // Keep clean heading hierarchy inside the card (demote H1 -> H2 so page keeps a single primary H1)
+    const targetTag = tag === 'H1' ? 'h2' : tag.toLowerCase()
+    const cleanEl = outDoc.createElement(targetTag)
+
+    if (tag === 'A') {
+      const href = el.getAttribute('href') || ''
+      if (isSafeLinkHref(href)) {
+        cleanEl.setAttribute('href', href.trim())
+        if (/^https?:\/\//i.test(href.trim())) {
+          cleanEl.setAttribute('target', '_blank')
+          cleanEl.setAttribute('rel', 'noopener noreferrer')
+        }
+      }
+    } else if (tag === 'OL') {
+      const start = el.getAttribute('start')
+      if (start && /^\d+$/.test(start)) cleanEl.setAttribute('start', start)
+    }
+
+    for (const child of Array.from(el.childNodes)) {
+      const cleanChild = cloneNodeSafe(child)
+      if (cleanChild) cleanEl.appendChild(cleanChild)
+    }
+
+    // Remove empty block elements (e.g. <p></p>, <p><br></p>, <h2></h2>)
+    const hasText = Boolean((cleanEl.textContent || '').replace(/\s+/g, ' ').trim())
+    if (!hasText && !cleanEl.querySelector('hr')) return null
+
+    return cleanEl
+  }
+
+  for (const child of Array.from(rootContainer.childNodes)) {
+    const cleanChild = cloneNodeSafe(child)
+    if (cleanChild) outDoc.body.appendChild(cleanChild)
+  }
+
+  // Wrap stray top-level text/inline nodes into paragraphs so spacing stays consistent
+  const finalized = outDoc.createElement('div')
+  let inlineBuffer: Node[] = []
+  const flushInline = () => {
+    if (!inlineBuffer.length) return
+    const p = outDoc.createElement('p')
+    for (const n of inlineBuffer) p.appendChild(n)
+    if ((p.textContent || '').trim()) finalized.appendChild(p)
+    inlineBuffer = []
+  }
+
+  const blockTags = new Set(['H2', 'H3', 'H4', 'H5', 'H6', 'P', 'UL', 'OL', 'BLOCKQUOTE', 'HR'])
+  for (const node of Array.from(outDoc.body.childNodes)) {
+    if (node.nodeType === 1 && blockTags.has((node as Element).tagName)) {
+      flushInline()
+      finalized.appendChild(node)
+    } else {
+      inlineBuffer.push(node)
+    }
+  }
+  flushInline()
+
+  const htmlOut = finalized.innerHTML.trim()
+  const textOut = (finalized.textContent || '').replace(/\s+/g, ' ').trim()
+  if (!htmlOut || !textOut) return {}
+  return { html: htmlOut, text: textOut }
+}
+
+/**
+ * Extracts a leading `<text>...</text>` (or HTML-escaped `&lt;text&gt;...&lt;/text&gt;`) block
+ * from the beginning of a Blogger post as common introductory text for the page.
+ * Empty wrapper tags and whitespace before `<text>` are ignored.
+ */
+export function extractLeadingCommonText(html: string): {
+  commonTextHtml?: string
+  commonText?: string
+  remainingHtml: string
+} {
+  if (!html) return { remainingHtml: '' }
+
+  const openMatch = COMMON_TEXT_OPEN_RE.exec(html)
+  if (!openMatch) return { remainingHtml: html }
+
+  const beforeOpen = html.slice(0, openMatch.index)
+  // Only treat as leading common text when nothing meaningful precedes <text>
+  if (stripHtml(beforeOpen).length > 0) {
+    return { remainingHtml: html }
+  }
+
+  const afterOpenIdx = openMatch.index + openMatch[0].length
+  const restAfterOpen = html.slice(afterOpenIdx)
+  const closeMatch = COMMON_TEXT_CLOSE_RE.exec(restAfterOpen)
+  if (!closeMatch) {
+    return { remainingHtml: html }
+  }
+
+  const rawInner = restAfterOpen
+    .slice(0, closeMatch.index)
+    .replace(LEADING_DANGLING_CLOSERS_RE, '')
+    .replace(TRAILING_DANGLING_OPENERS_RE, '')
+    .trim()
+
+  const remainingHtml = restAfterOpen
+    .slice(closeMatch.index + closeMatch[0].length)
+    .replace(LEADING_DANGLING_CLOSERS_RE, '')
+    .trim()
+
+  const sanitized = sanitizeCommonTextHtml(rawInner)
+  return {
+    commonTextHtml: sanitized.html,
+    commonText: sanitized.text,
+    remainingHtml,
+  }
+}
+
 function upgradeBloggerImageUrl(url: string): string {
   const clean = url.trim()
   if (!clean) return ''
@@ -144,12 +325,20 @@ function collectAtomicBlocks(root: Element): Element[] {
 export function parseBloggerContent(html: string): {
   promptText: string
   introText?: string
+  commonTextHtml?: string
+  commonText?: string
   sections?: PromptSection[]
 } {
-  if (!html || typeof DOMParser === 'undefined') {
-    return { promptText: stripHtml(html || '') }
+  const { commonTextHtml, commonText, remainingHtml } = extractLeadingCommonText(html || '')
+
+  if (!remainingHtml || typeof DOMParser === 'undefined') {
+    return {
+      promptText: stripHtml(remainingHtml || ''),
+      commonTextHtml,
+      commonText,
+    }
   }
-  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const doc = new DOMParser().parseFromString(remainingHtml, 'text/html')
   const blocks = collectAtomicBlocks(doc.body)
 
   // Pre-scan blocks so we can tell when an H1/H2/heading directly precedes an image
@@ -282,24 +471,36 @@ export function parseBloggerContent(html: string): {
 
   if (validSections.length >= 2) {
     const introText = introParts.join('\n\n').trim() || undefined
-    const primaryPrompt = validSections[0].promptText || stripHtml(html)
+    const primaryPrompt = validSections[0].promptText || stripHtml(remainingHtml)
     return {
       promptText: primaryPrompt,
       introText,
+      commonTextHtml,
+      commonText,
       sections: validSections,
     }
   }
 
   // Single-prompt post: preserve clean paragraph formatting
   const enteredPre = doc.querySelector('pre')?.textContent?.trim()
-  if (enteredPre) return { promptText: enteredPre }
+  if (enteredPre) {
+    return {
+      promptText: enteredPre,
+      commonTextHtml,
+      commonText,
+    }
+  }
   const singleLines = [
     ...introParts,
     ...(validSections[0]?.title ? [`## ${validSections[0].title}`] : []),
     ...(validSections[0]?.promptText ? [validSections[0].promptText] : []),
   ]
   const formattedSingle = singleLines.join('\n\n').trim()
-  return { promptText: formattedSingle || stripHtml(html) }
+  return {
+    promptText: formattedSingle || stripHtml(remainingHtml),
+    commonTextHtml,
+    commonText,
+  }
 }
 
 function mapBloggerPost(post: BloggerPost): Prompt {
@@ -313,7 +514,7 @@ function mapBloggerPost(post: BloggerPost): Prompt {
     extractVideoThumbnail(video)
   const rawTitle = stripHtml(post.title).trim()
   const derivedTitle = rawTitle || post.labels?.find((l) => !l.startsWith('#')) || post.labels?.[0]?.replace(/^#/, '') || (video ? 'AI Video' : 'Creative Photo')
-  const summarySource = parsed.introText || content
+  const summarySource = parsed.commonText || parsed.introText || content
   return {
     id: post.id,
     slug: pathParts.at(-1) || post.id,
@@ -321,6 +522,8 @@ function mapBloggerPost(post: BloggerPost): Prompt {
     description: summarySource.length > 180 ? `${summarySource.slice(0, 177)}…` : (summarySource || derivedTitle),
     promptText: parsed.promptText,
     introText: parsed.introText,
+    commonTextHtml: parsed.commonTextHtml,
+    commonText: parsed.commonText,
     sections: parsed.sections,
     category: post.labels?.find((l) => !l.startsWith('#')) ?? post.labels?.[0]?.replace(/^#/, '') ?? (video ? 'AI Video' : 'Articles'),
     tool: video ? 'Video AI' : 'Blogger',

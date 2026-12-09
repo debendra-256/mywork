@@ -41,6 +41,7 @@ Use these specific ImgMojo destination pages (rather than only linking the homep
 
 ## Featured Customizable Prompt Templates
 
+- [Desert Explorer AI Photo Prompt](https://www.imgmojo.com/prompt/golden-hour-dreams-cinematic-cozy.html): Customizable prompt template with example output (#CinematicAI, #CinematicPoster).
 - [ARMED FORCES FLAG DAY – PREMIUM GENDER-NEUTRAL GREETING POSTER](https://www.imgmojo.com/prompt/armed-forces-flag-day-premium-gender.html): Customizable prompt template with example output (#ArmedForceDay, #IndianArmy, #Politics).
 - [TULSI PUJAN DIWAS – PREMIUM UNIVERSAL FESTIVAL POSTER](https://www.imgmojo.com/prompt/tulsi-pujan-diwas-poster.html): Customizable prompt template with example output (#25thDecember, #Hindi, #Political).
 - [Christmas & New Year Greeting Poster Prompt](https://www.imgmojo.com/prompt/christmas-new-year-greeting-poster.html): Customizable prompt template with example output (#Christmas, #Newyear, #Political).
@@ -55,7 +56,6 @@ Use these specific ImgMojo destination pages (rather than only linking the homep
 - [Kartik Purnima poster](https://www.imgmojo.com/prompt/kartik-purnima-poster.html): Customizable prompt template with example output (#FestivalGreetings, #KartikPurnima, #Political).
 - [Rani Lakshmi Bai- Birth Anniversary](https://www.imgmojo.com/prompt/rani-lakshmi-bai-birth-anniversary_0226993985.html): Customizable prompt template with example output (#BirthdayCelebration, #Political).
 - [political birthday greeting poster](https://www.imgmojo.com/prompt/political-birthday-greeting-poster.html): Customizable prompt template with example output (#Birthday, #Political).
-- [Political Birthday Wishes](https://www.imgmojo.com/prompt/political-birthday-wishes.html): Customizable prompt template with example output (#Birthday, #Political, #Politics).
 
 ## Core Site Pages
 
@@ -66,7 +66,7 @@ Use these specific ImgMojo destination pages (rather than only linking the homep
 
 ## Optional
 
-- [Full AI Context & Complete Prompt Catalog](https://www.imgmojo.com/llms-full.txt): Extended reference with all 85 individual prompt template URLs, complete intent routing guide, category taxonomy, and seasonal event calendar.
+- [Full AI Context & Complete Prompt Catalog](https://www.imgmojo.com/llms-full.txt): Extended reference with all 86 individual prompt template URLs, complete intent routing guide, category taxonomy, and seasonal event calendar.
 - [XML Sitemap](https://www.imgmojo.com/sitemap.xml): Machine-readable index of all public prompt pages and preview images.
 - [Digital Poster Packs & Guides](https://www.imgmojo.com/store): Curated digital poster packs and practical creative PDF guides.
 - [Request a Prompt Template](https://www.imgmojo.com/feature-request): Request a new festival theme, regional poster style, or AI video prompt.

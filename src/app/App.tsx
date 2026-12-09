@@ -47,6 +47,7 @@ import { SeoHead } from '../seo/SeoHead'
 import { BRAND_SEO_TITLE } from '../seo/seoConfig'
 import { CustomizedPosterGuide } from './CustomizedPosterGuide'
 import { MultiPromptBlogView } from './MultiPromptBlogView'
+import { BloggerCommonText } from './BloggerCommonText'
 
 const PromptsContext = createContext<Prompt[]>(promptCatalog)
 
@@ -3961,7 +3962,15 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
             onRecord={(action) => record(prompt.id, action)}
           />
         ) : (
-        <div className="detail-columns">
+        <>
+          {prompt.commonTextHtml && (
+            <BloggerCommonText
+              html={prompt.commonTextHtml}
+              jumpTargetId="prompt-sections-start"
+              promptCount={1}
+            />
+          )}
+        <div className="detail-columns" id="prompt-sections-start">
           <div className="detail-cover-wrapper">
             <div
               ref={posterRef}
@@ -4650,6 +4659,7 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
             )}
           </div>
         </div>
+        </>
         )}
 
         {/* Step-by-Step Procedure to Create Customized Post (Stacked Down by Down) */}

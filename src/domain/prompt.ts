@@ -15,6 +15,10 @@ export interface Prompt {
   promptText: string
   /** Optional introductory copy before the first image/prompt in a multi-prompt blog post. */
   introText?: string
+  /** Sanitized HTML from a leading <text>...</text> block in Blogger posts, displayed at the start of the page. */
+  commonTextHtml?: string
+  /** Plain-text version of the leading <text>...</text> block for summaries and SEO descriptions. */
+  commonText?: string
   /** Structured image + prompt cards when a single blog post contains multiple prompts. */
   sections?: PromptSection[]
   /** When expanded into an individual card from a multi-prompt post, points back to the parent post ID. */
