@@ -27,7 +27,7 @@ function escapeXml(unsafe = '') {
 
 // 1. Core Prompt, Template, and Legal Pages (excluding utility tool routes)
 const STATIC_ROUTES = [
-  { path: '/', title: 'ImgMojo – AI Poster Creation Prompts & AI Video Creation Prompts' },
+  { path: '/', title: 'ImgMojo – AI Prompt Library for Customizable Poster Templates & Viral Prompts' },
   { path: '/Globalsearch', title: 'Search AI Poster & Video Prompts' },
   { path: '/about', title: 'About Us' },
   { path: '/privacy', title: 'Privacy Policy' },

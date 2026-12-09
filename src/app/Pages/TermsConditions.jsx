@@ -13,7 +13,7 @@ export default function TermsConditions() {
               <FileText size={14} /> TERMS &amp; CONDITIONS
             </span>
             <span className="pp-updated-pill">
-              <Clock size={13} /> Last Updated: December 6, 2026
+              <Clock size={13} /> Last Updated: December 9, 2026
             </span>
           </div>
 
@@ -22,9 +22,10 @@ export default function TermsConditions() {
           <div className="pp-hero-intro">
             <p>
               Welcome to <strong>ImgMojo</strong> (
-              <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>). These Terms &amp;
-              Conditions explain the rules for browsing our website and using the AI poster creation
-              prompts, AI video creation prompts, free templates, and guides shared here.
+              <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>), an AI Prompt
+              Library for Customizable Poster Templates &amp; Viral Prompts. These Terms &amp;
+              Conditions explain the rules for browsing our website, customizing prompt templates,
+              and using the prompts and guides shared here.
             </p>
             <div className="pp-hero-ack">
               By accessing or using ImgMojo, you agree to follow these Terms &amp; Conditions. If
@@ -42,9 +43,10 @@ export default function TermsConditions() {
               <h2>1. About ImgMojo</h2>
             </div>
             <p>
-              ImgMojo is an independent creative resource offering free AI poster creation prompts,
-              AI video creation prompts, visual examples, and editable poster templates for use with
-              popular AI generators and design workflows.
+              ImgMojo is an independent AI Prompt Library for Customizable Poster Templates &amp;
+              Viral Prompts. Choose your template, customize it with your own details, and generate
+              images or videos using the customized prompt on popular AI platforms such as ChatGPT,
+              Google Gemini, and other creative generators.
             </p>
           </section>
 
@@ -174,7 +176,7 @@ export default function TermsConditions() {
 
           <div className="pp-end-banner">
             <strong>End of Terms &amp; Conditions</strong>
-            <span>ImgMojo – AI Poster Creation Prompts &amp; AI Video Creation Prompts</span>
+            <span>ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts</span>
           </div>
         </div>
       </div>

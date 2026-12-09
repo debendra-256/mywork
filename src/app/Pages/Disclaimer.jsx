@@ -13,7 +13,7 @@ export default function Disclaimer() {
               <AlertTriangle size={14} /> DISCLAIMER
             </span>
             <span className="pp-updated-pill">
-              <Clock size={13} /> Last Updated: December 6, 2026
+              <Clock size={13} /> Last Updated: December 9, 2026
             </span>
           </div>
 
@@ -21,9 +21,10 @@ export default function Disclaimer() {
 
           <div className="pp-hero-intro">
             <p>
-              All AI poster creation prompts, AI video creation prompts, free templates, example
-              images, and guides published on <strong>ImgMojo</strong> (
-              <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>) are shared in good
+              All customizable poster templates, viral AI prompts, example images, and guides
+              published on <strong>ImgMojo</strong> (
+              <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>), an AI Prompt
+              Library for Customizable Poster Templates &amp; Viral Prompts, are shared in good
               faith for general informational, educational, and creative purposes only.
             </p>
           </div>
@@ -151,7 +152,7 @@ export default function Disclaimer() {
 
           <div className="pp-end-banner">
             <strong>End of Disclaimer</strong>
-            <span>ImgMojo – AI Poster Creation Prompts &amp; AI Video Creation Prompts</span>
+            <span>ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts</span>
           </div>
         </div>
       </div>

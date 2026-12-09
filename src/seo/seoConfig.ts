@@ -1,7 +1,10 @@
 /**
  * Centralized SEO Configuration for ImgMojo
- * Focused on AI Poster Creation Prompts, AI Video Creation Prompts, and Free Templates.
+ * Brand Title: ImgMojo – AI Prompt Library for Customizable Poster Templates & Viral Prompts
  */
+
+export const BRAND_SEO_TITLE =
+  'ImgMojo – AI Prompt Library for Customizable Poster Templates & Viral Prompts'
 
 export interface SeoMetadata {
   title: string
@@ -32,53 +35,55 @@ const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large'
 export const SEO_CONFIG: Record<string, SeoMetadata> = {
   // HOMEPAGE
   home: {
-    title: 'ImgMojo – AI Poster Creation Prompts & AI Video Creation Prompts',
+    title: BRAND_SEO_TITLE,
     description:
-      'Explore daily viral AI poster creation prompts, AI video creation prompts, and free poster templates on ImgMojo. Copy tested prompts for ChatGPT, Gemini, and other AI generators with real example outputs.',
+      'ImgMojo is an AI Prompt Library: choose your poster or photo template, customize it with your own details, and generate images or videos using the customized prompt in ChatGPT, Gemini, and other AI tools.',
     keywords:
-      'ImgMojo, Img Mojo, AI poster creation prompt, AI video creation prompt, AI photo prompts, AI video prompts, ChatGPT poster prompts, Gemini photo prompts, festival poster prompts, political poster prompts, birthday poster prompts, free poster templates, daily viral prompts',
+      'ImgMojo, AI prompt library, customizable poster templates, AI poster creation prompt, political poster prompts, festival poster prompts, birthday poster prompts, AI video creation prompt, ChatGPT poster prompts, Gemini photo prompts, daily viral prompts',
     canonical: `${BASE_URL}/`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogTitle: 'ImgMojo – AI Poster Creation Prompts & AI Video Creation Prompts',
+    ogTitle: BRAND_SEO_TITLE,
     ogDescription:
-      'Copy ready-to-use AI poster creation prompts, AI video creation prompts, and free templates with example previews on ImgMojo.',
+      'Choose your template, customize it, and generate images using the customized prompt in ChatGPT, Gemini, and other AI tools.',
     ogImage: DEFAULT_OG_IMAGE,
     ogImageWidth: '1200',
     ogImageHeight: '630',
-    ogImageAlt: 'ImgMojo – AI Poster Creation Prompts & AI Video Creation Prompts',
+    ogImageAlt: BRAND_SEO_TITLE,
     twitterCard: 'summary_large_image',
-    twitterTitle: 'ImgMojo – AI Poster Creation Prompts & AI Video Creation Prompts',
+    twitterTitle: BRAND_SEO_TITLE,
     twitterDescription:
-      'Daily viral AI poster creation prompts, AI video creation prompts, and free templates with example outputs.',
+      'Choose your template, customize it, and generate images using the customized prompt in ChatGPT, Gemini, and other AI tools.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
   // GLOBAL SEARCH
   search: {
-    title: 'Search AI Poster & Video Prompts | ImgMojo',
+    title: `Search Prompts | ${BRAND_SEO_TITLE}`,
     description:
-      'Search ImgMojo for AI poster creation prompts, AI video creation prompts, festival banners, birthday wishes, and portrait ideas.',
+      'Search ImgMojo for customizable AI poster templates, political poster prompts, festival greetings, birthday wishes, AI video prompts, and viral portrait ideas.',
     keywords:
-      'search AI prompts, AI poster prompts, AI video prompts, political poster prompts, festival poster prompts, ImgMojo search',
+      'search AI prompts, AI prompt library, customizable poster templates, political poster prompts, festival poster prompts, ImgMojo search',
     canonical: `${BASE_URL}/Globalsearch`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogTitle: 'Search AI Poster & Video Prompts | ImgMojo',
-    ogDescription: 'Find AI poster creation prompts and AI video creation prompts by category, style, or hashtag.',
+    ogTitle: `Search Prompts | ${BRAND_SEO_TITLE}`,
+    ogDescription:
+      'Choose your template, customize it, and generate images using the customized prompt by category, occasion, or hashtag.',
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Search AI Poster & Video Prompts on ImgMojo',
+    ogImageAlt: `Search Prompts | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary_large_image',
-    twitterTitle: 'Search AI Poster & Video Prompts | ImgMojo',
-    twitterDescription: 'Browse and filter AI poster creation prompts and AI video creation prompts.',
+    twitterTitle: `Search Prompts | ${BRAND_SEO_TITLE}`,
+    twitterDescription:
+      'Browse and filter customizable AI poster templates, political posters, festival prompts, and daily viral prompts.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
   // DIGITAL STORE
   store: {
-    title: 'Digital Store – Premium Poster Packs & Guides | ImgMojo',
+    title: `Digital Store | ${BRAND_SEO_TITLE}`,
     description:
       'Browse digital poster packs, prompt collections, and practical creative guides on ImgMojo.',
     keywords: 'digital store, poster packs, prompt collections, practical guides, ImgMojo store',
@@ -86,78 +91,82 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogTitle: 'Digital Store | ImgMojo',
-    ogDescription: 'Digital poster packs and practical guides on ImgMojo.',
+    ogTitle: `Digital Store | ${BRAND_SEO_TITLE}`,
+    ogDescription: 'Digital poster packs and practical creative guides on ImgMojo.',
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'ImgMojo Digital Store',
+    ogImageAlt: `Digital Store | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary_large_image',
-    twitterTitle: 'Digital Store | ImgMojo',
+    twitterTitle: `Digital Store | ${BRAND_SEO_TITLE}`,
     twitterDescription: 'Digital poster packs and practical creative guides.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
   // ABOUT US
   about: {
-    title: 'About Us – AI Poster & Video Prompts on ImgMojo',
+    title: `About Us | ${BRAND_SEO_TITLE}`,
     description:
-      'Learn how ImgMojo curates AI poster creation prompts, AI video creation prompts, and free templates with real example previews.',
-    keywords: 'about ImgMojo, AI poster creation prompts, AI video creation prompts, free poster templates',
+      'Learn how ImgMojo works as an AI Prompt Library: choose your template, customize it, and generate images or videos with real example previews.',
+    keywords:
+      'about ImgMojo, AI prompt library, customizable poster templates, viral prompts, free poster templates',
     canonical: `${BASE_URL}/about`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogTitle: 'About Us | ImgMojo',
-    ogDescription: 'Discover how ImgMojo organizes AI poster creation prompts, AI video prompts, and free templates.',
+    ogTitle: `About Us | ${BRAND_SEO_TITLE}`,
+    ogDescription:
+      'Discover how ImgMojo organizes customizable AI poster templates and viral prompts with real example outputs.',
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'About ImgMojo',
+    ogImageAlt: `About Us | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary_large_image',
-    twitterTitle: 'About Us | ImgMojo',
-    twitterDescription: 'AI poster creation prompts, AI video creation prompts, and free templates on ImgMojo.',
+    twitterTitle: `About Us | ${BRAND_SEO_TITLE}`,
+    twitterDescription:
+      'Choose your template, customize it, and generate images using the customized prompt on ImgMojo.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
   // CONTACT US
   contact: {
-    title: 'Contact Us – Get in Touch with ImgMojo',
+    title: `Contact Us | ${BRAND_SEO_TITLE}`,
     description:
-      'Have questions, prompt requests, feedback, or collaboration inquiries? Contact the ImgMojo team directly.',
+      'Have questions, prompt template requests, feedback, or collaboration inquiries? Contact the ImgMojo team directly.',
     keywords: 'contact ImgMojo, prompt requests, feedback, ImgMojo support email',
     canonical: `${BASE_URL}/contact`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogTitle: 'Contact Us | ImgMojo',
+    ogTitle: `Contact Us | ${BRAND_SEO_TITLE}`,
     ogDescription: 'Send questions, prompt requests, or support inquiries to ImgMojo.',
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Contact ImgMojo',
+    ogImageAlt: `Contact Us | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary_large_image',
-    twitterTitle: 'Contact Us | ImgMojo',
+    twitterTitle: `Contact Us | ${BRAND_SEO_TITLE}`,
     twitterDescription: 'Get in touch with the ImgMojo team.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
   // PRIVACY POLICY
   privacy: {
-    title: 'Privacy Policy | ImgMojo',
+    title: `Privacy Policy | ${BRAND_SEO_TITLE}`,
     description:
-      'Read how ImgMojo handles your privacy, photos, cookies, analytics, and advertising preferences when you browse AI poster and video prompts.',
+      'Read how ImgMojo handles your privacy, photos, cookies, analytics, and advertising preferences when you browse AI poster templates and viral prompts.',
     keywords: 'privacy policy, data protection, cookies, ImgMojo privacy',
     canonical: `${BASE_URL}/privacy`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogTitle: 'Privacy Policy | ImgMojo',
+    ogTitle: `Privacy Policy | ${BRAND_SEO_TITLE}`,
     ogDescription: 'Read the official ImgMojo Privacy Policy.',
     ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: `Privacy Policy | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary',
-    twitterTitle: 'Privacy Policy | ImgMojo',
+    twitterTitle: `Privacy Policy | ${BRAND_SEO_TITLE}`,
     twitterDescription: 'Learn how your privacy is respected on ImgMojo.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
   // DISCLAIMER
   disclaimer: {
-    title: 'Disclaimer | ImgMojo',
+    title: `Disclaimer | ${BRAND_SEO_TITLE}`,
     description:
       'Important disclaimer covering AI-generated results, user responsibility, independent non-affiliation with third-party platforms, and external links on ImgMojo.',
     keywords: 'disclaimer, AI outputs disclaimer, trademark notice, ImgMojo disclaimer',
@@ -165,51 +174,57 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogTitle: 'Disclaimer | ImgMojo',
-    ogDescription: 'Read the ImgMojo Disclaimer regarding AI poster and video prompts.',
+    ogTitle: `Disclaimer | ${BRAND_SEO_TITLE}`,
+    ogDescription: 'Read the ImgMojo Disclaimer regarding AI poster templates and viral prompts.',
     ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: `Disclaimer | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary',
-    twitterTitle: 'Disclaimer | ImgMojo',
-    twitterDescription: 'Disclaimer for AI poster and video creation prompts on ImgMojo.',
+    twitterTitle: `Disclaimer | ${BRAND_SEO_TITLE}`,
+    twitterDescription: 'Disclaimer for customizable AI poster templates and prompts on ImgMojo.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
   // TERMS & CONDITIONS
   terms: {
-    title: 'Terms & Conditions | ImgMojo',
+    title: `Terms & Conditions | ${BRAND_SEO_TITLE}`,
     description:
-      'Review the Terms & Conditions for copying, customizing, and using AI poster creation prompts, AI video creation prompts, and templates on ImgMojo.',
+      'Review the Terms & Conditions for choosing, customizing, and using AI poster templates and viral prompts on ImgMojo.',
     keywords: 'terms and conditions, usage guidelines, ImgMojo legal terms',
     canonical: `${BASE_URL}/terms`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogTitle: 'Terms & Conditions | ImgMojo',
+    ogTitle: `Terms & Conditions | ${BRAND_SEO_TITLE}`,
     ogDescription: 'Review the Terms & Conditions for using ImgMojo.',
     ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: `Terms & Conditions | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary',
-    twitterTitle: 'Terms & Conditions | ImgMojo',
+    twitterTitle: `Terms & Conditions | ${BRAND_SEO_TITLE}`,
     twitterDescription: 'Official Terms & Conditions for ImgMojo.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
   // REPORT BUG & FEATURE REQUEST
   'report-bug': {
-    title: 'Report an Issue | ImgMojo',
-    description: 'Let us know if a prompt, link, or page on ImgMojo is not working as expected.',
+    title: `Report an Issue | ${BRAND_SEO_TITLE}`,
+    description: 'Let us know if a prompt template, link, or page on ImgMojo is not working as expected.',
     keywords: 'report issue, ImgMojo support',
     canonical: `${BASE_URL}/report-bug`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
+    ogTitle: `Report an Issue | ${BRAND_SEO_TITLE}`,
+    twitterTitle: `Report an Issue | ${BRAND_SEO_TITLE}`,
   },
   'feature-request': {
-    title: 'Request a Prompt or Template | ImgMojo',
-    description: 'Suggest a new AI poster prompt, AI video prompt, or template style for ImgMojo.',
+    title: `Request a Prompt or Template | ${BRAND_SEO_TITLE}`,
+    description: 'Suggest a new customizable AI poster template, political poster style, or viral prompt for ImgMojo.',
     keywords: 'request prompt, suggest template, ImgMojo',
     canonical: `${BASE_URL}/feature-request`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
+    ogTitle: `Request a Prompt or Template | ${BRAND_SEO_TITLE}`,
+    twitterTitle: `Request a Prompt or Template | ${BRAND_SEO_TITLE}`,
   },
 }

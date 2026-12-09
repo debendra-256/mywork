@@ -412,13 +412,28 @@ export function HomeLanding({
 
   return (
     <div className="landing">
+      <h1
+        style={{
+          position: 'absolute',
+          width: '1px',
+          height: '1px',
+          padding: 0,
+          margin: '-1px',
+          overflow: 'hidden',
+          clip: 'rect(0, 0, 0, 0)',
+          whiteSpace: 'nowrap',
+          border: 0,
+        }}
+      >
+        ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts
+      </h1>
       {/* 2 MAIN CATEGORY HERO PANEL */}
       <section className="landing-hero" aria-label="ImgMojo Main Categories">
         <div className="landing-hero-panel landing-dual-hero">
           {/* LEFT CARD: DAILY VIRAL PROMPTS */}
           <article
             className="hero-cat-card hero-card-prompts"
-            onClick={() => onNavigate('/Globalsearch?filter=non-political')}
+            onClick={() => onNavigate('/Globalsearch?filter=daily-viral')}
           >
             <div className="hero-cat-copy">
               <h2 className="hero-cat-title">
@@ -464,7 +479,7 @@ export function HomeLanding({
                 className="hero-cat-btn"
                 onClick={(e) => {
                   e.stopPropagation()
-                  onNavigate('/Globalsearch?filter=non-political')
+                  onNavigate('/Globalsearch?filter=daily-viral')
                 }}
               >
                 <span>Explore Prompts</span>
@@ -573,66 +588,68 @@ export function HomeLanding({
         </div>
       </section>
 
-      {/* EXPLORE TOOLS BY CATEGORY */}
-      <section
-        className="landing-categories"
-        id="landing-categories"
-        aria-label="Explore tools by category"
-      >
-        <div className="landing-centered-head">
-          <span className="landing-head-line" aria-hidden="true" />
-          <h2>Explore Tools by Category</h2>
-          <span className="landing-head-line" aria-hidden="true" />
-        </div>
+      {/* EXPLORE TOOLS BY CATEGORY — only rendered when tools are enabled */}
+      {visibleCategories.length > 0 && (
+        <section
+          className="landing-categories"
+          id="landing-categories"
+          aria-label="Explore tools by category"
+        >
+          <div className="landing-centered-head">
+            <span className="landing-head-line" aria-hidden="true" />
+            <h2>Explore Tools by Category</h2>
+            <span className="landing-head-line" aria-hidden="true" />
+          </div>
 
-        <div className="landing-category-grid landing-category-grid-5">
-          {visibleCategories.map((category) => (
-            <button
-              type="button"
-              className={`landing-category-card cat-tint-${category.tint}`}
-              key={category.id}
-              onClick={() => handleCategoryClick(category)}
-            >
-              <span className={`landing-category-icon icon-tint-${category.tint}`}>
-                {category.tint === 'image' && <Image size={21} />}
-                {category.tint === 'video' && <Video size={21} />}
-                {category.tint === 'pdf' && (
-                  <span className="pdf-badge-icon">
-                    <FileText size={20} />
-                    <small>PDF</small>
-                  </span>
-                )}
-                {category.tint === 'generators' && <Sparkles size={21} />}
-                {category.tint === 'utilities' && <Layers size={21} />}
-              </span>
-              <span className="landing-category-copy">
-                <strong>{category.title}</strong>
-                <small>{category.text}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {showAll && (
-          <div className="landing-tool-index">
-            {allTools.map((tool, position) => (
+          <div className="landing-category-grid landing-category-grid-5">
+            {visibleCategories.map((category) => (
               <button
                 type="button"
-                className={`landing-tool-chip tint-${(position % 6) + 1}`}
-                key={tool.id}
-                onClick={() =>
-                  tool.href && !tool.load ? onNavigate(tool.href) : onOpenTool(tool.id)
-                }
+                className={`landing-category-card cat-tint-${category.tint}`}
+                key={category.id}
+                onClick={() => handleCategoryClick(category)}
               >
-                <span className="landing-tool-glyph">
-                  <ToolGlyph icon={tool.icon} size={15} />
+                <span className={`landing-category-icon icon-tint-${category.tint}`}>
+                  {category.tint === 'image' && <Image size={21} />}
+                  {category.tint === 'video' && <Video size={21} />}
+                  {category.tint === 'pdf' && (
+                    <span className="pdf-badge-icon">
+                      <FileText size={20} />
+                      <small>PDF</small>
+                    </span>
+                  )}
+                  {category.tint === 'generators' && <Sparkles size={21} />}
+                  {category.tint === 'utilities' && <Layers size={21} />}
                 </span>
-                {tool.title}
+                <span className="landing-category-copy">
+                  <strong>{category.title}</strong>
+                  <small>{category.text}</small>
+                </span>
               </button>
             ))}
           </div>
-        )}
-      </section>
+
+          {showAll && (
+            <div className="landing-tool-index">
+              {allTools.map((tool, position) => (
+                <button
+                  type="button"
+                  className={`landing-tool-chip tint-${(position % 6) + 1}`}
+                  key={tool.id}
+                  onClick={() =>
+                    tool.href && !tool.load ? onNavigate(tool.href) : onOpenTool(tool.id)
+                  }
+                >
+                  <span className="landing-tool-glyph">
+                    <ToolGlyph icon={tool.icon} size={15} />
+                  </span>
+                  {tool.title}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* TRENDING TODAY STRIP — Political Hashtag Posts */}
       <section className="landing-trending-today" aria-label="Trending Today">

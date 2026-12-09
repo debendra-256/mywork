@@ -17,7 +17,7 @@ export default function AboutUs() {
         {/* PROMPT SHOWCASE CARD (INSPIRED BY QUICK-START FORMAT) */}
         <section className="about-quickstart-box" aria-label="How ImgMojo works">
           <h1 className="about-quickstart-title">
-            ImgMojo: AI Poster Creation Prompts, AI Video Creation Prompts &amp; Free Templates
+            ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts
           </h1>
           <p className="about-quickstart-intro">
             Here you can copy prompts for ChatGPT, Gemini, and other AI generators, each shown with

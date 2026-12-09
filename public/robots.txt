@@ -1,33 +1,16 @@
-User-agent: *
+User-agent: OAI-SearchBot
 Allow: /
 
-# Exclude admin and internal utility tool paths from indexing
-Disallow: /admin/
-Disallow: /login
-Disallow: /account
-Disallow: /checkout/
-Disallow: /certificate-generator
-Disallow: /certificate
-Disallow: /unlock-pdf
-Disallow: /Recorder
-Disallow: /recorder
-Disallow: /screen-recorder
-Disallow: /qr-code
-Disallow: /collage
-Disallow: /compress-image
-Disallow: /image-resizer
-Disallow: /image-converter
-Disallow: /image-cropper
-Disallow: /shorts
-Disallow: /poster
-Disallow: /fakechat
-Disallow: /get-emoji
-Disallow: /emoji-text
-Disallow: /remove-object
-Disallow: /watermark-remover
-Disallow: /mindcloud
-Disallow: /prompt-generator
-Disallow: /passport-photo
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
 
 Sitemap: https://www.imgmojo.com/sitemap.xml
-Sitemap: https://www.imgmojo.com/sitemap.xml.gz

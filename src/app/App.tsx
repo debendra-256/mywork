@@ -44,6 +44,7 @@ import PrivacyPolicy from './Pages/PrivacyPolicy'
 import TermsConditions from './Pages/TermsConditions'
 import { SocialFollowPopup } from './SocialFollowPopup'
 import { SeoHead } from '../seo/SeoHead'
+import { BRAND_SEO_TITLE } from '../seo/seoConfig'
 import { CustomizedPosterGuide } from './CustomizedPosterGuide'
 import { MultiPromptBlogView } from './MultiPromptBlogView'
 
@@ -101,7 +102,6 @@ const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string;
       { toolId: 'watermark-remover' },
       { toolId: 'passport-photo' },
       { group: 'PDF', toolId: 'unlock-pdf' },
-      { label: 'Digital PDFs', href: '/store?type=pdf', glyph: 'store' },
       { group: 'Video', toolId: 'screen-recorder' },
       { toolId: 'shorts' },
       { group: 'Writing', toolId: 'fakechat' },
@@ -1790,9 +1790,29 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
     setActiveIndex(-1)
   }
 
+  const searchSeoHeading =
+    cleanFilter === 'non-political' || cleanFilter === 'daily-viral' || cleanFilter === 'exclude-politics'
+      ? 'Daily Viral Prompts'
+      : parsePoliticalCategoryFilter(cleanFilter)
+        ? getPoliticalCategoryLabel(parsePoliticalCategoryFilter(cleanFilter)!)
+        : cleanFilter === 'political' || cleanFilter === 'politics'
+          ? 'Political Posters'
+          : trimmed
+            ? `${trimmed} Prompts`
+            : activeFilter
+              ? `${activeFilter} Prompts`
+              : 'Search Prompts'
+
+  const searchSeoTitle = `${searchSeoHeading} | ${BRAND_SEO_TITLE}`
+
   return (
     <div className="detail-shell globalsearch-shell">
-      <SeoHead pageKey="search" />
+      <SeoHead
+        pageKey="search"
+        title={searchSeoTitle}
+        ogTitle={searchSeoTitle}
+        twitterTitle={searchSeoTitle}
+      />
       <Header
         onMenu={() => navigate('/')}
         onFilter={(filter) => {
@@ -2047,7 +2067,7 @@ function SiteFooter() {
               <img className="footer-logo-full" src="/images/imgmojo-logo.png" alt="ImgMojo" />
             </Link>
             <p className="footer-brand-desc">
-              Daily viral AI poster creation prompts, AI video creation prompts, and free templates with real example previews—ready to copy and customize in seconds.
+              ImgMojo is an AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts. Choose your template, customize it, and generate images or videos in ChatGPT, Google Gemini, and other AI tools.
             </p>
             <div className="footer-social-row" aria-label="Social media">
               <a href={instagramUrl} target="_blank" rel="noreferrer" className="footer-social-link footer-social-instagram" aria-label="Instagram" title="Follow us on Instagram">
@@ -2100,7 +2120,7 @@ function SiteFooter() {
 
         <div className="footer-bottom-bar">
           <p className="footer-copyright">
-            &copy; {currentYear} ImgMojo. All rights reserved. AI Poster &amp; Video Creation Prompts.
+            &copy; {currentYear} ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts. All rights reserved.
           </p>
           <div className="footer-bottom-links">
             <Link to="/privacy">Privacy</Link>
@@ -2165,7 +2185,7 @@ function StorePage() {
   }, [])
   useEffect(() => { setCategory(new URLSearchParams(location.search).get('type') || 'all') }, [location.search])
   const visible = products.filter((product) => category === 'all' || product.type === category)
-  return <div className="detail-shell store-shell"><SeoHead pageKey="store" /><Header onMenu={() => {}} /><main className="store-page"><Link className="store-back-link" to="/"><ArrowLeft size={14} /> Prompt library</Link><section className="store-hero"><span className="feature-eyebrow"><Store size={14} /> DIGITAL GOODS</span><h1>Sell online</h1><p>Software and practical PDFs with every feature listed up front. Premium features unlock the moment your license code is redeemed.</p></section><nav className="store-filters" aria-label="Product categories"><Link className={category === 'all' ? 'active' : ''} to="/store">All products</Link><Link className={category === 'software' ? 'active' : ''} to="/store?type=software">Software</Link><Link className={category === 'pdf' ? 'active' : ''} to="/store?type=pdf">PDF</Link></nav>{loading && <div className="store-empty">Loading products…</div>}{error && <div className="store-empty store-error" role="alert">{error}</div>}{!loading && !error && visible.length === 0 && <div className="store-empty"><span><Copy size={23} /></span><h2>No products listed yet</h2><p>Products and their feature lists come from the store database. Add them in Creator Studio under Digital store.</p></div>}{visible.length > 0 && <div className="store-product-grid">{visible.map((product) => <article className={`store-product-card ${product.premium ? 'store-product-premium' : ''}`} key={product.id}><div className="store-product-image">{product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : product.type === 'pdf' ? <Copy size={31} /> : <Sparkles size={31} />}<span>{product.type === 'pdf' ? 'PDF' : 'SOFTWARE'}</span>{product.premium && <em className="store-premium-flag">PREMIUM</em>}</div><div className="store-product-copy"><h2>{product.title}</h2><p>{product.description}</p><StoreFeatureList features={product.features} benefits={customer.benefits} />{product.features.some((feature) => feature.tier === 'premium') && <p className="store-feature-hint">Premium features unlock after payment.</p>}<div className="store-product-buy"><strong>{productPrice(product)}</strong><Link to={`/checkout/${encodeURIComponent(product.id)}`}>Buy now <ArrowRight size={15} /></Link></div></div></article>)}</div>}<p className="store-security-note"><ShieldCheck size={14} /> Pay with the on-screen instructions, then redeem your license code in your account to unlock premium features.</p></main><SiteFooter /></div>
+  return <div className="detail-shell store-shell"><SeoHead pageKey="store" /><Header onMenu={() => {}} /><main className="store-page"><Link className="store-back-link" to="/"><ArrowLeft size={14} /> Prompt library</Link><section className="store-hero"><span className="feature-eyebrow"><Store size={14} /> DIGITAL STORE</span><h1>Poster Packs &amp; Creative Guides</h1><p>Curated digital poster packs, prompt collections, and practical guides with every feature listed up front. Premium packs unlock the moment your license code is redeemed.</p></section><nav className="store-filters" aria-label="Product categories"><Link className={category === 'all' ? 'active' : ''} to="/store">All products</Link><Link className={category === 'software' ? 'active' : ''} to="/store?type=software">Software</Link><Link className={category === 'pdf' ? 'active' : ''} to="/store?type=pdf">PDF</Link></nav>{loading && <div className="store-empty">Loading products…</div>}{error && <div className="store-empty store-error" role="alert">{error}</div>}{!loading && !error && visible.length === 0 && <div className="store-empty"><span><Copy size={23} /></span><h2>No products listed yet</h2><p>Products and their feature lists come from the store database. Add them in Creator Studio under Digital store.</p></div>}{visible.length > 0 && <div className="store-product-grid">{visible.map((product) => <article className={`store-product-card ${product.premium ? 'store-product-premium' : ''}`} key={product.id}><div className="store-product-image">{product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : product.type === 'pdf' ? <Copy size={31} /> : <Sparkles size={31} />}<span>{product.type === 'pdf' ? 'PDF' : 'SOFTWARE'}</span>{product.premium && <em className="store-premium-flag">PREMIUM</em>}</div><div className="store-product-copy"><h2>{product.title}</h2><p>{product.description}</p><StoreFeatureList features={product.features} benefits={customer.benefits} />{product.features.some((feature) => feature.tier === 'premium') && <p className="store-feature-hint">Premium features unlock after payment.</p>}<div className="store-product-buy"><strong>{productPrice(product)}</strong><Link to={`/checkout/${encodeURIComponent(product.id)}`}>Buy now <ArrowRight size={15} /></Link></div></div></article>)}</div>}<p className="store-security-note"><ShieldCheck size={14} /> Pay with the on-screen instructions, then redeem your license code in your account to unlock premium features.</p></main><SiteFooter /></div>
 }
 
 function CheckoutPage() {
@@ -2182,7 +2202,7 @@ function CheckoutPage() {
     }).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Store is unavailable.'))
       .finally(() => setLoading(false))
   }, [productId])
-  return <div className="detail-shell store-shell"><Header onMenu={() => {}} /><main className="checkout-page"><Link className="store-back-link" to="/store"><ArrowLeft size={14} /> Back to products</Link><section className="checkout-card"><div className="checkout-icon"><ShieldCheck size={24} /></div><span className="section-kicker">PAYMENT</span><h1>{loading ? 'Loading checkout…' : product?.title || 'Product unavailable'}</h1>{product && <><p className="checkout-description">{product.description}</p><div className="checkout-summary"><span>{product.type === 'pdf' ? 'PDF download' : 'Software access'}</span><strong>{productPrice(product)}</strong></div><div className="checkout-feature-panel"><span className="admin-kicker">WHAT YOU GET</span><StoreFeatureList features={product.features} benefits={customer.benefits} /></div><ol className="checkout-steps"><li><span>1</span><div><strong>Pay the listed price</strong><p>Payment is handled by the store owner. Open the store page or reply to the link you were sent to arrange it.</p></div></li><li><span>2</span><div><strong>Receive your license code</strong><p>After the payment is confirmed you are sent a code, for example PS-A1B2-C3D4-E5F6.</p></div></li><li><span>3</span><div><strong>Redeem it in your account</strong><p>Signing in and redeeming unlocks every premium feature on this product, such as watermark-free recording.</p></div></li></ol><div className="checkout-redeem-row">{customer.user ? <><BadgeCheck size={16} /> <span>Signed in as {customer.user.email}</span><Link to="/account">Manage license <ArrowRight size={14} /></Link></> : <><KeyRound size={16} /> <span>Already paid? Sign in and redeem your code.</span><Link to="/account">Go to my account <ArrowRight size={14} /></Link></>}</div></>}{error && <p className="checkout-error" role="alert">{error}</p>}{!loading && !product && !error && <p className="checkout-error">This product is no longer available.</p>}</section></main><SiteFooter /></div>
+  return <div className="detail-shell store-shell"><SeoHead title={product ? `${product.title} | ${BRAND_SEO_TITLE}` : `Checkout | ${BRAND_SEO_TITLE}`} robots="noindex, nofollow" /><Header onMenu={() => {}} /><main className="checkout-page"><Link className="store-back-link" to="/store"><ArrowLeft size={14} /> Back to products</Link><section className="checkout-card"><div className="checkout-icon"><ShieldCheck size={24} /></div><span className="section-kicker">PAYMENT</span><h1>{loading ? 'Loading checkout…' : product?.title || 'Product unavailable'}</h1>{product && <><p className="checkout-description">{product.description}</p><div className="checkout-summary"><span>{product.type === 'pdf' ? 'PDF download' : 'Software access'}</span><strong>{productPrice(product)}</strong></div><div className="checkout-feature-panel"><span className="admin-kicker">WHAT YOU GET</span><StoreFeatureList features={product.features} benefits={customer.benefits} /></div><ol className="checkout-steps"><li><span>1</span><div><strong>Pay the listed price</strong><p>Payment is handled by the store owner. Open the store page or reply to the link you were sent to arrange it.</p></div></li><li><span>2</span><div><strong>Receive your license code</strong><p>After the payment is confirmed you are sent a code, for example PS-A1B2-C3D4-E5F6.</p></div></li><li><span>3</span><div><strong>Redeem it in your account</strong><p>Signing in and redeeming unlocks every premium feature on this product, such as watermark-free recording.</p></div></li></ol><div className="checkout-redeem-row">{customer.user ? <><BadgeCheck size={16} /> <span>Signed in as {customer.user.email}</span><Link to="/account">Manage license <ArrowRight size={14} /></Link></> : <><KeyRound size={16} /> <span>Already paid? Sign in and redeem your code.</span><Link to="/account">Go to my account <ArrowRight size={14} /></Link></>}</div></>}{error && <p className="checkout-error" role="alert">{error}</p>}{!loading && !product && !error && <p className="checkout-error">This product is no longer available.</p>}</section></main><SiteFooter /></div>
 }
 
 function benefitLabels(products: StoreProduct[], benefitKey: string) {
@@ -2251,7 +2271,7 @@ function AccountPage() {
     finally { setBusy(false) }
   }
   const logout = () => { void signOut(); setError(''); setNotice('Signed out.') }
-  return <div className="detail-shell store-shell"><SeoHead title={`My Account | ${appConfig.appName}`} robots="noindex, nofollow" /><Header onMenu={() => {}} /><main className="account-page"><Link className="store-back-link" to="/"><ArrowLeft size={14} /> Back to the library</Link>{customer.user ? <section className="account-card"><div className="account-card-head"><span className="section-kicker">MY ACCOUNT</span><h1>{customer.user.displayName || customer.user.email}</h1><p>{customer.user.signupSource === 'password' ? customer.user.email : `Signed in with ${customer.user.signupSource === 'google' ? 'Google' : 'Facebook'}`}</p></div><div className="account-unlocks"><span className="admin-kicker">UNLOCKED PREMIUM FEATURES</span>{customer.entitlements.length ? <ul>{customer.entitlements.map((entitlement) => <li key={`${entitlement.productId}-${entitlement.benefitKey}`}><LockOpen size={15} /><div><strong>{benefitLabels(products, entitlement.benefitKey).join(', ') || entitlement.benefitKey}</strong>{entitlement.expiresAt && <small>Valid until {new Date(entitlement.expiresAt).toLocaleDateString()}</small>}</div></li>)}</ul> : <p className="account-empty">No premium features unlocked yet. Pay for a product, then redeem its license code below.</p>}</div><form className="account-redeem" onSubmit={redeem}><label>License code<input value={code} onChange={(event) => setCode(event.target.value)} placeholder="PS-XXXX-XXXX-XXXX" autoComplete="off" required /></label><button className="admin-primary" type="submit" disabled={busy || !code.trim()}>{busy ? 'Checking…' : 'Redeem code'} <KeyRound size={15} /></button></form><div className="account-foot"><Link to="/store">Browse products <ArrowRight size={14} /></Link><button className="admin-secondary" type="button" onClick={logout}><LogOut size={15} /> Sign out</button></div>{notice && <p className="menu-manager-message" role="status">{notice}</p>}{error && <p className="editor-error" role="alert">{error}</p>}</section> : <section className="account-card"><div className="account-card-head"><span className="section-kicker">CUSTOMER SIGN IN</span><h1>Your licenses, one account</h1><p>Sign in to redeem a license code and unlock the premium features of every product you own.</p></div><div className="account-mode-tabs"><button type="button" className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setError('') }}>Sign in</button><button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError('') }}>Create account</button></div><form className="account-form" onSubmit={authenticate}>{mode === 'signup' && <label className="editor-field">Name <span className="field-optional">OPTIONAL</span><input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={60} placeholder="How should we greet you?" /></label>}<label className="editor-field">Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required /></label><label className="editor-field">Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required /></label><button className="publish-button" type="submit" disabled={busy}>{busy ? 'Working…' : mode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={16} /></button></form>{socialRow}{notice && <p className="menu-manager-message" role="status">{notice}</p>}{error && <p className="editor-error" role="alert">{error}</p>}<p className="account-privacy"><ShieldCheck size={15} /> Passwords are stored hashed on the server. This account is only used for product licenses.</p></section>}</main><SiteFooter /></div>
+  return <div className="detail-shell store-shell"><SeoHead title={`My Account | ${BRAND_SEO_TITLE}`} robots="noindex, nofollow" /><Header onMenu={() => {}} /><main className="account-page"><Link className="store-back-link" to="/"><ArrowLeft size={14} /> Back to the library</Link>{customer.user ? <section className="account-card"><div className="account-card-head"><span className="section-kicker">MY ACCOUNT</span><h1>{customer.user.displayName || customer.user.email}</h1><p>{customer.user.signupSource === 'password' ? customer.user.email : `Signed in with ${customer.user.signupSource === 'google' ? 'Google' : 'Facebook'}`}</p></div><div className="account-unlocks"><span className="admin-kicker">UNLOCKED PREMIUM FEATURES</span>{customer.entitlements.length ? <ul>{customer.entitlements.map((entitlement) => <li key={`${entitlement.productId}-${entitlement.benefitKey}`}><LockOpen size={15} /><div><strong>{benefitLabels(products, entitlement.benefitKey).join(', ') || entitlement.benefitKey}</strong>{entitlement.expiresAt && <small>Valid until {new Date(entitlement.expiresAt).toLocaleDateString()}</small>}</div></li>)}</ul> : <p className="account-empty">No premium features unlocked yet. Pay for a product, then redeem its license code below.</p>}</div><form className="account-redeem" onSubmit={redeem}><label>License code<input value={code} onChange={(event) => setCode(event.target.value)} placeholder="PS-XXXX-XXXX-XXXX" autoComplete="off" required /></label><button className="admin-primary" type="submit" disabled={busy || !code.trim()}>{busy ? 'Checking…' : 'Redeem code'} <KeyRound size={15} /></button></form><div className="account-foot"><Link to="/store">Browse products <ArrowRight size={14} /></Link><button className="admin-secondary" type="button" onClick={logout}><LogOut size={15} /> Sign out</button></div>{notice && <p className="menu-manager-message" role="status">{notice}</p>}{error && <p className="editor-error" role="alert">{error}</p>}</section> : <section className="account-card"><div className="account-card-head"><span className="section-kicker">CUSTOMER SIGN IN</span><h1>Your licenses, one account</h1><p>Sign in to redeem a license code and unlock the premium features of every product you own.</p></div><div className="account-mode-tabs"><button type="button" className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setError('') }}>Sign in</button><button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError('') }}>Create account</button></div><form className="account-form" onSubmit={authenticate}>{mode === 'signup' && <label className="editor-field">Name <span className="field-optional">OPTIONAL</span><input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={60} placeholder="How should we greet you?" /></label>}<label className="editor-field">Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required /></label><label className="editor-field">Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required /></label><button className="publish-button" type="submit" disabled={busy}>{busy ? 'Working…' : mode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={16} /></button></form>{socialRow}{notice && <p className="menu-manager-message" role="status">{notice}</p>}{error && <p className="editor-error" role="alert">{error}</p>}<p className="account-privacy"><ShieldCheck size={15} /> Passwords are stored hashed on the server. This account is only used for product licenses.</p></section>}</main><SiteFooter /></div>
 }
 
 function ToolPage({ tool, prompts = [] }: { tool: ToolDefinition; prompts?: Prompt[] }) {
@@ -2273,7 +2293,12 @@ function ToolPage({ tool, prompts = [] }: { tool: ToolDefinition; prompts?: Prom
 
   return (
     <div className="detail-shell tool-page">
-      <SeoHead toolId={tool.id} />
+      <SeoHead
+        toolId={tool.id}
+        title={`${tool.title} | ${BRAND_SEO_TITLE}`}
+        ogTitle={`${tool.title} | ${BRAND_SEO_TITLE}`}
+        twitterTitle={`${tool.title} | ${BRAND_SEO_TITLE}`}
+      />
       <Header onMenu={() => {}} />
       <ToolSurface tool={tool} />
 
@@ -3890,14 +3915,14 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
   return (
     <div className="detail-shell">
       <SeoHead
-        title={`${prompt.title} | ${appConfig.appName}`}
+        title={`${prompt.title} | ${BRAND_SEO_TITLE}`}
         description={prompt.description}
         keywords={hashtags.join(', ')}
         canonical={pageUrl}
-        ogTitle={prompt.title}
+        ogTitle={`${prompt.title} | ${BRAND_SEO_TITLE}`}
         ogDescription={prompt.description}
         ogImage={promptImage}
-        twitterTitle={prompt.title}
+        twitterTitle={`${prompt.title} | ${BRAND_SEO_TITLE}`}
         twitterDescription={prompt.description}
         twitterImage={promptImage}
         robots="index, follow, max-image-preview:large"
@@ -5191,7 +5216,7 @@ function LoginPage({ onAdminLogin }: { onAdminLogin: () => void }) {
 
   return (
     <div className="detail-shell auth-shell">
-      <SeoHead title={`Admin Sign In | ${appConfig.appName}`} robots="noindex, nofollow" />
+      <SeoHead title={`Admin Sign In | ${BRAND_SEO_TITLE}`} robots="noindex, nofollow" />
       <main className="auth-page simple-login-page">
         <Link to="/" className="auth-back">
           <ArrowLeft size={15} /> Back to {appConfig.appName}

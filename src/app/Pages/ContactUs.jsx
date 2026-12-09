@@ -25,31 +25,31 @@ const helpOptions = [
     number: '1',
     icon: <HelpCircle size={22} />,
     title: 'General Enquiries',
-    description: 'Have questions about ImgMojo or any of the tools available on our website? Feel free to contact us.',
+    description: 'Have questions about ImgMojo or how to customize our AI poster templates and viral prompts? Feel free to contact us.',
   },
   {
     number: '2',
     icon: <Wrench size={22} />,
     title: 'Technical Support',
-    description: 'Experiencing an issue while using one of our tools? Let us know what happened, which tool you were using, and any relevant details so we can investigate.',
+    description: 'Experiencing an issue with a prompt template, customizer field, or page? Share the prompt link and details so we can investigate.',
   },
   {
     number: '3',
     icon: <Lightbulb size={22} />,
-    title: 'Suggestions & Feedback',
-    description: "Have an idea for a new tool or a suggestion to improve an existing feature? We'd love to hear from you.",
+    title: 'Prompt & Template Requests',
+    description: "Looking for a new festival poster template, regional language style, or viral AI prompt? Tell us what you'd love to see next.",
   },
   {
     number: '4',
     icon: <Code2 size={22} />,
-    title: 'Software Development Enquiries',
-    description: 'We also welcome small-scale software development projects, website development requests, and custom software requirements from individuals, startups, and businesses.',
+    title: 'Custom Creative & Web Projects',
+    description: 'We also welcome custom template collections, website development requests, and creative workflow inquiries from individuals and businesses.',
   },
   {
     number: '5',
     icon: <Briefcase size={22} />,
     title: 'Business & Partnership Enquiries',
-    description: 'For business collaborations, partnerships, and other professional enquiries, please get in touch.',
+    description: 'For brand collaborations, partnerships, and other professional enquiries, please get in touch.',
   },
 ]
 
@@ -163,7 +163,7 @@ export default function ContactUs() {
             Thank you for visiting ImgMojo. We value your feedback and are always happy to hear from our users.
           </p>
           <p style={{ marginTop: '10px' }}>
-            Whether you have a question about one of our free online tools, want to report a technical issue, suggest a new feature, or discuss a small software development project, we're here to help.
+            Whether you have a question about customizing a poster template, want to request a new festival or viral AI prompt, report an issue, or discuss a collaboration, we're here to help.
           </p>
         </header>
 
@@ -354,7 +354,7 @@ export default function ContactUs() {
                     name="message"
                     value={form.message}
                     onChange={handleChange}
-                    placeholder="Provide any details, tool names, or questions..."
+                    placeholder="Provide any details, prompt template links, or questions..."
                     required
                   />
                 </div>
@@ -410,7 +410,7 @@ export default function ContactUs() {
               </a>
             </p>
             <p style={{ margin: 0, color: '#475569' }}>
-              We review every email and aim to reply within 24 to 48 hours during business days. For urgent technical issues with one of our tools, please include the tool name and details in your subject line for faster support.
+              We review every email and aim to reply within 24 to 48 hours during business days. For urgent technical issues with a prompt page or template, please include the page URL and details in your subject line for faster support.
             </p>
           </div>
         </section>

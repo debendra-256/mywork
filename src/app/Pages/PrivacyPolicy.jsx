@@ -55,7 +55,7 @@ export default function PrivacyPolicy() {
               <ShieldCheck size={14} /> PRIVACY POLICY
             </span>
             <span className="pp-updated-pill">
-              <Clock size={13} /> Last Updated: December 6, 2026
+              <Clock size={13} /> Last Updated: December 9, 2026
             </span>
           </div>
 
@@ -64,10 +64,11 @@ export default function PrivacyPolicy() {
           <div className="pp-hero-intro">
             <p>
               Welcome to <strong>ImgMojo</strong> (
-              <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>). Your privacy matters
+              <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>), an AI Prompt
+              Library for Customizable Poster Templates &amp; Viral Prompts. Your privacy matters
               to us, and this page explains in plain terms what information is collected when you
-              browse our AI poster creation prompts, AI video creation prompts, and free templates,
-              how it is used, and the choices available to you.
+              choose a template, customize your prompt, and browse our library, how it is used, and
+              the choices available to you.
             </p>
             <div className="pp-hero-ack">
               By visiting or using ImgMojo, you agree to the practices described in this Privacy Policy.
@@ -141,9 +142,10 @@ export default function PrivacyPolicy() {
               <h2>1. Who We Are</h2>
             </div>
             <p>
-              ImgMojo is an independent online resource sharing ready-to-copy AI poster creation
-              prompts, AI video creation prompts, visual examples, and free templates for use with
-              popular AI platforms such as ChatGPT, Google Gemini, and other creative generators.
+              ImgMojo is an independent AI Prompt Library for Customizable Poster Templates &amp;
+              Viral Prompts. Choose your template, customize it with your own details, and generate
+              images or videos using the customized prompt on popular AI platforms such as ChatGPT,
+              Google Gemini, and other creative generators.
             </p>
             <div className="pp-meta-row">
               <span className="pp-meta-chip">
@@ -348,7 +350,7 @@ export default function PrivacyPolicy() {
 
           <div className="pp-end-banner">
             <strong>End of Privacy Policy</strong>
-            <span>ImgMojo – AI Poster Creation Prompts &amp; AI Video Creation Prompts</span>
+            <span>ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts</span>
           </div>
         </div>
       </div>

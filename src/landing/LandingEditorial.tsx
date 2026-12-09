@@ -10,28 +10,24 @@ import {
 
 const HOME_FAQS = [
   {
-    q: 'How does ImgMojo protect my data and image privacy?',
-    a: 'ImgMojo is engineered with a strict client-side first architecture. Your photos, documents, and screen recordings are processed directly in your browser memory using HTML5 Canvas and WebAssembly. Your files are never uploaded to remote servers, stored in external databases, or shared with third parties.',
+    q: 'How does ImgMojo work?',
+    a: 'ImgMojo is an AI Prompt Library built around three simple steps: Choose your Template from real example previews, Customize it with your own name, greeting, aspect ratio, or party/festival theme, and Generate your image or video using the customized prompt in ChatGPT, Google Gemini, Google Flow, Claude, or Midjourney.',
   },
   {
-    q: 'Are all tools on ImgMojo 100% free with no hidden charges?',
-    a: 'Yes, every single utility on ImgMojo—including image compression, format conversion, resizing, QR code creation, passport photo generation, and full screen recording—is completely free to use. There are no credit card requirements, trials, or hidden subscriptions.',
+    q: 'Is ImgMojo free to browse and use?',
+    a: 'Yes. Browsing the prompt library, customizing poster template fields, and copying prompts is completely free with no account registration or sign-up barriers.',
   },
   {
-    q: 'Do ImgMojo tools add watermarks to exported files?',
-    a: 'No. ImgMojo exports all processed images, converted formats, custom QR codes, and screen recordings completely watermark-free at full original quality.',
+    q: 'Which AI platforms work with ImgMojo prompts?',
+    a: 'ImgMojo prompts are written in clean, adaptable natural language for ChatGPT, Google Gemini, Google Flow, Claude, Microsoft Copilot, Perplexity, Midjourney, and other text-to-image or text-to-video AI generators.',
   },
   {
-    q: 'Can I use images, QR codes, and videos created on ImgMojo for commercial purposes?',
-    a: 'Absolutely. Any media, QR code, or screen recording processed or generated using ImgMojo is 100% yours to use for personal, academic, client, and commercial projects without attribution requirements.',
+    q: 'Do I upload my personal photos to ImgMojo servers?',
+    a: 'No. ImgMojo only helps you choose and customize the prompt text. When you are ready to generate your poster or portrait, you upload your reference photo directly inside the AI generator of your choice.',
   },
   {
-    q: 'Which image and video formats are supported?',
-    a: 'We support all major modern formats including JPEG, PNG, WebP, AVIF, SVG, BMP, GIF, WebM, and MP4. You can convert between lossy and lossless formats with custom compression and transparency options.',
-  },
-  {
-    q: 'Do I need to install any browser extensions or desktop apps?',
-    a: 'No installation is needed. ImgMojo runs natively in any standard web browser across Windows, macOS, Linux, Android, and iOS devices with instant zero-install performance.',
+    q: 'Can I customize names, slogans, sizes, and party flags?',
+    a: 'Yes. Supported poster templates include interactive fields for poster size (4:5, 9:16, 1:1), person name, designation, greeting headline, slogan, dress color, party flag, and emblem so your copied prompt is tailored before you run it.',
   },
 ]
 
@@ -39,50 +35,30 @@ export function LandingEditorial() {
   const [openFaq, setOpenFaq] = useState<number>(0)
 
   return (
-    <section className="landing-editorial" aria-label="About ImgMojo Digital Utilities">
-      {/* Editorial Header */}
+    <section className="landing-editorial" aria-label="About ImgMojo AI Prompt Library">
       <div className="landing-editorial-hero">
         <span className="landing-editorial-badge">
           <ShieldCheck size={14} />
-          <span>Privacy-First Digital Platform</span>
+          <span>AI Prompt Library</span>
         </span>
-        <h2>Professional Online Tools. Free, Fast &amp; 100% Client-Side.</h2>
+        <h2>Choose Your Template. Customize It. Generate With AI.</h2>
         <p>
-          ImgMojo is a modern suite of high-performance creative and technical utilities designed to simplify daily digital workflows. 
-          Compress large photo libraries, convert file formats, generate scannable QR codes, prepare government-compliant passport photos, 
-          and capture pristine screen recordings—completely inside your browser without uploading files to remote servers.
+          ImgMojo is an AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts.
+          Every post pairs a real example output with interactive prompt customization so you can
+          create festival greetings, political posters, birthday wishes, bridal portraits, and AI
+          videos in seconds.
         </p>
       </div>
 
-      {/* 4 Feature Value Pillars */}
       <div className="landing-features-grid">
-        <article className="landing-feature-card">
-          <div className="landing-feature-icon">
-            <Lock size={22} />
-          </div>
-          <h3>100% In-Browser Privacy</h3>
-          <p>
-            Your personal photos, documents, and recordings never leave your device. All calculations, rendering, and compression run locally inside your browser memory using HTML5 Canvas and WebAssembly.
-          </p>
-        </article>
-
-        <article className="landing-feature-card">
-          <div className="landing-feature-icon">
-            <Zap size={22} />
-          </div>
-          <h3>Zero Lag &amp; Instant Processing</h3>
-          <p>
-            No upload or download queues. Files are processed at native hardware speeds directly on your CPU/GPU, enabling instantaneous batch conversions, real-time image cropping, and immediate downloads.
-          </p>
-        </article>
-
         <article className="landing-feature-card">
           <div className="landing-feature-icon">
             <CheckCircle2 size={22} />
           </div>
-          <h3>Free with No Watermarks</h3>
+          <h3>Real Example Previews</h3>
           <p>
-            Every utility is completely free. We never inject forced watermarks, limit export resolutions, or lock essential tools behind paywalls or mandatory credit card registrations.
+            Every prompt is shown alongside the example image it produced, so you can pick the exact
+            layout, lighting, and framing you want before copying.
           </p>
         </article>
 
@@ -90,63 +66,77 @@ export function LandingEditorial() {
           <div className="landing-feature-icon">
             <SlidersHorizontal size={22} />
           </div>
-          <h3>Universal Format Support</h3>
+          <h3>Interactive Prompt Customizer</h3>
           <p>
-            Seamlessly handle all standard formats: PNG, JPG/JPEG, WebP, AVIF, SVG, BMP, WebM, and MP4. Perfect for web developers, social media managers, photographers, and educators.
+            Swap in your own name, designation, greeting line, aspect ratio, dress color, party flag,
+            or emblem directly on the prompt page.
+          </p>
+        </article>
+
+        <article className="landing-feature-card">
+          <div className="landing-feature-icon">
+            <Zap size={22} />
+          </div>
+          <h3>Ready for Any AI Generator</h3>
+          <p>
+            One-click copy and launch links for ChatGPT, Google Gemini, Google Flow, Claude,
+            Microsoft Copilot, Perplexity, and Midjourney.
+          </p>
+        </article>
+
+        <article className="landing-feature-card">
+          <div className="landing-feature-icon">
+            <Lock size={22} />
+          </div>
+          <h3>Free &amp; Zero Sign-Up</h3>
+          <p>
+            Browse, customize, and copy prompts freely without creating an account or uploading
+            personal portraits to ImgMojo servers.
           </p>
         </article>
       </div>
 
-      {/* 3-Step Workflow Guide */}
       <div className="landing-steps-section">
         <div className="landing-steps-header">
           <h3>How ImgMojo Works</h3>
-          <p>Complete tasks in three simple steps with no software downloads.</p>
+          <p>Create customized AI posters and visuals in three simple steps.</p>
         </div>
         <div className="landing-steps-grid">
           <div className="landing-step-item">
             <div className="landing-step-num">1</div>
-            <h4>Choose Your Utility</h4>
-            <p>Select from our image processing tools, biometric photo creator, QR designer, or screen recorder from the top navigation.</p>
+            <h4>Choose Your Template</h4>
+            <p>Browse Daily Viral Prompts or Free Poster Templates by their real example images.</p>
           </div>
           <div className="landing-step-item">
             <div className="landing-step-num">2</div>
-            <h4>Customize &amp; Adjust</h4>
-            <p>Drag and drop your file, configure parameters (dimensions, quality, background, logo, or audio source) with live instant previews.</p>
+            <h4>Customize It</h4>
+            <p>Fill in names, slogans, greetings, poster size, or flag/emblem options directly on the page.</p>
           </div>
           <div className="landing-step-item">
             <div className="landing-step-num">3</div>
-            <h4>Export Instantly</h4>
-            <p>Download your optimized, clean, high-resolution result directly to your storage in one click. Completely watermark-free.</p>
+            <h4>Generate With AI</h4>
+            <p>Copy your customized prompt into ChatGPT, Google Gemini, or any AI generator to create your image.</p>
           </div>
         </div>
       </div>
 
-      {/* Interactive FAQ Section */}
       <div className="landing-faq-section">
-        <div className="landing-faq-header">
-          <h3>Frequently Asked Questions</h3>
-          <p>Everything you need to know about ImgMojo tools, security, and licensing.</p>
-        </div>
+        <h3>Frequently Asked Questions</h3>
         <div className="landing-faq-list">
-          {HOME_FAQS.map((faq, idx) => {
+          {HOME_FAQS.map((item, idx) => {
             const isOpen = openFaq === idx
             return (
-              <div key={faq.q} className={`landing-faq-card ${isOpen ? 'is-open' : ''}`}>
+              <div className={`landing-faq-item ${isOpen ? 'is-open' : ''}`} key={item.q}>
                 <button
                   type="button"
-                  className="landing-faq-trigger"
-                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  className="landing-faq-question"
                   aria-expanded={isOpen}
+                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
                 >
-                  <span>{faq.q}</span>
-                  <ChevronDown size={18} className="landing-faq-chevron" />
+                  <span>{item.q}</span>
+                  <ChevronDown size={18} />
                 </button>
-                {isOpen && (
-                  <div className="landing-faq-body">
-                    <p>{faq.a}</p>
-                  </div>
-                )}
+                {isOpen && <p className="landing-faq-answer">{item.a}</p>}
               </div>
             )
           })}

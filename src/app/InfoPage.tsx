@@ -21,62 +21,30 @@ const content: Record<InfoKind, InfoContent> = {
     sections: [
       {
         paragraphs: [
-          'Welcome to ImgMojo.com, a software platform focused on building simple, useful, and accessible online tools for everyone.',
-          'At ImgMojo, our goal is to make everyday digital tasks easier by providing free, easy-to-use online tools that help individuals, students, professionals, creators, and businesses save time and work more efficiently.',
+          'Welcome to ImgMojo (https://www.imgmojo.com/), an AI Prompt Library for Customizable Poster Templates & Viral Prompts.',
+          'Choose your template, customize it with your own details, and generate stunning images or videos using the customized prompt in ChatGPT, Google Gemini, Google Flow, Claude, and Midjourney.',
         ],
       },
       {
-        heading: 'What We Do',
+        heading: 'What You Will Find on ImgMojo',
         paragraphs: [
-          'We develop and provide a growing collection of online tools designed to solve everyday digital needs. Our tools cover different categories, including:',
+          'Every template pairs a real example output image with a customizable, copy-ready prompt across popular categories:',
         ],
         bullets: [
-          'Image Tools: Resize, compress, convert, and edit images.',
-          'QR Code Tools: Generate QR codes for links, text, and other purposes.',
-          'PDF Tools: Simplify common PDF-related tasks.',
-          'Screen Recording: Record screen activities for tutorials, presentations, and demonstrations.',
-          'Other Online Utilities: Explore useful tools that make everyday digital work simpler.',
-        ],
-      },
-      {
-        paragraphs: [
-          'We continuously work to improve our existing tools and introduce new features based on user needs.',
-        ],
-      },
-      {
-        heading: 'Our Mission',
-        paragraphs: [
-          'Our mission is to make useful technology accessible to everyone. We believe that essential online utilities should be simple, convenient, and affordable.',
-          'That is why we aim to make our tools free to use, without creating unnecessary barriers for users.',
-        ],
-      },
-      {
-        heading: 'Software Development Services',
-        paragraphs: [
-          'In addition to developing our own online tools, we also undertake small-scale software development projects.',
-          'We welcome opportunities to work with individuals, startups, and small businesses on website development, custom software solutions, and other practical technology requirements.',
-          'We believe every idea deserves an opportunity to grow, regardless of its size.',
+          'Political Poster Templates: Customizable birthday, rally, leadership, and festival greeting prompts with party flag, emblem, name, and slogan fields.',
+          'Festival Greeting Posters: Diwali, Chhath Puja, Kartik Purnima, Tulsi Pujan Diwas, Holi, Navratri, Durga Puja, Christmas & New Year, Independence Day, and Republic Day.',
+          'Daily Viral AI Prompts: Trending portraits, Indian bridal collages, cinematic photography, and viral social media edits.',
+          'AI Video Creation Prompts: Copy-ready prompts designed for Google Flow and short-form generative video tools.',
         ],
       },
       {
         heading: 'Our Commitment',
-        paragraphs: [
-          'We are committed to:',
-        ],
+        paragraphs: ['We are committed to:'],
         bullets: [
-          'Providing useful and accessible online tools.',
-          'Continuously improving website functionality and user experience.',
-          'Making our tools easy to understand and operate.',
-          'Maintaining transparency about our services and offerings.',
-          'Respecting user privacy and working towards a safe browsing experience.',
-        ],
-      },
-      {
-        heading: 'Get in Touch',
-        paragraphs: [
-          'We value feedback, suggestions, and collaboration opportunities. If you have questions about our tools, want to suggest a new feature, or need help with a small software development project, we would be happy to hear from you.',
-          'Thank you for visiting ImgMojo! Our goal is simple: to make everyday digital work easier for everyone.',
-          'ImgMojo – Simple Tools. Smart Solutions. Free for Everyone.',
+          'Pairing every AI prompt template with a clear real example output preview.',
+          'Making templates easy to customize with your own name, greeting, aspect ratio, and theme.',
+          'Keeping the prompt library free to browse with zero sign-up barriers.',
+          'Maintaining transparent policies and respecting user privacy.',
         ],
       },
     ],
@@ -87,47 +55,46 @@ const content: Record<InfoKind, InfoContent> = {
     sections: [
       {
         paragraphs: [
-          'Last Updated: November 17, 2026',
-          'Welcome to ImgMojo (https://www.imgmojo.com/). Your privacy is important to us. This Privacy Policy explains how ImgMojo collects, accesses, uses, processes, stores, shares, and protects information when you visit or use our website, Android application, and online tools.',
-          'This policy applies to all ImgMojo services, including image editing, image compression, file conversion, QR code generation, screen recording, PDF utilities, video tools, and other digital services.',
-          'By accessing or using ImgMojo, you acknowledge that you have read this Privacy Policy.',
+          'Last Updated: December 9, 2026',
+          'Welcome to ImgMojo (https://www.imgmojo.com/), an AI Prompt Library for Customizable Poster Templates & Viral Prompts. This Privacy Policy explains how ImgMojo handles information when you browse, customize, and copy prompts from our library.',
+          'You do not upload personal portraits to ImgMojo servers to generate AI art. By accessing or using ImgMojo, you acknowledge that you have read this Privacy Policy.',
         ],
       },
     ],
-    cta: { label: 'Email Imgmojo@gmail.com', subject: 'Privacy Policy Inquiry' },
+    cta: { label: 'Email imgmojo@gmail.com', subject: 'Privacy Policy Inquiry' },
   },
   disclaimer: {
     title: 'Disclaimer',
     sections: [
       {
         paragraphs: [
-          'All AI poster creation prompts, AI video creation prompts, and templates on ImgMojo are shared for general informational and creative use only.',
+          'All customizable poster templates, viral AI prompts, example images, and guides on ImgMojo are shared for general informational, educational, and creative purposes only.',
         ],
       },
     ],
     cta: { label: 'Email imgmojo@gmail.com', subject: 'Disclaimer Inquiry' },
   },
   terms: {
-    title: 'Terms of Service',
+    title: 'Terms & Conditions',
     sections: [
       {
         heading: 'Using ImgMojo',
         paragraphs: [
-          'ImgMojo is provided free of charge. You keep ownership of everything you create with the tools, and you are responsible for having the rights to any image or content you edit.',
+          'ImgMojo is an AI Prompt Library for Customizable Poster Templates & Viral Prompts. You may freely copy and customize prompts for personal or commercial creative projects, and you remain responsible for having rights to any photos or likenesses you use in third-party AI platforms.',
         ],
       },
       {
         heading: 'Acceptable use',
         bullets: [
-          'Do not use the service for unlawful content or to infringe anyone’s rights',
-          'Do not attempt to disrupt, overload or reverse-abuse the site or its APIs',
-          'Do not misrepresent ImgMojo output as endorsed by us',
+          'Do not use ImgMojo content for unlawful purposes or to infringe anyone’s rights',
+          'Do not attempt to disrupt, overload, scrape in bulk, or abuse the site or its APIs',
+          'Do not misrepresent AI outputs as endorsed by ImgMojo',
         ],
       },
       {
         heading: 'No warranty',
         paragraphs: [
-          'The service is provided “as is” without warranties of any kind. To the extent permitted by law, ImgMojo is not liable for losses arising from its use. Terms may be updated as the service evolves.',
+          'The service is provided “as is” without warranties of any kind. AI-generated outputs naturally vary across runs and third-party AI platforms.',
         ],
       },
     ],
@@ -138,70 +105,53 @@ const content: Record<InfoKind, InfoContent> = {
       {
         heading: "We'd Love to Hear From You!",
         paragraphs: [
-          'Thank you for visiting ImgMojo. We value your feedback and are always happy to hear from our users.',
-          "Whether you have a question about one of our free online tools, want to report a technical issue, suggest a new feature, or discuss a small software development project, we're here to help.",
-        ],
-      },
-      {
-        heading: 'How Can We Help You?',
-        bullets: [
-          '1. General Enquiries: Have questions about ImgMojo or any of the tools available on our website? Feel free to contact us.',
-          '2. Technical Support: Experiencing an issue while using one of our tools? Let us know what happened, which tool you were using, and any relevant details so we can investigate.',
-          "3. Suggestions & Feedback: Have an idea for a new tool or a suggestion to improve an existing feature? We'd love to hear from you.",
-          '4. Software Development Enquiries: We also welcome small-scale software development projects, website development requests, and custom software requirements from individuals, startups, and businesses.',
-          '5. Business & Partnership Enquiries: For business collaborations, partnerships, and other professional enquiries, please get in touch.',
+          'Thank you for visiting ImgMojo—an AI Prompt Library for Customizable Poster Templates & Viral Prompts.',
+          'Whether you want to request a new poster template, suggest a festival or regional prompt style, report an issue, or discuss a collaboration, we are here to help.',
         ],
       },
       {
         heading: 'Get in Touch',
         paragraphs: [
-          'Email: Imgmojo@gmail.com',
-          'For any questions, feedback, technical support, or business enquiries, please email us. We aim to review incoming messages and respond as soon as reasonably possible.',
-        ],
-      },
-      {
-        heading: 'Thank You!',
-        paragraphs: [
-          'We appreciate your interest in ImgMojo. Your feedback and support motivate us to build better, simpler, and more accessible online tools.',
-          'ImgMojo – Simple Tools. Smart Solutions. Free for Everyone.',
+          'Email: imgmojo@gmail.com',
+          'We aim to review incoming messages and respond within 24 to 48 hours during business days.',
         ],
       },
     ],
-    cta: { label: 'Email Imgmojo@gmail.com', subject: 'Contact ImgMojo' },
+    cta: { label: 'Email imgmojo@gmail.com', subject: 'Contact ImgMojo' },
   },
   'report-bug': {
-    title: 'Report a Bug',
+    title: 'Report an Issue',
     sections: [
       {
-        paragraphs: ['Found something broken? Tell us what happened and we will fix it.'],
+        paragraphs: ['Found a broken prompt template, link, or page on ImgMojo? Tell us what happened and we will fix it.'],
       },
       {
         heading: 'What helps us most',
         bullets: [
+          'The prompt page URL or template name where the issue occurred',
           'What you expected to happen, and what happened instead',
-          'The steps to reproduce the problem',
           'Your browser and device, plus a screenshot if possible',
         ],
       },
     ],
-    cta: { label: 'Report a bug', subject: 'Bug report' },
+    cta: { label: 'Report an issue', subject: 'Issue report' },
   },
   'feature-request': {
-    title: 'Feature Request',
+    title: 'Request a Prompt or Template',
     sections: [
       {
-        paragraphs: ['Missing a tool or an option you need? Tell us what you would like to see.'],
+        paragraphs: ['Looking for a specific festival theme, political poster layout, regional language greeting, or viral AI prompt? Tell us what you would like added to ImgMojo.'],
       },
       {
         heading: 'What helps us most',
         bullets: [
-          'What you are trying to achieve',
-          'How you handle it today',
-          'Why it would matter to you or your work',
+          'The occasion, festival, or poster style you want',
+          'Which AI platform you plan to generate with (ChatGPT, Gemini, Google Flow, Midjourney, etc.)',
+          'Any custom fields (name, slogan, flag, aspect ratio) you would like included',
         ],
       },
     ],
-    cta: { label: 'Request a feature', subject: 'Feature request' },
+    cta: { label: 'Request a prompt template', subject: 'Prompt template request' },
   },
 }
 
