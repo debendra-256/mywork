@@ -76,6 +76,29 @@ export function TelegramIcon({ size = 18, className = '' }: { size?: number; cla
   )
 }
 
+function CoffeeSupportIcon({ size = 18, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M7 4v2.2" />
+      <path d="M10.5 4v2.2" />
+      <path d="M14 4v2.2" />
+      <path d="M4.5 9.5h12.2v5.8a4.2 4.2 0 0 1-4.2 4.2H8.7a4.2 4.2 0 0 1-4.2-4.2V9.5z" />
+      <path d="M16.7 10.5h1.5a2.6 2.6 0 0 1 0 5.2h-1.5" />
+    </svg>
+  )
+}
+
 const navGlyphs = { library: Images, trending: Flame, latest: Clock3, saved: Bookmark, categories: LayoutGrid, store: Store, how: Play, dashboard: LayoutDashboard }
 
 interface NavItem {
@@ -732,6 +755,17 @@ function Header({
           )}
         </form>
         <ThemeMenu />
+        <a
+          className="support-bmc-btn"
+          href={appConfig.community.buyMeACoffeeUrl || 'https://buymeacoffee.com/imgmojo'}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Buy Me a Coffee – Support ImgMojo"
+          aria-label="Support ImgMojo on Buy Me a Coffee"
+        >
+          <CoffeeSupportIcon size={18} className="support-bmc-icon" />
+          <span>Support</span>
+        </a>
         <Link className="creator-link" to={signedIn ? '/admin' : '/login'}>
           <LayoutDashboard size={15} />
           {signedIn ? 'Dashboard' : 'Log in'}
@@ -2119,6 +2153,15 @@ function SiteFooter() {
 
           <nav className="footer-col" aria-label="Support">
             <strong>Support</strong>
+            <a
+              href={appConfig.community.buyMeACoffeeUrl || 'https://buymeacoffee.com/imgmojo'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-bmc-link"
+            >
+              <CoffeeSupportIcon size={15} className="support-bmc-icon" />
+              <span>Buy Me a Coffee</span>
+            </a>
             <Link to="/contact">Contact Us</Link>
             <Link to="/report-bug">Report a Bug</Link>
             <Link to="/feature-request">Feature Request</Link>

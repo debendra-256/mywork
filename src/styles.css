@@ -5971,6 +5971,74 @@ html[data-scheme="dark"] .globalsearch-pill-bar {
   color: #ffffff;
 }
 
+/* Buy Me a Coffee – Support Pill Button in Topbar & Footer */
+.support-bmc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 12px;
+  background: #fff0f5;
+  border: 1px solid #f4b6cc;
+  color: #18181b;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.support-bmc-btn:hover {
+  background: #ffe3ee;
+  border-color: #ec82ab;
+  color: #09090b;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -10px rgba(219, 39, 119, 0.45);
+}
+
+.support-bmc-icon {
+  color: #e11d68;
+  flex-shrink: 0;
+}
+
+html[data-scheme="dark"] .support-bmc-btn {
+  background: rgba(236, 72, 153, 0.14);
+  border-color: rgba(244, 114, 182, 0.42);
+  color: #fdf2f8;
+}
+
+html[data-scheme="dark"] .support-bmc-btn:hover {
+  background: rgba(236, 72, 153, 0.24);
+  border-color: rgba(244, 114, 182, 0.68);
+  color: #ffffff;
+}
+
+html[data-scheme="dark"] .support-bmc-icon {
+  color: #f472b6;
+}
+
+.footer-bmc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+}
+
+@media (max-width: 640px) {
+  .support-bmc-btn {
+    height: 34px;
+    padding: 0 11px;
+    gap: 6px;
+    font-size: 12.5px;
+    border-radius: 10px;
+  }
+}
+
 
 
 

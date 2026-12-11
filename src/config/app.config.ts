@@ -12,6 +12,7 @@ const communitySettings: {
   facebookUrl: string
   telegramUsername: string
   telegramUrl: string
+  buyMeACoffeeUrl: string
 } = {
   // Add the community IDs here. WhatsApp must include the country code, digits only.
   whatsappPhone: '',
@@ -21,6 +22,7 @@ const communitySettings: {
   facebookUrl: 'https://www.facebook.com/imgmojo',
   telegramUsername: '',
   telegramUrl: 'https://web.telegram.org/a/#-1004392723031',
+  buyMeACoffeeUrl: 'https://buymeacoffee.com/imgmojo',
 }
 
 const CURRENT_BLOG_ID = '7320184749093787409'
