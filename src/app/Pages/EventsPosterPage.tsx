@@ -4,7 +4,14 @@ import { ArrowRight, Clock3, Search, Sparkles } from 'lucide-react'
 import { SeoHead } from '../../seo/SeoHead'
 import { responsiveImage } from '../../data/prompt-image'
 import { defaultSideMenus, type MenuItem, type SideMenuSection } from '../../data/side-menus'
-import { expandPromptSections, isPosterPrompt, promptTags, type Prompt } from '../../domain/prompt'
+import {
+  expandPromptSections,
+  hasHashTag,
+  isPosterPrompt,
+  promptHref,
+  promptTags,
+  type Prompt,
+} from '../../domain/prompt'
 import './EventsPosterPage.css'
 
 interface EventsPosterPageProps {
@@ -28,7 +35,12 @@ function normalizeKey(value: string): string {
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/['’`]/g, '')
     .replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+function normalizeSlugKey(slug: string): string {
+  return normalizeKey(slug.replace(/\.html$/i, ''))
 }
 
 function buildEventTokens(item: MenuItem): string[] {
@@ -46,6 +58,44 @@ function buildEventTokens(item: MenuItem): string[] {
     if (stripped && stripped !== trimmed) add(stripped)
   }
   return [...keys]
+}
+
+/**
+ * Matches Blogger pages WITHOUT `#` tags to an Event card on the basis of name.
+ * Prefers exact normalized title/slug match, then part/substring match.
+ */
+function findUntaggedEventPage(item: MenuItem, untaggedPages: Prompt[]): Prompt | undefined {
+  if (untaggedPages.length === 0) return undefined
+  const fullNameKey = normalizeKey(item.name)
+  const nameParts = item.name
+    .split(/[/&,|]+/)
+    .map((p) => normalizeKey(p))
+    .filter((k) => k.length >= 3)
+
+  // 1. Exact title or slug match (e.g. "NATIONAL YOUTH DAY" === "National Youth Day")
+  const exact = untaggedPages.find(
+    (p) => normalizeKey(p.title) === fullNameKey || normalizeSlugKey(p.slug) === fullNameKey
+  )
+  if (exact) return exact
+
+  // 2. Exact match against any slash/comma separated part (e.g. "Navratri / Durga Puja")
+  const partExact = untaggedPages.find((p) => {
+    const tKey = normalizeKey(p.title)
+    const sKey = normalizeSlugKey(p.slug)
+    return nameParts.some((part) => tKey === part || sKey === part)
+  })
+  if (partExact) return partExact
+
+  // 3. Substring match on title or slug
+  return untaggedPages.find((p) => {
+    const tKey = normalizeKey(p.title)
+    const sKey = normalizeSlugKey(p.slug)
+    if (!tKey && !sKey) return false
+    return (
+      (fullNameKey.length >= 4 && (tKey.includes(fullNameKey) || fullNameKey.includes(tKey) || sKey.includes(fullNameKey))) ||
+      nameParts.some((part) => part.length >= 4 && (tKey.includes(part) || sKey.includes(part)))
+    )
+  })
 }
 
 function findMatchingPromptsForEvent(item: MenuItem, visiblePrompts: Prompt[]): Prompt[] {
@@ -66,8 +116,23 @@ export default function EventsPosterPage({
   const [activeTab, setActiveTab] = useState<'events' | 'festivals' | 'all'>('events')
   const [search, setSearch] = useState('')
 
-  const visiblePrompts = useMemo(() => {
-    const expanded = expandPromptSections(prompts)
+  // Blogger pages WITHOUT any `#` tag — mapped directly to Event cards by name
+  const untaggedEventPages = useMemo(() => {
+    const seen = new Set<string>()
+    const out: Prompt[] = []
+    for (const p of prompts) {
+      if (hasHashTag(p) || isPosterPrompt(p)) continue
+      const key = p.slug || p.id
+      if (seen.has(key)) continue
+      seen.add(key)
+      out.push(p)
+    }
+    return out
+  }, [prompts])
+
+  // Hashtagged prompts as fallback previews/templates when no dedicated untagged Blogger page exists yet
+  const visibleTaggedPrompts = useMemo(() => {
+    const expanded = expandPromptSections(prompts.filter(hasHashTag))
     const seen = new Set<string>()
     const out: Prompt[] = []
     for (const p of expanded) {
@@ -124,8 +189,8 @@ export default function EventsPosterPage({
             </span>
             <h1>Generate Poster for Events</h1>
             <p className="events-page-sub">
-              Pick any event below to open matching poster templates or build a customized dynamic
-              poster prompt instantly. Every event added in the Admin panel appears here
+              Pick any event below to open its dedicated poster templates or build a customized
+              dynamic poster prompt instantly. Every event added in the Admin panel appears here
               automatically.
             </p>
           </div>
@@ -188,12 +253,22 @@ export default function EventsPosterPage({
         {activeItems.length > 0 ? (
           <section className="pcard-grid" aria-label="Event poster cards">
             {activeItems.map((item, idx) => {
-              const matches = findMatchingPromptsForEvent(item, visiblePrompts)
-              const previewPrompt = matches[0]
+              const matchedUntaggedPage = findUntaggedEventPage(item, untaggedEventPages)
+              const taggedMatches = matchedUntaggedPage
+                ? []
+                : findMatchingPromptsForEvent(item, visibleTaggedPrompts)
+              const previewImage =
+                matchedUntaggedPage?.image ||
+                matchedUntaggedPage?.sections?.find((s) => s.image)?.image ||
+                taggedMatches[0]?.image
+              const untaggedPromptCount = matchedUntaggedPage
+                ? Math.max(1, matchedUntaggedPage.sections?.length ?? 1)
+                : 0
               const dateLabel = item.timing?.trim() || 'Date not set'
               const palette = CARD_PALETTES[idx % CARD_PALETTES.length]
-              const destination =
-                matches.length > 0
+              const destination = matchedUntaggedPage
+                ? promptHref(matchedUntaggedPage)
+                : taggedMatches.length > 0
                   ? `/Globalsearch?q=${encodeURIComponent(item.name)}`
                   : `/dynamic-prompts?event=${encodeURIComponent(item.name)}${
                       item.timing ? `&date=${encodeURIComponent(item.timing)}` : ''
@@ -206,10 +281,10 @@ export default function EventsPosterPage({
                   className="pcard pcard-video"
                 >
                   <span className="pcard-img">
-                    {previewPrompt?.image ? (
+                    {previewImage ? (
                       <img
                         {...responsiveImage(
-                          previewPrompt.image,
+                          previewImage,
                           '(max-width: 640px) 92vw, 380px'
                         )}
                         alt={`${item.name} (${dateLabel}) poster template`}
@@ -248,9 +323,11 @@ export default function EventsPosterPage({
                         {item.section === 'festivals' ? 'Festival' : 'Event'}
                       </span>
                       <span className="pcard-blanks">
-                        {matches.length > 0
-                          ? `${matches.length} ${matches.length === 1 ? 'template' : 'templates'}`
-                          : 'Dynamic Prompt Ready'}
+                        {matchedUntaggedPage
+                          ? `${untaggedPromptCount} ${untaggedPromptCount === 1 ? 'poster prompt' : 'poster prompts'}`
+                          : taggedMatches.length > 0
+                            ? `${taggedMatches.length} ${taggedMatches.length === 1 ? 'template' : 'templates'}`
+                            : 'Dynamic Prompt Ready'}
                       </span>
                     </span>
                     <span className="pcard-title">{item.name}</span>

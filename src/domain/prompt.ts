@@ -74,6 +74,17 @@ export function isPosterPrompt(prompt: Prompt): boolean {
   return promptTags(prompt).includes(posterLabel.toLowerCase())
 }
 
+/**
+ * Returns true if a post/prompt carries at least one `#` tag (either in `hashtags`
+ * or as a `#...` label in Blogger). Posts without any `#` tag are excluded from the
+ * Home page and matched directly to Event cards by name on `/events`.
+ */
+export function hasHashTag(prompt: Prompt): boolean {
+  if ((prompt.hashtags ?? []).some((tag) => tag.trim().length > 0)) return true
+  if ((prompt.labels ?? []).some((label) => label.includes('#'))) return true
+  return false
+}
+
 export function promptHref(prompt: { slug: string; sectionAnchor?: string }): string {
   return prompt.sectionAnchor
     ? `/prompt/${prompt.slug}#${prompt.sectionAnchor}`

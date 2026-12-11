@@ -25,7 +25,7 @@ import { loadSocialProviders, mountGoogleSignInButton, requestFacebookToken, typ
 import { WATERMARK_BENEFIT, productPrice, type StoreFeature, type StoreProduct, type StoreSnapshot } from '../domain/store'
 import { createMenuItemId, defaultSideMenus, type SideMenuSection } from '../data/side-menus'
 import { TRENDING_TODAY_CONFIG_PATH, useTrendingTodaySettings } from '../data/trending-today'
-import { expandPromptSections, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
+import { expandPromptSections, hasHashTag, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
 import {
   classifyPoliticalPoster,
   collectPoliticalCategories,
@@ -116,22 +116,10 @@ interface NavItem {
   glyph?: keyof typeof navGlyphs
 }
 
-/** The top-bar navigation: Home, Prompts, Resume Builder, GetEmoji, About Us, Contact Us. */
+/** The top-bar navigation: Home, Events, Resume Builder, GetEmoji, About Us, Contact Us. */
 const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string; items?: NavItem[] }[] = [
   { id: 'home', label: 'Home', href: '/' },
-  {
-    id: 'prompts',
-    label: 'Prompts',
-    items: [
-      { label: 'Free AI Prompts', href: '/prompts', glyph: 'library' },
-      { label: 'Dynamic Prompts', href: '/dynamic-prompts', glyph: 'trending' },
-      { label: 'Free Political Templates', href: '/political-templates', glyph: 'categories' },
-      { label: 'Trending prompts', filter: 'Trending', glyph: 'trending' },
-      { label: 'Latest prompts', filter: 'Latest', glyph: 'latest' },
-      { label: 'Saved collection', filter: 'Saved', glyph: 'saved' },
-    ],
-  },
-  { id: 'events', label: 'Generate Poster for Events', href: '/events' },
+  { id: 'events', label: 'Events', href: '/events' },
   { id: 'resume-builder', label: 'Resume Builder', href: '/resume-builder', toolId: 'resume-builder' },
   { id: 'get-emoji', label: 'GetEmoji', href: '/get-emoji', toolId: 'get-emoji' },
   { id: 'about', label: 'About Us', href: '/about' },
@@ -1455,8 +1443,12 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
     return () => window.removeEventListener('imgmojo:open-utility', openPending)
   }, [utility])
 
-  // Deduplicate prompts, then expand multi-prompt blog posts so each image + prompt appears separately
-  const deduplicatedPrompts = useMemo(() => expandPromptSections(deduplicatePrompts(prompts)), [prompts])
+  // Only show posts with a # tag on the Home page (untagged Blogger pages map to Event cards on /events).
+  // Deduplicate prompts, then expand multi-prompt blog posts so each image + prompt appears separately.
+  const deduplicatedPrompts = useMemo(
+    () => expandPromptSections(deduplicatePrompts(prompts.filter(hasHashTag))),
+    [prompts]
+  )
   const { categories, hashtags } = useMemo(() => collectPromptFilters(deduplicatedPrompts), [deduplicatedPrompts])
   const politicsPrompts = useMemo(() => deduplicatedPrompts.filter(isPoliticsPrompt), [deduplicatedPrompts])
   const bridalPrompts = useMemo(() => deduplicatedPrompts.filter(isBridalPrompt), [deduplicatedPrompts])

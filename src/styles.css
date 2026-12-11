@@ -6047,6 +6047,13 @@ a.support-bmc-btn.footer-bmc-btn {
   }
 }
 
+/* Shift ImgMojo logo slightly left and tighten header spacing to accommodate all menus */
+.topbar {
+  padding-left: clamp(12px, 1.4vw, 22px);
+  padding-right: clamp(14px, 2vw, 28px);
+  gap: clamp(14px, 1.8vw, 22px);
+}
+
 
 
 
