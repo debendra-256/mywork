@@ -1145,7 +1145,7 @@ function FeatureHero({ prompts }: { prompts: Prompt[] }) {
       </div>
       <div className="trending-template-grid">
         {trending.map((prompt, index) => (
-          <Link className="trending-template-card" to={`/prompt/${prompt.slug}`} key={prompt.id}>
+          <Link className="trending-template-card" to={promptHref(prompt)} key={prompt.id}>
             <div className={`trending-template-image template-image-${index}`}>
               {prompt.image ? (
                 <img
@@ -3101,7 +3101,7 @@ async function downloadCompositePoster(
   })
 }
 
-function PromptPage({ prompts }: { prompts: Prompt[] }) {
+function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogStatus?: 'idle' | 'loading' | 'connected' | 'error' }) {
   const { slug = '' } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
@@ -3125,8 +3125,17 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
     [location.hash]
   )
 
+  const activeSection = useMemo(
+    () =>
+      prompt?.sections && prompt.sections.length >= 2 && activeSectionId
+        ? prompt.sections.find((sec) => sec.id === activeSectionId) ?? null
+        : null,
+    [prompt, activeSectionId]
+  )
+
   useEffect(() => {
-    if (!activeSectionId) {
+    // Always start at the top when opening a prompt or switching to a specific focused prompt section
+    if (!activeSectionId || activeSection) {
       window.scrollTo({ top: 0, behavior: 'auto' })
       return
     }
@@ -3187,7 +3196,7 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
       window.removeEventListener('pointerdown', stopTracking)
       window.removeEventListener('keydown', stopTracking)
     }
-  }, [slug, activeSectionId, prompt?.id, prompt?.sections?.length])
+  }, [slug, activeSectionId, activeSection?.id, prompt?.id, prompt?.sections?.length])
 
   const otherBlogs = useMemo(() => {
     if (!prompts || prompts.length === 0) return []
@@ -3852,6 +3861,15 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
   }, [showCustomModal, modalCopied, effectivePrompt])
 
   if (!prompt) {
+    if (blogStatus === 'loading') {
+      return (
+        <main className="not-found">
+          <Sparkles size={25} />
+          <h1>Loading prompt…</h1>
+          <p>Fetching the exact prompt details for you.</p>
+        </main>
+      )
+    }
     return (
       <main className="not-found">
         <Sparkles size={25} />
@@ -3868,7 +3886,14 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
     ? (appConfig.siteUrl || 'https://www.imgmojo.com')
     : window.location.origin
   const pageUrl = `${shareOrigin.replace(/\/+$/, '')}/prompt/${encodeURIComponent(prompt.slug)}`
-  const promptImage = prompt.image ? (imageAtWidth(prompt.image, 1200) ?? undefined) : undefined
+  const seoTitle = activeSection?.title || prompt.title
+  const seoDescription = activeSection?.promptText
+    ? activeSection.promptText.length > 180
+      ? `${activeSection.promptText.slice(0, 177)}…`
+      : activeSection.promptText
+    : prompt.description
+  const activeImageSrc = activeSection?.image || prompt.image
+  const promptImage = activeImageSrc ? (imageAtWidth(activeImageSrc, 1200) ?? undefined) : undefined
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(effectivePrompt)
@@ -3916,22 +3941,22 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
   return (
     <div className="detail-shell">
       <SeoHead
-        title={`${prompt.title} | ${BRAND_SEO_TITLE}`}
-        description={prompt.description}
+        title={`${seoTitle} | ${BRAND_SEO_TITLE}`}
+        description={seoDescription}
         keywords={hashtags.join(', ')}
         canonical={pageUrl}
-        ogTitle={`${prompt.title} | ${BRAND_SEO_TITLE}`}
-        ogDescription={prompt.description}
+        ogTitle={`${seoTitle} | ${BRAND_SEO_TITLE}`}
+        ogDescription={seoDescription}
         ogImage={promptImage}
-        twitterTitle={`${prompt.title} | ${BRAND_SEO_TITLE}`}
-        twitterDescription={prompt.description}
+        twitterTitle={`${seoTitle} | ${BRAND_SEO_TITLE}`}
+        twitterDescription={seoDescription}
         twitterImage={promptImage}
         robots="index, follow, max-image-preview:large"
         schema={{
           '@context': 'https://schema.org',
           '@type': 'Article',
-          headline: prompt.title,
-          description: prompt.description,
+          headline: seoTitle,
+          description: seoDescription,
           image: promptImage,
           mainEntityOfPage: pageUrl,
           author: { '@type': 'Organization', name: 'ImgMojo' },
@@ -3959,6 +3984,9 @@ function PromptPage({ prompts }: { prompts: Prompt[] }) {
               getEmblemSizeDescription,
               downloadCompositePoster,
             }}
+            onSelectSection={(sectionId) =>
+              navigate(sectionId ? `/prompt/${prompt.slug}#${sectionId}` : `/prompt/${prompt.slug}`)
+            }
             onRecord={(action) => record(prompt.id, action)}
           />
         ) : (
@@ -6100,6 +6128,6 @@ export default function App() {
   const adminAllowed = adminAuthenticated
   const screenRecorderPage = pages.find((tool) => tool.id === 'screen-recorder')
   const certificateGeneratorEnabled = pages.some((tool) => tool.id === 'certificate-generator')
-  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
+  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
 }
 

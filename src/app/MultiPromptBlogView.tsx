@@ -1116,6 +1116,7 @@ export function MultiPromptBlogView({
   pageUrl,
   isPolitical,
   helpers,
+  onSelectSection,
   onRecord,
 }: {
   prompt: Prompt
@@ -1125,54 +1126,201 @@ export function MultiPromptBlogView({
   pageUrl: string
   isPolitical: boolean
   helpers: MultiPromptCustomizerHelpers
+  onSelectSection?: (sectionId: string | null) => void
   onRecord: (action: 'copy' | 'share') => void
 }) {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
-  const targetSectionIndex = useMemo(() => {
-    if (!activeSectionId) return 0
-    const match = sections.find((s) => s.id === activeSectionId)
-    return match ? match.index : 0
+  const activeSection = useMemo(() => {
+    if (!activeSectionId) return null
+    return sections.find((s) => s.id === activeSectionId) ?? null
   }, [activeSectionId, sections])
+
+  const activeIdx = activeSection ? sections.findIndex((s) => s.id === activeSection.id) : -1
+  const prevSection = activeIdx > 0 ? sections[activeIdx - 1] : null
+  const nextSection = activeIdx >= 0 && activeIdx < sections.length - 1 ? sections[activeIdx + 1] : null
+  const siblingSections = useMemo(
+    () => (activeSection ? sections.filter((s) => s.id !== activeSection.id) : []),
+    [activeSection, sections],
+  )
+
+  const handleSelectSection = (sectionId: string | null) => {
+    if (onSelectSection) {
+      onSelectSection(sectionId)
+      return
+    }
+    if (sectionId) {
+      window.location.hash = `#${sectionId}`
+    } else {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }
 
   return (
     <div className="mpb-article">
-      {/* COMMON INTRODUCTORY TEXT FROM LEADING <text>...</text> BLOCK */}
-      {prompt.commonTextHtml && (
-        <BloggerCommonText
-          html={prompt.commonTextHtml}
-          jumpTargetId="prompt-sections-start"
-          promptCount={sections.length}
-        />
-      )}
-
-      {/* MULTI-PROMPT CARDS LIST */}
-      <div className="mpb-list" id="prompt-sections-start">
-        {sections.map((section, idx) => (
-          <div key={`${prompt.id}-${section.id}`} className="mpb-post-unit">
-            {idx > 0 && (
-              <div className="mpb-post-divider" role="separator" aria-label={`Post ${section.index} of ${sections.length}`}>
-                <span className="mpb-divider-line" aria-hidden="true" />
-                <span className="mpb-divider-pill">
-                  Post {String(section.index).padStart(2, '0')} of {String(sections.length).padStart(2, '0')}
+      {activeSection ? (
+        <>
+          {/* FOCUSED SINGLE-PROMPT NAVIGATION BAR */}
+          <div className="mpb-focus-bar" role="region" aria-label="Selected prompt navigation">
+            <div className="mpb-focus-meta">
+              <span className="mpb-focus-pill">
+                <Sparkles size={12} />
+                <span>
+                  Prompt {String(activeSection.index).padStart(2, '0')} of {String(sections.length).padStart(2, '0')}
                 </span>
-                <span className="mpb-divider-line" aria-hidden="true" />
-              </div>
-            )}
-            <PromptSectionCard
-              section={section}
-              pageUrl={pageUrl}
-              postTitle={prompt.title}
-              postSlug={prompt.slug}
-              isBlogPolitical={isPolitical}
-              isTarget={Boolean(activeSectionId && activeSectionId === section.id)}
-              eagerLoad={section.index <= Math.max(2, targetSectionIndex)}
-              helpers={helpers}
-              onRecord={onRecord}
-              onOpenLightbox={(src, alt) => setLightbox({ src, alt })}
-            />
+              </span>
+              <span className="mpb-focus-post-title" title={prompt.title}>
+                {prompt.title}
+              </span>
+            </div>
+            <div className="mpb-focus-actions">
+              {prevSection && (
+                <button
+                  type="button"
+                  className="mpb-focus-btn"
+                  onClick={() => handleSelectSection(prevSection.id)}
+                  title={`Previous: ${prevSection.title || `Prompt ${prevSection.index}`}`}
+                >
+                  <ChevronLeft size={14} />
+                  <span>Prev</span>
+                </button>
+              )}
+              {nextSection && (
+                <button
+                  type="button"
+                  className="mpb-focus-btn"
+                  onClick={() => handleSelectSection(nextSection.id)}
+                  title={`Next: ${nextSection.title || `Prompt ${nextSection.index}`}`}
+                >
+                  <span>Next</span>
+                  <ChevronRight size={14} />
+                </button>
+              )}
+              <button
+                type="button"
+                className="mpb-focus-btn mpb-focus-btn-all"
+                onClick={() => handleSelectSection(null)}
+              >
+                <Layers size={13} />
+                <span>View all {sections.length} prompts</span>
+              </button>
+            </div>
           </div>
-        ))}
-      </div>
+
+          {/* EXACT CLICKED PROMPT CARD */}
+          <div className="mpb-list mpb-list-focused" id="prompt-sections-start">
+            <div key={`${prompt.id}-${activeSection.id}`} className="mpb-post-unit">
+              <PromptSectionCard
+                key={`${prompt.id}-${activeSection.id}`}
+                section={activeSection}
+                pageUrl={pageUrl}
+                postTitle={prompt.title}
+                postSlug={prompt.slug}
+                isBlogPolitical={isPolitical}
+                isTarget={true}
+                eagerLoad={true}
+                helpers={helpers}
+                onRecord={onRecord}
+                onOpenLightbox={(src, alt) => setLightbox({ src, alt })}
+              />
+            </div>
+          </div>
+
+          {/* MORE PROMPTS IN THIS SAME POST */}
+          {siblingSections.length > 0 && (
+            <section className="mpb-siblings" aria-label="More prompts from this post">
+              <div className="mpb-siblings-head">
+                <div>
+                  <h3>More prompts in this post</h3>
+                  <p>Click any image below to jump straight to that exact prompt.</p>
+                </div>
+                <button
+                  type="button"
+                  className="mpb-focus-btn mpb-focus-btn-all"
+                  onClick={() => handleSelectSection(null)}
+                >
+                  <Layers size={13} />
+                  <span>Show all {sections.length}</span>
+                </button>
+              </div>
+              <div className="mpb-siblings-grid">
+                {siblingSections.map((sec) => {
+                  const thumbUrl = sec.image ? (imageAtWidth(sec.image, 480) || sec.image) : undefined
+                  const label = sec.title || `${prompt.title} — Style #${sec.index}`
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      className="mpb-sibling-card"
+                      onClick={() => handleSelectSection(sec.id)}
+                      title={label}
+                    >
+                      <div className="mpb-sibling-thumb">
+                        {thumbUrl ? (
+                          <img src={thumbUrl} alt={sec.imageAlt || label} loading="lazy" decoding="async" />
+                        ) : (
+                          <Sparkles size={20} />
+                        )}
+                        <span className="mpb-sibling-num">#{String(sec.index).padStart(2, '0')}</span>
+                      </div>
+                      <span className="mpb-sibling-title">{label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* COMMON OVERVIEW TEXT BELOW SO THE CLICKED PROMPT STAYS FIRST */}
+          {prompt.commonTextHtml && (
+            <BloggerCommonText
+              html={prompt.commonTextHtml}
+              jumpTargetId="prompt-sections-start"
+              promptCount={sections.length}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          {/* COMMON INTRODUCTORY TEXT FROM LEADING <text>...</text> BLOCK */}
+          {prompt.commonTextHtml && (
+            <BloggerCommonText
+              html={prompt.commonTextHtml}
+              jumpTargetId="prompt-sections-start"
+              promptCount={sections.length}
+            />
+          )}
+
+          {/* MULTI-PROMPT CARDS LIST */}
+          <div className="mpb-list" id="prompt-sections-start">
+            {sections.map((section, idx) => (
+              <div key={`${prompt.id}-${section.id}`} className="mpb-post-unit">
+                {idx > 0 && (
+                  <div className="mpb-post-divider" role="separator" aria-label={`Post ${section.index} of ${sections.length}`}>
+                    <span className="mpb-divider-line" aria-hidden="true" />
+                    <span className="mpb-divider-pill">
+                      Post {String(section.index).padStart(2, '0')} of {String(sections.length).padStart(2, '0')}
+                    </span>
+                    <span className="mpb-divider-line" aria-hidden="true" />
+                  </div>
+                )}
+                <PromptSectionCard
+                  key={`${prompt.id}-${section.id}`}
+                  section={section}
+                  pageUrl={pageUrl}
+                  postTitle={prompt.title}
+                  postSlug={prompt.slug}
+                  isBlogPolitical={isPolitical}
+                  isTarget={false}
+                  eagerLoad={section.index <= 2}
+                  helpers={helpers}
+                  onRecord={onRecord}
+                  onOpenLightbox={(src, alt) => setLightbox({ src, alt })}
+                />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       {/* COMPACT 3-STEP HOW-TO STRIP */}
       <section className="mpb-howto" aria-label="How to use these prompts">

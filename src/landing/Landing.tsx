@@ -320,6 +320,48 @@ export function HomeLanding({
     const result: Array<{ id: string; title: string; image?: string; imageAlt?: string; slug: string; sectionAnchor?: string }> = []
     const seen = new Set<string>()
 
+    const normalizeImageKey = (url?: string): string =>
+      (url ?? '')
+        .trim()
+        .replace(/\/s\d+(?:-[a-z0-9-]+)?\//i, '/s0/')
+        .replace(/=s\d+(?:-[a-z0-9-]+)?$/i, '=s0')
+        .toLowerCase()
+
+    const findMatchingPrompt = (
+      idOrSlug: string,
+      preferredImage?: string,
+      preferredSlug?: string
+    ) => {
+      const pools = [allPrompts, politicalPrompts, promptCatalog]
+      const imageKey = normalizeImageKey(preferredImage)
+      const matchesPost = (p: Prompt) =>
+        p.id === idOrSlug ||
+        p.parentId === idOrSlug ||
+        p.slug === idOrSlug ||
+        (Boolean(preferredSlug) && p.slug === preferredSlug)
+
+      // Prefer exact ID match first (e.g. already pinned to a specific section ID)
+      for (const pool of pools) {
+        const exactId = pool.find((p) => p.id === idOrSlug)
+        if (exactId) return exactId
+      }
+
+      // If we have a snapshot image, match the exact expanded section carrying that image
+      if (imageKey) {
+        for (const pool of pools) {
+          const byImage = pool.find((p) => matchesPost(p) && normalizeImageKey(p.image) === imageKey)
+          if (byImage) return byImage
+        }
+      }
+
+      // Fall back to the first matching prompt for that post ID or slug
+      for (const pool of pools) {
+        const fallback = pool.find(matchesPost)
+        if (fallback) return fallback
+      }
+      return undefined
+    }
+
     // 0. Upcoming Events / Festivals (within 5 days before event date) matched by hashtag
     const promptPool = allPrompts.length > 0 ? allPrompts : politicalPrompts
     const { posts: upcomingEventPosts, eventNames } = getUpcomingEventPosts(
@@ -336,27 +378,24 @@ export function HomeLanding({
 
     // 1. Admin-pinned post IDs (in exact admin order)
     for (const pinnedId of trendingSettings.postIds) {
-      const found =
-        allPrompts.find((p) => p.id === pinnedId || p.parentId === pinnedId || p.slug === pinnedId) ||
-        politicalPrompts.find((p) => p.id === pinnedId || p.parentId === pinnedId || p.slug === pinnedId) ||
-        promptCatalog.find((p) => p.id === pinnedId || p.slug === pinnedId)
+      const snapshot = trendingSettings.customItems.find((c) => c.id === pinnedId || c.slug === pinnedId)
+      const found = findMatchingPrompt(pinnedId, snapshot?.image, snapshot?.slug)
       if (found && found.image && !seen.has(found.id)) {
         seen.add(found.id)
         result.push(found)
-      } else {
-        const snapshot = trendingSettings.customItems.find((c) => c.id === pinnedId || c.slug === pinnedId)
-        if (snapshot && snapshot.image && !seen.has(snapshot.id)) {
-          seen.add(snapshot.id)
-          result.push(snapshot)
-        }
+      } else if (snapshot && snapshot.image && !seen.has(snapshot.id)) {
+        seen.add(snapshot.id)
+        result.push(snapshot)
       }
     }
 
     // 2. Any extra custom items saved by Admin
     for (const custom of trendingSettings.customItems) {
-      if (custom.image && !seen.has(custom.id)) {
-        seen.add(custom.id)
-        result.push(custom)
+      const resolved = findMatchingPrompt(custom.id, custom.image, custom.slug)
+      const candidate = resolved && resolved.image ? resolved : custom
+      if (candidate.image && !seen.has(candidate.id)) {
+        seen.add(candidate.id)
+        result.push(candidate)
       }
     }
 
