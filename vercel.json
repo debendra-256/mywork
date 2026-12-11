@@ -16,6 +16,26 @@
       ],
       "destination": "https://www.imgmojo.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/ai-prompts",
+      "destination": "/prompts",
+      "permanent": true
+    },
+    {
+      "source": "/dynamic-prompt",
+      "destination": "/dynamic-prompts",
+      "permanent": true
+    },
+    {
+      "source": "/free-political-templates",
+      "destination": "/political-templates",
+      "permanent": true
+    },
+    {
+      "source": "/create-political-templates-free",
+      "destination": "/political-templates",
+      "permanent": true
     }
   ],
   "headers": [
@@ -27,6 +47,18 @@
     },
     {
       "source": "/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/_seo/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(prompts|dynamic-prompts|political-templates|about)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
@@ -79,6 +111,10 @@
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/prompts", "destination": "/_seo/prompts.html" },
+    { "source": "/dynamic-prompts", "destination": "/_seo/dynamic-prompts.html" },
+    { "source": "/political-templates", "destination": "/_seo/political-templates.html" },
+    { "source": "/about", "destination": "/_seo/about.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

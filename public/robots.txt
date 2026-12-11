@@ -1,16 +1,96 @@
+# ImgMojo Robots Policy
+# Explicitly allow major search engines and AI search/discovery crawlers
+# so prompts, dynamic prompts, and free political templates are indexed.
+
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
 
 User-agent: GPTBot
-Disallow: /
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
 
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
 
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
+
+User-agent: Applebot
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /account
+Disallow: /checkout
 
 Sitemap: https://www.imgmojo.com/sitemap.xml

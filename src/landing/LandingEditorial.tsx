@@ -10,24 +10,24 @@ import {
 
 const HOME_FAQS = [
   {
-    q: 'How does ImgMojo work?',
-    a: 'ImgMojo is an AI Prompt Library built around three simple steps: Choose your Template from real example previews, Customize it with your own name, greeting, aspect ratio, or party/festival theme, and Generate your image or video using the customized prompt in ChatGPT, Google Gemini, Google Flow, Claude, or Midjourney.',
+    q: 'How do ImgMojo dynamic prompts work?',
+    a: 'ImgMojo is a free AI Prompt Library and Dynamic Prompt Customizer built around three steps: Choose your Template from real example previews, Customize live dynamic prompt variables (name, designation, greeting, slogan, aspect ratio, party flag, emblem), and Generate your image or video in ChatGPT, Google Gemini, Google Flow, Claude, or Midjourney.',
   },
   {
-    q: 'Is ImgMojo free to browse and use?',
-    a: 'Yes. Browsing the prompt library, customizing poster template fields, and copying prompts is completely free with no account registration or sign-up barriers.',
+    q: 'Can I create political templates free on ImgMojo?',
+    a: 'Yes. You can create political templates free for leader birthdays, rallies, national days, and Indian festivals—complete with selectable party flags, emblems, poster sizes, and zero sign-up.',
   },
   {
     q: 'Which AI platforms work with ImgMojo prompts?',
-    a: 'ImgMojo prompts are written in clean, adaptable natural language for ChatGPT, Google Gemini, Google Flow, Claude, Microsoft Copilot, Perplexity, Midjourney, and other text-to-image or text-to-video AI generators.',
+    a: 'ImgMojo prompts and dynamic prompts are written in clean, adaptable natural language for ChatGPT, Google Gemini, Google Flow, Claude, Microsoft Copilot, Perplexity, Midjourney, and other text-to-image or text-to-video AI generators.',
   },
   {
     q: 'Do I upload my personal photos to ImgMojo servers?',
-    a: 'No. ImgMojo only helps you choose and customize the prompt text. When you are ready to generate your poster or portrait, you upload your reference photo directly inside the AI generator of your choice.',
+    a: 'No. ImgMojo only helps you choose and customize the dynamic prompt text. When you are ready to generate your poster or portrait, you upload your reference photo directly inside the AI generator of your choice.',
   },
   {
     q: 'Can I customize names, slogans, sizes, and party flags?',
-    a: 'Yes. Supported poster templates include interactive fields for poster size (4:5, 9:16, 1:1), person name, designation, greeting headline, slogan, dress color, party flag, and emblem so your copied prompt is tailored before you run it.',
+    a: 'Yes. Supported dynamic prompts and political templates include interactive fields for poster size (4:5, 9:16, 1:1), person name, designation, greeting headline, slogan, dress color, party flag, and emblem so your copied prompt is tailored before you run it.',
   },
 ]
 

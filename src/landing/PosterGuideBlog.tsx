@@ -5,13 +5,14 @@ export function PosterGuideBlog() {
     <article className="poster-blog" aria-labelledby="poster-blog-title">
       <div className="poster-blog-inner">
         <header className="poster-blog-head">
-          <span className="poster-blog-kicker">GUIDE &middot; POSTER CREATION</span>
-          <h2 id="poster-blog-title">How to Use ImgMojo to Create a Poster Without Starting From Scratch</h2>
+          <span className="poster-blog-kicker">GUIDE &middot; DYNAMIC PROMPTS &amp; FREE POLITICAL TEMPLATES</span>
+          <h2 id="poster-blog-title">How to Use Dynamic Prompts &amp; Create Political Templates Free on ImgMojo</h2>
           <p className="poster-blog-lead">
-            Most of the time, you already have a clear picture in your head for a birthday wish,
-            a festival greeting, or a local event banner. The hard part is getting a blank editor
-            or an AI chat box to produce something that actually looks clean. That is the gap
-            ImgMojo is built to cover.
+            Whether you want ready-to-use <Link to="/prompts">AI prompts</Link>, customizable{' '}
+            <Link to="/dynamic-prompts">dynamic prompts</Link> with live variables, or want to{' '}
+            <Link to="/political-templates">create political templates free</Link> for birthdays,
+            rallies, and festivals, ImgMojo gives you real visual previews so you never start from
+            a blank screen.
           </p>
         </header>
 
@@ -91,10 +92,11 @@ export function PosterGuideBlog() {
 
         <footer className="poster-blog-foot">
           <p>
-            New poster and video prompts are added regularly. Browse the{' '}
-            <Link to="/Globalsearch">full catalog</Link>, read <Link to="/about">how ImgMojo works</Link>,
-            or check our <Link to="/disclaimer">Disclaimer</Link> for tips on using AI outputs
-            responsibly.
+            New poster, dynamic prompt, and political templates are added regularly. Explore{' '}
+            <Link to="/prompts">Free AI Prompts</Link>, customize{' '}
+            <Link to="/dynamic-prompts">Dynamic Prompts</Link>,{' '}
+            <Link to="/political-templates">Create Political Templates Free</Link>, or search the{' '}
+            <Link to="/Globalsearch">full catalog</Link>.
           </p>
         </footer>
       </div>

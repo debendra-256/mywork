@@ -464,7 +464,7 @@ export function HomeLanding({
           border: 0,
         }}
       >
-        ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts
+        ImgMojo – Free AI Prompts, Dynamic Prompts &amp; Political Poster Templates
       </h1>
       {/* 2 MAIN CATEGORY HERO PANEL */}
       <section className="landing-hero" aria-label="ImgMojo Main Categories">

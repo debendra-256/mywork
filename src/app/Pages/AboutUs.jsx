@@ -17,13 +17,13 @@ export default function AboutUs() {
         {/* PROMPT SHOWCASE CARD (INSPIRED BY QUICK-START FORMAT) */}
         <section className="about-quickstart-box" aria-label="How ImgMojo works">
           <h1 className="about-quickstart-title">
-            ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts
+            ImgMojo – Free AI Prompts, Dynamic Prompts &amp; Political Poster Templates
           </h1>
           <p className="about-quickstart-intro">
-            Here you can copy prompts for ChatGPT, Gemini, and other AI generators, each shown with
-            the example poster or image it produced. We also share free poster templates with clear
-            steps so you can add your own photo, wording, and colors without starting from a blank
-            screen.
+            ImgMojo is a free AI Prompt Library and Dynamic Prompt Customizer for ChatGPT, Gemini,
+            and Midjourney. Every prompt is shown with its real example poster or portrait, and
+            includes interactive dynamic fields so you can create political templates free, design
+            festival greetings, and customize wording without starting from a blank screen.
           </p>
 
           <div className="about-steps-row">
@@ -43,13 +43,13 @@ export default function AboutUs() {
 
           <div className="about-browse-row">
             <strong>Browse:</strong>{' '}
-            <Link to="/Globalsearch?q=poster">Poster Prompts</Link>
+            <Link to="/prompts">Free AI Prompts</Link>
+            <span> &middot; </span>
+            <Link to="/dynamic-prompts">Dynamic Prompts</Link>
+            <span> &middot; </span>
+            <Link to="/political-templates">Free Political Templates</Link>
             <span> &middot; </span>
             <Link to="/Globalsearch?q=video">Video Prompts</Link>
-            <span> &middot; </span>
-            <Link to="/#explore">Daily Viral Prompts</Link>
-            <span> &middot; </span>
-            <Link to="/Globalsearch?q=political">Political Posters</Link>
             <span> &middot; </span>
             <Link to="/Globalsearch?q=festival">Festival Prompts</Link>
             <span> &middot; </span>

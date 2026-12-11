@@ -25,10 +25,13 @@ function escapeXml(unsafe = '') {
     .replace(/'/g, '&apos;')
 }
 
-// 1. Core Prompt, Template, and Legal Pages (excluding utility tool routes)
+// 1. Core Prompt, Dynamic Prompt, Political Template, and Legal Pages
 const STATIC_ROUTES = [
-  { path: '/', title: 'ImgMojo – AI Prompt Library for Customizable Poster Templates & Viral Prompts' },
-  { path: '/Globalsearch', title: 'Search AI Poster & Video Prompts' },
+  { path: '/', title: 'ImgMojo – Free AI Prompts, Dynamic Prompts & Political Poster Templates' },
+  { path: '/prompts', title: 'Free AI Prompts Library – Poster, Photo & Video Prompts' },
+  { path: '/dynamic-prompts', title: 'Dynamic Prompts – Interactive AI Prompt Customizer Free' },
+  { path: '/political-templates', title: 'Create Political Templates Free – Political Poster Maker & Prompts' },
+  { path: '/Globalsearch', title: 'Search AI Poster, Dynamic & Political Prompts' },
   { path: '/about', title: 'About Us' },
   { path: '/privacy', title: 'Privacy Policy' },
   { path: '/disclaimer', title: 'Disclaimer' },

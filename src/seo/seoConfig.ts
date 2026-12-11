@@ -1,10 +1,10 @@
 /**
- * Centralized SEO Configuration for ImgMojo
- * Brand Title: ImgMojo – AI Prompt Library for Customizable Poster Templates & Viral Prompts
+ * Centralized SEO & GEO (AI Search Optimization) Configuration for ImgMojo
+ * Targets: AI Prompts, Dynamic Prompts, and Free Political Poster Templates
  */
 
 export const BRAND_SEO_TITLE =
-  'ImgMojo – AI Prompt Library for Customizable Poster Templates & Viral Prompts'
+  'ImgMojo – Free AI Prompts, Dynamic Prompts & Political Poster Templates'
 
 export interface SeoMetadata {
   title: string
@@ -30,23 +30,46 @@ export interface SeoMetadata {
 const BASE_URL = 'https://www.imgmojo.com'
 const DEFAULT_OG_IMAGE = `${BASE_URL}/images/imgmojo-og.png`
 const DEFAULT_AUTHOR = 'ImgMojo'
-const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large'
+const DEFAULT_ROBOTS = 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
+
+export const HOME_FAQS = [
+  {
+    q: 'What is ImgMojo and how do its dynamic prompts work?',
+    a: 'ImgMojo is a free AI Prompt Library and Dynamic Prompt Customizer. Every prompt comes with a real example image and live interactive fields—such as name, designation, greeting headline, slogan, dress color, poster size (4:5, 9:16, 1:1), party flag, and emblem—so your prompt updates dynamically before you copy and run it in ChatGPT, Google Gemini, Midjourney, or other AI tools.',
+  },
+  {
+    q: 'Can I create political templates free on ImgMojo?',
+    a: 'Yes. ImgMojo offers free customizable political poster templates for leader birthdays, election campaigns, Indian festivals, and national events. Pick a template, customize the party flag, emblem, name, designation, slogan, and poster size, and generate your poster for free with zero sign-up.',
+  },
+  {
+    q: 'Which AI image and video tools work with ImgMojo prompts?',
+    a: 'ImgMojo prompts and dynamic prompts work seamlessly with ChatGPT (GPT Image), Google Gemini, Google Flow, Midjourney, Claude, Microsoft Copilot, Perplexity, Adobe Firefly, Ideogram, and other AI image or video generators.',
+  },
+  {
+    q: 'Is ImgMojo free to use without sign-up or watermarks?',
+    a: 'Yes. Browsing AI prompts, customizing dynamic prompt templates, and creating political poster templates is 100% free with no account registration required.',
+  },
+  {
+    q: 'Do I upload my personal photos to ImgMojo servers?',
+    a: 'No. ImgMojo builds your customized dynamic prompt right in your browser. When you are ready to generate your poster or portrait, you paste the prompt and upload your photo directly in ChatGPT, Google Gemini, or your chosen AI platform.',
+  },
+]
 
 export const SEO_CONFIG: Record<string, SeoMetadata> = {
   // HOMEPAGE
   home: {
     title: BRAND_SEO_TITLE,
     description:
-      'ImgMojo is an AI Prompt Library: choose your poster or photo template, customize it with your own details, and generate images or videos using the customized prompt in ChatGPT, Gemini, and other AI tools.',
+      'ImgMojo is a free AI Prompt Library & Dynamic Prompt Customizer. Browse example-backed AI prompts, customize dynamic prompts with live variables, and create political templates free for ChatGPT, Google Gemini, and Midjourney.',
     keywords:
-      'ImgMojo, AI prompt library, customizable poster templates, AI poster creation prompt, political poster prompts, festival poster prompts, birthday poster prompts, AI video creation prompt, ChatGPT poster prompts, Gemini photo prompts, daily viral prompts',
+      'ImgMojo, AI prompts, free AI prompts, dynamic prompts, dynamic AI prompts, customizable prompts, create political templates free, free political poster templates, political poster maker free, AI poster prompts, festival poster prompts, ChatGPT prompts, Gemini photo prompts, viral AI prompts',
     canonical: `${BASE_URL}/`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
     ogTitle: BRAND_SEO_TITLE,
     ogDescription:
-      'Choose your template, customize it, and generate images using the customized prompt in ChatGPT, Gemini, and other AI tools.',
+      'Browse free AI prompts, customize dynamic prompts with live fields, and create political poster templates free for ChatGPT, Gemini, and Midjourney.',
     ogImage: DEFAULT_OG_IMAGE,
     ogImageWidth: '1200',
     ogImageHeight: '630',
@@ -54,30 +77,157 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     twitterCard: 'summary_large_image',
     twitterTitle: BRAND_SEO_TITLE,
     twitterDescription:
-      'Choose your template, customize it, and generate images using the customized prompt in ChatGPT, Gemini, and other AI tools.',
+      'Free AI Prompt Library for dynamic prompts, customizable poster templates, and free political templates ready for ChatGPT & Gemini.',
+    twitterImage: DEFAULT_OG_IMAGE,
+    schema: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': `${BASE_URL}/#website`,
+          url: `${BASE_URL}/`,
+          name: 'ImgMojo',
+          alternateName: ['ImgMojo AI Prompt Library', 'ImgMojo Dynamic Prompts'],
+          description:
+            'Free AI Prompt Library, Dynamic Prompt Customizer, and Free Political Poster Templates for ChatGPT, Google Gemini, Midjourney, and other AI tools.',
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: `${BASE_URL}/Globalsearch?q={search_term_string}`,
+            'query-input': 'required name=search_term_string',
+          },
+          publisher: { '@id': `${BASE_URL}/#organization` },
+        },
+        {
+          '@type': 'WebApplication',
+          '@id': `${BASE_URL}/#webapp`,
+          name: 'ImgMojo – Dynamic Prompts & Free Political Poster Templates',
+          url: `${BASE_URL}/`,
+          applicationCategory: 'DesignApplication',
+          operatingSystem: 'Any (Web Browser)',
+          isAccessibleForFree: true,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+          },
+          featureList: [
+            'Curated free AI prompts with real example outputs',
+            'Dynamic prompts with live customizable variables (name, designation, slogan, greeting, aspect ratio, color)',
+            'Create political templates free with selectable party flags, emblems, and regional text',
+            'One-click copy and launch to ChatGPT, Google Gemini, Google Flow, Claude, Copilot, and Midjourney',
+          ],
+          publisher: { '@id': `${BASE_URL}/#organization` },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: HOME_FAQS.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.a,
+            },
+          })),
+        },
+      ],
+    },
+  },
+
+  // DEDICATED LANDING PAGE: AI PROMPTS LIBRARY
+  prompts: {
+    title: 'Free AI Prompts Library – Poster, Photo & Video Prompts | ImgMojo',
+    description:
+      'Explore free AI prompts with real example outputs on ImgMojo. Copy ready-to-use and dynamic prompts for posters, portraits, festivals, political greetings, and AI videos in ChatGPT, Google Gemini, and Midjourney.',
+    keywords:
+      'AI prompts, free AI prompts, AI prompt library, image prompts, poster prompts, ChatGPT image prompts, Gemini photo prompts, Midjourney prompts, AI video prompts, viral prompts, ImgMojo prompts',
+    canonical: `${BASE_URL}/prompts`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: 'Free AI Prompts Library – Poster, Photo & Video Prompts | ImgMojo',
+    ogDescription:
+      'Browse hundreds of example-backed AI prompts for posters, portraits, festivals, political banners, and videos—free with zero sign-up.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageWidth: '1200',
+    ogImageHeight: '630',
+    ogImageAlt: 'ImgMojo Free AI Prompts Library',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Free AI Prompts Library – Poster, Photo & Video Prompts | ImgMojo',
+    twitterDescription:
+      'Copy example-backed AI prompts and dynamic poster prompts for ChatGPT, Gemini, and Midjourney—100% free on ImgMojo.',
+    twitterImage: DEFAULT_OG_IMAGE,
+  },
+
+  // DEDICATED LANDING PAGE: DYNAMIC PROMPTS
+  'dynamic-prompts': {
+    title: 'Dynamic Prompts – Interactive AI Prompt Customizer Free | ImgMojo',
+    description:
+      'Build and customize dynamic prompts free on ImgMojo. Fill live variables—name, designation, slogan, greeting, dress color, poster size (4:5, 9:16, 1:1), party flag & emblem—and copy ready AI prompts for ChatGPT, Gemini & Midjourney.',
+    keywords:
+      'dynamic prompts, dynamic AI prompts, interactive prompt generator, customizable AI prompts, variable prompt templates, dynamic poster prompts, dynamic prompt builder free, ChatGPT dynamic prompts, Gemini dynamic prompts, ImgMojo',
+    canonical: `${BASE_URL}/dynamic-prompts`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: 'Dynamic Prompts – Interactive AI Prompt Customizer Free | ImgMojo',
+    ogDescription:
+      'Customize dynamic AI prompts in real time with interactive fields for names, slogans, sizes, flags, and emblems—free with no sign-up.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageWidth: '1200',
+    ogImageHeight: '630',
+    ogImageAlt: 'ImgMojo Dynamic Prompts & Interactive AI Prompt Customizer',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Dynamic Prompts – Interactive AI Prompt Customizer Free | ImgMojo',
+    twitterDescription:
+      'Live dynamic prompts with real-time variable customization for posters, greetings, and portraits in ChatGPT & Gemini.',
+    twitterImage: DEFAULT_OG_IMAGE,
+  },
+
+  // DEDICATED LANDING PAGE: CREATE POLITICAL TEMPLATES FREE
+  'political-templates': {
+    title: 'Create Political Templates Free – Political Poster Maker & Prompts | ImgMojo',
+    description:
+      'Create political templates free online with ImgMojo. Customize Indian political poster templates for leader birthdays, rallies, campaigns, national days, and festival greetings with party flags, emblems, names, and slogans—free with zero sign-up.',
+    keywords:
+      'create political templates free, free political templates, political poster templates free, political poster maker free, Indian political poster prompts, political birthday poster template, election banner template free, political festival poster maker, ImgMojo political templates',
+    canonical: `${BASE_URL}/political-templates`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: 'Create Political Templates Free – Political Poster Maker & Prompts | ImgMojo',
+    ogDescription:
+      'Choose a free political poster template, customize leader name, designation, party flag, emblem & slogan, and generate HD posters in ChatGPT or Gemini.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageWidth: '1200',
+    ogImageHeight: '630',
+    ogImageAlt: 'Create Political Templates Free on ImgMojo',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Create Political Templates Free – Political Poster Maker & Prompts | ImgMojo',
+    twitterDescription:
+      'Free customizable political poster templates for birthdays, rallies, national events, and festivals. Zero sign-up required.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
   // GLOBAL SEARCH
   search: {
-    title: `Search Prompts | ${BRAND_SEO_TITLE}`,
+    title: `Search Prompts & Templates | ${BRAND_SEO_TITLE}`,
     description:
-      'Search ImgMojo for customizable AI poster templates, political poster prompts, festival greetings, birthday wishes, AI video prompts, and viral portrait ideas.',
+      'Search ImgMojo for free AI prompts, dynamic prompts, customizable political templates, festival greetings, birthday wishes, AI video prompts, and viral portrait ideas.',
     keywords:
-      'search AI prompts, AI prompt library, customizable poster templates, political poster prompts, festival poster prompts, ImgMojo search',
+      'search AI prompts, dynamic prompts, create political templates free, AI prompt library, customizable poster templates, political poster prompts, festival poster prompts, ImgMojo search',
     canonical: `${BASE_URL}/Globalsearch`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
-    ogTitle: `Search Prompts | ${BRAND_SEO_TITLE}`,
+    ogTitle: `Search Prompts & Templates | ${BRAND_SEO_TITLE}`,
     ogDescription:
-      'Choose your template, customize it, and generate images using the customized prompt by category, occasion, or hashtag.',
+      'Search free AI prompts, dynamic prompts, and political poster templates by category, occasion, or hashtag.',
     ogImage: DEFAULT_OG_IMAGE,
     ogImageAlt: `Search Prompts | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary_large_image',
-    twitterTitle: `Search Prompts | ${BRAND_SEO_TITLE}`,
+    twitterTitle: `Search Prompts & Templates | ${BRAND_SEO_TITLE}`,
     twitterDescription:
-      'Browse and filter customizable AI poster templates, political posters, festival prompts, and daily viral prompts.',
+      'Browse and filter free AI prompts, dynamic prompts, political poster templates, festival prompts, and daily viral prompts.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
@@ -105,22 +255,22 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   about: {
     title: `About Us | ${BRAND_SEO_TITLE}`,
     description:
-      'Learn how ImgMojo works as an AI Prompt Library: choose your template, customize it, and generate images or videos with real example previews.',
+      'Learn how ImgMojo works as a free AI Prompt Library and Dynamic Prompt Customizer for creating political templates, festival posters, portraits, and AI videos.',
     keywords:
-      'about ImgMojo, AI prompt library, customizable poster templates, viral prompts, free poster templates',
+      'about ImgMojo, AI prompt library, dynamic prompts, create political templates free, customizable poster templates, viral prompts, free poster templates',
     canonical: `${BASE_URL}/about`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
     ogTitle: `About Us | ${BRAND_SEO_TITLE}`,
     ogDescription:
-      'Discover how ImgMojo organizes customizable AI poster templates and viral prompts with real example outputs.',
+      'Discover how ImgMojo organizes free AI prompts, dynamic prompts, and political poster templates with real example outputs.',
     ogImage: DEFAULT_OG_IMAGE,
     ogImageAlt: `About Us | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary_large_image',
     twitterTitle: `About Us | ${BRAND_SEO_TITLE}`,
     twitterDescription:
-      'Choose your template, customize it, and generate images using the customized prompt on ImgMojo.',
+      'Choose a template, customize your dynamic prompt, and generate posters free with ChatGPT or Gemini on ImgMojo.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
@@ -128,8 +278,8 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   contact: {
     title: `Contact Us | ${BRAND_SEO_TITLE}`,
     description:
-      'Have questions, prompt template requests, feedback, or collaboration inquiries? Contact the ImgMojo team directly.',
-    keywords: 'contact ImgMojo, prompt requests, feedback, ImgMojo support email',
+      'Have questions, dynamic prompt requests, political template ideas, feedback, or collaboration inquiries? Contact the ImgMojo team directly.',
+    keywords: 'contact ImgMojo, prompt requests, political template requests, feedback, ImgMojo support email',
     canonical: `${BASE_URL}/contact`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
@@ -148,7 +298,7 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   privacy: {
     title: `Privacy Policy | ${BRAND_SEO_TITLE}`,
     description:
-      'Read how ImgMojo handles your privacy, photos, cookies, analytics, and advertising preferences when you browse AI poster templates and viral prompts.',
+      'Read how ImgMojo handles your privacy, photos, cookies, analytics, and advertising preferences when you browse AI prompts, dynamic prompts, and free political templates.',
     keywords: 'privacy policy, data protection, cookies, ImgMojo privacy',
     canonical: `${BASE_URL}/privacy`,
     author: DEFAULT_AUTHOR,
@@ -175,12 +325,12 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
     ogTitle: `Disclaimer | ${BRAND_SEO_TITLE}`,
-    ogDescription: 'Read the ImgMojo Disclaimer regarding AI poster templates and viral prompts.',
+    ogDescription: 'Read the ImgMojo Disclaimer regarding AI prompts, dynamic prompts, and poster templates.',
     ogImage: DEFAULT_OG_IMAGE,
     ogImageAlt: `Disclaimer | ${BRAND_SEO_TITLE}`,
     twitterCard: 'summary',
     twitterTitle: `Disclaimer | ${BRAND_SEO_TITLE}`,
-    twitterDescription: 'Disclaimer for customizable AI poster templates and prompts on ImgMojo.',
+    twitterDescription: 'Disclaimer for customizable AI prompts and poster templates on ImgMojo.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
@@ -188,7 +338,7 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   terms: {
     title: `Terms & Conditions | ${BRAND_SEO_TITLE}`,
     description:
-      'Review the Terms & Conditions for choosing, customizing, and using AI poster templates and viral prompts on ImgMojo.',
+      'Review the Terms & Conditions for browsing, customizing dynamic prompts, and using free political and festival poster templates on ImgMojo.',
     keywords: 'terms and conditions, usage guidelines, ImgMojo legal terms',
     canonical: `${BASE_URL}/terms`,
     author: DEFAULT_AUTHOR,
@@ -230,7 +380,7 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   // REPORT BUG & FEATURE REQUEST
   'report-bug': {
     title: `Report an Issue | ${BRAND_SEO_TITLE}`,
-    description: 'Let us know if a prompt template, link, or page on ImgMojo is not working as expected.',
+    description: 'Let us know if a prompt template, dynamic prompt, link, or page on ImgMojo is not working as expected.',
     keywords: 'report issue, ImgMojo support',
     canonical: `${BASE_URL}/report-bug`,
     author: DEFAULT_AUTHOR,
@@ -241,8 +391,8 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   },
   'feature-request': {
     title: `Request a Prompt or Template | ${BRAND_SEO_TITLE}`,
-    description: 'Suggest a new customizable AI poster template, political poster style, or viral prompt for ImgMojo.',
-    keywords: 'request prompt, suggest template, ImgMojo',
+    description: 'Suggest a new dynamic prompt, free political poster template, festival theme, or viral AI prompt for ImgMojo.',
+    keywords: 'request prompt, suggest dynamic prompt, suggest political template, ImgMojo',
     canonical: `${BASE_URL}/feature-request`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,

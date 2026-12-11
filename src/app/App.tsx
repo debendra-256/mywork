@@ -48,6 +48,11 @@ import { BRAND_SEO_TITLE } from '../seo/seoConfig'
 import { CustomizedPosterGuide } from './CustomizedPosterGuide'
 import { MultiPromptBlogView } from './MultiPromptBlogView'
 import { BloggerCommonText } from './BloggerCommonText'
+import {
+  DynamicPromptsLandingPage,
+  PoliticalTemplatesLandingPage,
+  PromptsLandingPage,
+} from './SeoLandingPages'
 
 const PromptsContext = createContext<Prompt[]>(promptCatalog)
 
@@ -119,11 +124,12 @@ const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string;
     id: 'prompts',
     label: 'Prompts',
     items: [
-      { label: 'Prompt library', jump: 'explore', glyph: 'library' },
+      { label: 'Free AI Prompts', href: '/prompts', glyph: 'library' },
+      { label: 'Dynamic Prompts', href: '/dynamic-prompts', glyph: 'trending' },
+      { label: 'Free Political Templates', href: '/political-templates', glyph: 'categories' },
       { label: 'Trending prompts', filter: 'Trending', glyph: 'trending' },
       { label: 'Latest prompts', filter: 'Latest', glyph: 'latest' },
       { label: 'Saved collection', filter: 'Saved', glyph: 'saved' },
-      { label: 'Browse categories', jump: 'categories', glyph: 'categories' },
     ],
   },
   { id: 'resume-builder', label: 'Resume Builder', href: '/resume-builder', toolId: 'resume-builder' },
@@ -2060,7 +2066,7 @@ function SiteFooter() {
               <img className="footer-logo-full" src="/images/imgmojo-logo.png" alt="ImgMojo" />
             </Link>
             <p className="footer-brand-desc">
-              ImgMojo is an AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts. Choose your template, customize it, and generate images or videos in ChatGPT, Google Gemini, and other AI tools.
+              ImgMojo is a free AI Prompt Library &amp; Dynamic Prompt Customizer. Browse example-backed AI prompts, customize dynamic prompts with live variables, and create political templates free for ChatGPT, Google Gemini, and Midjourney.
             </p>
             <div className="footer-social-row" aria-label="Social media">
               <a href={instagramUrl} target="_blank" rel="noreferrer" className="footer-social-link footer-social-instagram" aria-label="Instagram" title="Follow us on Instagram">
@@ -2093,6 +2099,15 @@ function SiteFooter() {
             </nav>
           )}
 
+          <nav className="footer-col" aria-label="Prompt Collections">
+            <strong>Prompts &amp; Templates</strong>
+            <Link to="/prompts">Free AI Prompts</Link>
+            <Link to="/dynamic-prompts">Dynamic Prompts</Link>
+            <Link to="/political-templates">Free Political Templates</Link>
+            <Link to="/Globalsearch?filter=daily-viral">Daily Viral Prompts</Link>
+            <Link to="/Globalsearch?q=festival">Festival Prompts</Link>
+          </nav>
+
           <nav className="footer-col" aria-label="Company">
             <strong>Company</strong>
             <Link to="/about">About Us</Link>
@@ -2113,7 +2128,7 @@ function SiteFooter() {
 
         <div className="footer-bottom-bar">
           <p className="footer-copyright">
-            &copy; {currentYear} ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts. All rights reserved.
+            &copy; {currentYear} ImgMojo – Free AI Prompts, Dynamic Prompts &amp; Political Poster Templates. All rights reserved.
           </p>
           <div className="footer-bottom-links">
             <Link to="/privacy">Privacy</Link>
@@ -2147,6 +2162,34 @@ function InfoRoute({ kind }: { kind: InfoKind }) {
     return <div className="detail-shell"><SeoHead pageKey="terms" /><Header onMenu={() => {}} /><TermsConditions /><SiteFooter /></div>
   }
   return <div className="detail-shell"><SeoHead pageKey={kind} /><Header onMenu={() => {}} /><InfoPage kind={kind} /><SiteFooter /></div>
+}
+
+function SeoHubRoute({
+  kind,
+  prompts,
+  adminLoggedIn = false,
+}: {
+  kind: 'prompts' | 'dynamic-prompts' | 'political-templates'
+  prompts: Prompt[]
+  adminLoggedIn?: boolean
+}) {
+  const navigate = useNavigate()
+  const headerEl = (
+    <Header
+      onMenu={() => navigate('/')}
+      adminLoggedIn={adminLoggedIn}
+      prompts={prompts}
+    />
+  )
+  const footerEl = <SiteFooter />
+
+  if (kind === 'dynamic-prompts') {
+    return <DynamicPromptsLandingPage prompts={prompts} header={headerEl} footer={footerEl} />
+  }
+  if (kind === 'political-templates') {
+    return <PoliticalTemplatesLandingPage prompts={prompts} header={headerEl} footer={footerEl} />
+  }
+  return <PromptsLandingPage prompts={prompts} header={headerEl} footer={footerEl} />
 }
 
 function StoreFeatureList({ features, benefits }: { features: StoreFeature[]; benefits: string[] }) {
@@ -6121,6 +6164,6 @@ export default function App() {
   const screenRecorderPage = pages.find((tool) => tool.id === 'screen-recorder')
   const certificateGeneratorEnabled = pages.some((tool) => tool.id === 'certificate-generator')
   const resumeBuilderEnabled = pages.some((tool) => tool.id === 'resume-builder')
-  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}{resumeBuilderEnabled && <Route path="/resume" element={<Navigate to="/resume-builder" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
+  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/prompts" element={<SeoHubRoute kind="prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/ai-prompts" element={<Navigate to="/prompts" replace />} /><Route path="/dynamic-prompts" element={<SeoHubRoute kind="dynamic-prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/dynamic-prompt" element={<Navigate to="/dynamic-prompts" replace />} /><Route path="/political-templates" element={<SeoHubRoute kind="political-templates" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/free-political-templates" element={<Navigate to="/political-templates" replace />} /><Route path="/create-political-templates-free" element={<Navigate to="/political-templates" replace />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}{resumeBuilderEnabled && <Route path="/resume" element={<Navigate to="/resume-builder" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
 }
 
