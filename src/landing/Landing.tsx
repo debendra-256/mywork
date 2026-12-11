@@ -48,11 +48,11 @@ const categories: CategoryCardItem[] = [
   {
     id: 'pdf',
     title: 'PDF Tools',
-    text: 'Merge, split, convert & more',
+    text: 'Resumes, unlock, convert & more',
     tint: 'pdf',
-    toolId: 'unlock-pdf',
-    toolIds: ['unlock-pdf'],
-    href: '/unlock-pdf',
+    toolId: 'resume-builder',
+    toolIds: ['resume-builder', 'unlock-pdf'],
+    href: '/resume-builder',
   },
   {
     id: 'generators',

@@ -204,6 +204,29 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
+  // RESUME BUILDER
+  'resume-builder': {
+    title: `Free Resume Builder & ATS Checker | ${BRAND_SEO_TITLE}`,
+    description:
+      'Build an ATS-friendly resume for free with live WYSIWYG editing, 8 clean templates, 13-point ATS checker, job description keyword matcher, and instant PDF & Word (.docx) download. No sign-up, no watermark, 100% private in your browser.',
+    keywords:
+      'free resume builder, ATS resume checker, resume builder for freshers, student resume maker, resume PDF download, resume Word docx download, job description matcher, ImgMojo resume builder',
+    canonical: `${BASE_URL}/resume-builder`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: `Free Resume Builder & ATS Checker | ${BRAND_SEO_TITLE}`,
+    ogDescription:
+      'Create an ATS-ready resume in minutes with 8 clean templates, live ATS score, job ad matcher, and free PDF & Word (.docx) downloads.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: 'ImgMojo Free Resume Builder & ATS Checker',
+    twitterCard: 'summary_large_image',
+    twitterTitle: `Free Resume Builder & ATS Checker | ${BRAND_SEO_TITLE}`,
+    twitterDescription:
+      'Free resume builder & ATS checker with instant PDF and Word (.docx) download. Nothing leaves your device.',
+    twitterImage: DEFAULT_OG_IMAGE,
+  },
+
   // REPORT BUG & FEATURE REQUEST
   'report-bug': {
     title: `Report an Issue | ${BRAND_SEO_TITLE}`,

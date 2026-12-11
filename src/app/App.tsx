@@ -102,7 +102,8 @@ const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string;
       { toolId: 'remove-object' },
       { toolId: 'watermark-remover' },
       { toolId: 'passport-photo' },
-      { group: 'PDF', toolId: 'unlock-pdf' },
+      { group: 'PDF', toolId: 'resume-builder' },
+      { toolId: 'unlock-pdf' },
       { group: 'Video', toolId: 'screen-recorder' },
       { toolId: 'shorts' },
       { group: 'Writing', toolId: 'fakechat' },
@@ -125,17 +126,7 @@ const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string;
       { label: 'Browse categories', jump: 'categories', glyph: 'categories' },
     ],
   },
-  {
-    id: 'resources',
-    label: 'Resources',
-    items: [
-      { label: 'Digital store', href: '/store', glyph: 'store' },
-      { toolId: 'prompt-generator' },
-      { toolId: 'passport-photo' },
-      { label: 'How ImgMojo works', jump: 'how-it-works', glyph: 'how' },
-      { label: 'Creator dashboard', href: '/login', glyph: 'dashboard' },
-    ],
-  },
+  { id: 'resume-builder', label: 'Resume Builder', href: '/resume-builder', toolId: 'resume-builder' },
   { id: 'get-emoji', label: 'GetEmoji', href: '/get-emoji', toolId: 'get-emoji' },
   { id: 'about', label: 'About Us', href: '/about' },
   { id: 'contact', label: 'Contact Us', href: '/contact' },
@@ -166,6 +157,7 @@ const TOOL_MEGA_GROUPS = [
     icon: FileText,
     viewAllHref: '/unlock-pdf',
     items: [
+      { toolId: 'resume-builder', label: 'Resume Builder' },
       { toolId: 'unlock-pdf', label: 'Unlock PDF' },
       { label: 'Digital PDF Store', href: '/store?type=pdf', glyph: 'store' as const },
     ],
@@ -6128,6 +6120,7 @@ export default function App() {
   const adminAllowed = adminAuthenticated
   const screenRecorderPage = pages.find((tool) => tool.id === 'screen-recorder')
   const certificateGeneratorEnabled = pages.some((tool) => tool.id === 'certificate-generator')
-  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
+  const resumeBuilderEnabled = pages.some((tool) => tool.id === 'resume-builder')
+  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}{resumeBuilderEnabled && <Route path="/resume" element={<Navigate to="/resume-builder" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
 }
 

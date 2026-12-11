@@ -25,6 +25,7 @@ export type ToolIcon =
   | 'panel-left'
   | 'id-card'
   | 'file-archive'
+  | 'file-text'
   | 'lock-open'
   | 'award'
 
@@ -78,6 +79,7 @@ export interface ToolDefinition extends ToolJsonEntry {
  * Tool metadata and enabled/disabled state live in src/config/tools.json.
  */
 export const toolLoaders: Partial<Record<string, () => Promise<{ default: ComponentType<any> }>>> = {
+  'resume-builder': () => import('../tools/resume-builder/ResumeBuilder'),
   'certificate-generator': () => import('../tools/certificate-generator/CertificateGenerator'),
   'unlock-pdf': () => import('../tools/unlock-pdf/UnlockPdf'),
   'screen-recorder': () => import('../tools/screen-recorder/ScreenRecorder'),

@@ -2,6 +2,15 @@
   "version": 1,
   "tools": [
     {
+      "id": "resume-builder",
+      "title": "Resume Builder",
+      "placement": "library",
+      "path": "/resume-builder",
+      "href": "/resume-builder",
+      "icon": "file-text",
+      "enabled": true
+    },
+    {
       "id": "certificate-generator",
       "title": "Certificate Generator",
       "placement": "library",

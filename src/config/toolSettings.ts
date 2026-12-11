@@ -28,7 +28,7 @@ export interface EffectiveTools {
 const toolIcons: readonly ToolIcon[] = [
   'images', 'youtube', 'image-plus', 'video', 'qr-code', 'download', 'scan', 'layers',
   'message', 'network', 'eraser', 'droplets', 'sparkles', 'wand', 'bot', 'monitor-play', 'zap',
-  'instagram', 'smile', 'palette', 'panel-left', 'id-card', 'file-archive', 'lock-open', 'award',
+  'instagram', 'smile', 'palette', 'panel-left', 'id-card', 'file-archive', 'file-text', 'lock-open', 'award',
 ]
 const validPlacements: readonly ToolPlacement[] = ['library', 'utility', 'admin', 'feature']
 const idPattern = /^[a-z0-9][a-z0-9-]{1,47}$/

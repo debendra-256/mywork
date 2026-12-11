@@ -6,6 +6,7 @@ declare module 'lucide-react' {
   export const ArrowDown: LucideIcon
   export const ArrowLeft: LucideIcon
   export const ArrowRight: LucideIcon
+  export const ArrowUp: LucideIcon
   export const ArrowUpRight: LucideIcon
   export const Award: LucideIcon
   export const Bookmark: LucideIcon
@@ -20,6 +21,7 @@ declare module 'lucide-react' {
   export const ChevronLeft: LucideIcon
   export const ChevronRight: LucideIcon
   export const CircleCheck: LucideIcon
+  export const ClipboardPaste: LucideIcon
   export const Clock: LucideIcon
   export const Clock3: LucideIcon
   export const Code2: LucideIcon
@@ -45,6 +47,7 @@ declare module 'lucide-react' {
   export const FolderOpen: LucideIcon
   export const Gift: LucideIcon
   export const Globe: LucideIcon
+  export const GripVertical: LucideIcon
   export const HardDriveDownload: LucideIcon
   export const Headphones: LucideIcon
   export const Heart: LucideIcon
