@@ -377,6 +377,28 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
+  // SUPPORT ME
+  support: {
+    title: `Support me | ${BRAND_SEO_TITLE}`,
+    description:
+      'Support ImgMojo to help us improve and maintain the platform, develop new AI-powered creative tools, create high-quality prompts and templates, and cover hosting costs.',
+    keywords: 'support ImgMojo, support me, donate ImgMojo, PhonePe QR ImgMojo',
+    canonical: `${BASE_URL}/support`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: `Support Imgmojo | ${BRAND_SEO_TITLE}`,
+    ogDescription:
+      'Support ImgMojo via PhonePe QR to help us keep AI prompts, dynamic prompts, and political templates free for everyone.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: 'Support ImgMojo',
+    twitterCard: 'summary_large_image',
+    twitterTitle: `Support Imgmojo | ${BRAND_SEO_TITLE}`,
+    twitterDescription:
+      'Support ImgMojo to help build free AI prompts, dynamic prompts, and creative tools.',
+    twitterImage: DEFAULT_OG_IMAGE,
+  },
+
   // REPORT BUG & FEATURE REQUEST
   'report-bug': {
     title: `Report an Issue | ${BRAND_SEO_TITLE}`,

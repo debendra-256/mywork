@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Support me Page — Buy Me a Coffee inspired 2-column card layout
+   with PhonePe QR Scanner
+   ========================================================================== */
+
+.support-page {
+  position: relative;
+  min-height: calc(100vh - 74px);
+  background: #f7f8fa;
+  padding: 40px 20px 80px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1f2937;
+  isolation: isolate;
+}
+
+/* Soft pale periwinkle-blue top band matching Buy Me a Coffee layout */
+.support-page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 175px;
+  background: linear-gradient(180deg, #eef2ff 0%, #f1f4ff 100%);
+  z-index: -1;
+}
+
+html[data-scheme="dark"] .support-page {
+  background: #0b0f19;
+  color: #e2e8f0;
+}
+
+html[data-scheme="dark"] .support-page::before {
+  background: linear-gradient(180deg, #131a30 0%, #0f172a 100%);
+}
+
+.support-container {
+  max-width: 960px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.support-card {
+  background: #ffffff;
+  border: 1px solid #eceff4;
+  border-radius: 20px;
+  padding: 30px 32px 32px;
+  box-shadow: 0 6px 24px -12px rgba(15, 23, 42, 0.08);
+}
+
+html[data-scheme="dark"] .support-card {
+  background: #111827;
+  border-color: #1e293b;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Left Card: About Imgmojo */
+.support-about-title {
+  margin: 0 0 22px;
+  font-size: 17px;
+  font-weight: 750;
+  color: #111827;
+  letter-spacing: -0.01em;
+}
+
+html[data-scheme="dark"] .support-about-title {
+  color: #f8fafc;
+}
+
+.support-about-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #22252a;
+}
+
+html[data-scheme="dark"] .support-about-copy {
+  color: #cbd5e1;
+}
+
+.support-about-copy p {
+  margin: 0;
+}
+
+.support-helps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.support-helps-list li {
+  margin: 0;
+}
+
+/* Right Card: Support Imgmojo + PhonePe Scanner */
+.support-qr-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.support-qr-title {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.02em;
+}
+
+html[data-scheme="dark"] .support-qr-title {
+  color: #f8fafc;
+}
+
+.support-scanner-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #eceff4;
+}
+
+.support-scanner-img {
+  display: block;
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+  border-radius: 14px;
+}
+
+@media (max-width: 780px) {
+  .support-page {
+    padding: 24px 16px 64px;
+  }
+
+  .support-container {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .support-card {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+}

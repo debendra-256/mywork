@@ -5971,34 +5971,39 @@ html[data-scheme="dark"] .globalsearch-pill-bar {
   color: #ffffff;
 }
 
-/* Buy Me a Coffee – Support Pill Button in Topbar & Footer */
-.support-bmc-btn {
+/* Buy Me a Coffee – Support me Pill Button in Topbar & Footer */
+a.support-bmc-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: 38px;
-  padding: 0 15px;
+  padding: 0 16px;
   border-radius: 12px;
   background: #fff0f5;
-  border: 1px solid #f4b6cc;
+  border: 1.5px solid #f2a8c4;
   color: #18181b;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 750;
   letter-spacing: -0.01em;
   line-height: 1;
   white-space: nowrap;
   flex-shrink: 0;
   text-decoration: none;
+  box-shadow: 0 1px 2px rgba(219, 39, 119, 0.12);
   transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-.support-bmc-btn:hover {
+a.support-bmc-btn:hover {
   background: #ffe3ee;
-  border-color: #ec82ab;
+  border-color: #e879a5;
   color: #09090b;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px -10px rgba(219, 39, 119, 0.45);
+  box-shadow: 0 6px 16px -8px rgba(219, 39, 119, 0.45);
+}
+
+a.support-bmc-btn:active {
+  transform: translateY(0);
 }
 
 .support-bmc-icon {
@@ -6006,15 +6011,16 @@ html[data-scheme="dark"] .globalsearch-pill-bar {
   flex-shrink: 0;
 }
 
-html[data-scheme="dark"] .support-bmc-btn {
-  background: rgba(236, 72, 153, 0.14);
-  border-color: rgba(244, 114, 182, 0.42);
+html[data-scheme="dark"] a.support-bmc-btn {
+  background: rgba(236, 72, 153, 0.16);
+  border-color: rgba(244, 114, 182, 0.48);
   color: #fdf2f8;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
-html[data-scheme="dark"] .support-bmc-btn:hover {
-  background: rgba(236, 72, 153, 0.24);
-  border-color: rgba(244, 114, 182, 0.68);
+html[data-scheme="dark"] a.support-bmc-btn:hover {
+  background: rgba(236, 72, 153, 0.26);
+  border-color: rgba(244, 114, 182, 0.72);
   color: #ffffff;
 }
 
@@ -6022,15 +6028,16 @@ html[data-scheme="dark"] .support-bmc-icon {
   color: #f472b6;
 }
 
-.footer-bmc-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 650;
+a.support-bmc-btn.footer-bmc-btn {
+  width: fit-content;
+  height: 34px;
+  padding: 0 13px;
+  font-size: 13px;
+  margin-bottom: 4px;
 }
 
 @media (max-width: 640px) {
-  .support-bmc-btn {
+  a.support-bmc-btn {
     height: 34px;
     padding: 0 11px;
     gap: 6px;
