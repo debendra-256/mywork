@@ -1,0 +1,251 @@
+/* ==========================================================================
+   AI Models Marquee — Home page bottom strip
+   Pastel pill badges with circular white icon chips & seamless infinite scroll
+   ========================================================================== */
+
+.ai-marquee-section {
+  position: relative;
+  width: 100%;
+  margin: 28px 0 36px;
+  padding: 26px 0 30px;
+  border-radius: 22px;
+  background: linear-gradient(
+    90deg,
+    rgba(254, 242, 242, 0.55) 0%,
+    rgba(255, 255, 255, 0.85) 35%,
+    rgba(255, 255, 255, 0.85) 65%,
+    rgba(236, 253, 245, 0.65) 100%
+  );
+  overflow: hidden;
+}
+
+html[data-scheme="dark"] .ai-marquee-section {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 27, 46, 0.65) 0%,
+    rgba(15, 23, 42, 0.72) 50%,
+    rgba(16, 32, 39, 0.65) 100%
+  );
+}
+
+.ai-marquee-caption {
+  margin: 0 0 18px;
+  padding: 0 16px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 550;
+  color: #64748b;
+  letter-spacing: -0.005em;
+}
+
+html[data-scheme="dark"] .ai-marquee-caption {
+  color: #94a3b8;
+}
+
+.ai-marquee-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.ai-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: ai-marquee-scroll 34s linear infinite;
+}
+
+.ai-marquee-viewport:hover .ai-marquee-track {
+  animation-play-state: paused;
+}
+
+.ai-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 14px;
+  flex-shrink: 0;
+}
+
+@keyframes ai-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ai-model-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  height: 54px;
+  padding: 0 20px 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-border, #e2e8f0);
+  background: var(--pill-bg, #f8fafc);
+  color: var(--pill-text, #1e293b);
+  font-size: 15.5px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ai-model-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.2);
+}
+
+.ai-model-icon-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* Individual AI Model Pastel Themes (matching reference screenshot) */
+.ai-pill-deepseek {
+  --pill-bg: #eef0ff;
+  --pill-border: #dce0fb;
+  --pill-text: #2f4dd0;
+}
+
+.ai-pill-mistral {
+  --pill-bg: #fef1e4;
+  --pill-border: #f8dfc7;
+  --pill-text: #b8440e;
+}
+
+.ai-pill-llama {
+  --pill-bg: #eaf1fe;
+  --pill-border: #d5e3fc;
+  --pill-text: #1565d8;
+}
+
+.ai-pill-perplexity {
+  --pill-bg: #e7f4f4;
+  --pill-border: #cee7e7;
+  --pill-text: #135d61;
+}
+
+.ai-pill-midjourney {
+  --pill-bg: #f3f0ec;
+  --pill-border: #e4ded7;
+  --pill-text: #18181b;
+}
+
+.ai-pill-gemini {
+  --pill-bg: #eff2ff;
+  --pill-border: #dde3fd;
+  --pill-text: #3849c7;
+}
+
+.ai-pill-claude {
+  --pill-bg: #faefe8;
+  --pill-border: #f1dcd0;
+  --pill-text: #b95a33;
+}
+
+.ai-pill-chatgpt {
+  --pill-bg: #e8f7f1;
+  --pill-border: #ccece0;
+  --pill-text: #0f6b4a;
+}
+
+.ai-pill-flow {
+  --pill-bg: #e9f4ff;
+  --pill-border: #d0e7fd;
+  --pill-text: #1d4ed8;
+}
+
+.ai-pill-copilot {
+  --pill-bg: #eef0fe;
+  --pill-border: #d8ddfb;
+  --pill-text: #4338ca;
+}
+
+.ai-pill-grok {
+  --pill-bg: #f1f3f6;
+  --pill-border: #dfe3ea;
+  --pill-text: #111827;
+}
+
+.ai-pill-firefly {
+  --pill-bg: #fdeef3;
+  --pill-border: #f9d5e2;
+  --pill-text: #be185d;
+}
+
+/* Dark Theme Adaptation */
+html[data-scheme="dark"] .ai-model-pill {
+  background: rgba(30, 41, 59, 0.78);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #f1f5f9;
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.5);
+}
+
+html[data-scheme="dark"] .ai-model-icon-circle {
+  background: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .ai-marquee-section {
+    margin: 20px 0 28px;
+    padding: 20px 0 24px;
+    border-radius: 16px;
+  }
+
+  .ai-model-pill {
+    height: 46px;
+    padding: 0 16px 0 7px;
+    gap: 9px;
+    font-size: 14px;
+  }
+
+  .ai-model-icon-circle {
+    width: 32px;
+    height: 32px;
+  }
+
+  .ai-marquee-group {
+    gap: 10px;
+    padding-right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .ai-marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+}

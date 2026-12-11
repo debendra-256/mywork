@@ -10,6 +10,7 @@ import { useSidebarVisible } from '../tools/sidebar/sidebarSettings'
 import { themeList, type ThemeId } from '../theme/themes'
 import { HomeLanding } from '../landing/Landing'
 import { PosterGuideBlog } from '../landing/PosterGuideBlog'
+import { AiModelsMarquee } from '../landing/AiModelsMarquee'
 import { ToolSurface } from '../tools/toolRuntime'
 import { promptCatalog, promptCategories } from '../data/prompt-catalog'
 import { createPromptRepository } from '../data/prompt-repository'
@@ -114,36 +115,9 @@ interface NavItem {
   glyph?: keyof typeof navGlyphs
 }
 
-/** The top-bar navigation from the design: Home, Tools, Prompts, Resources, Pricing. */
+/** The top-bar navigation: Home, Prompts, Resume Builder, GetEmoji, About Us, Contact Us. */
 const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string; items?: NavItem[] }[] = [
   { id: 'home', label: 'Home', href: '/' },
-  {
-    id: 'tools',
-    label: 'Tools',
-    items: [
-      { group: 'Image', toolId: 'collage' },
-      { toolId: 'certificate-generator' },
-      { toolId: 'poster' },
-      { toolId: 'compress-image' },
-      { toolId: 'image-resizer' },
-      { toolId: 'image-converter' },
-      { toolId: 'image-cropper' },
-      { toolId: 'remove-object' },
-      { toolId: 'watermark-remover' },
-      { toolId: 'passport-photo' },
-      { group: 'PDF', toolId: 'resume-builder' },
-      { toolId: 'unlock-pdf' },
-      { group: 'Video', toolId: 'screen-recorder' },
-      { toolId: 'shorts' },
-      { group: 'Writing', toolId: 'fakechat' },
-      { toolId: 'emoji-text' },
-      { toolId: 'get-emoji' },
-      { group: 'File', toolId: 'qr-code' },
-      { toolId: 'video-downloader' },
-      { group: 'AI & Utilities', toolId: 'prompt-generator' },
-      { toolId: 'mindcloud' },
-    ],
-  },
   {
     id: 'prompts',
     label: 'Prompts',
@@ -1680,6 +1654,7 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
         {shown.length ? <><div className="prompt-grid">{pageItems.map((prompt, index) => <PromptCard key={prompt.id} prompt={prompt} index={(currentPage - 1) * libraryPageSize + index} saved={savedIds.includes(prompt.id)} engagement={engagementFor(counts, prompt.id)} onToggleSave={() => toggleSave(prompt.id)} onCopy={() => record(prompt.id, 'copy')} onHashtag={showHashtag} />)}</div>{totalPages > 1 && <nav className="library-pagination" aria-label="Prompt pages"><button className="pagination-edge" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page"><ArrowLeft size={15} /> Prev</button><div className="pagination-pages">{pageNumbers(currentPage, totalPages).map((entry, index) => entry === 'gap' ? <span className="pagination-gap" key={`gap-${index}`}>…</span> : <button key={entry} className={`pagination-page ${entry === currentPage ? 'is-current' : ''}`} onClick={() => goToPage(entry)} aria-current={entry === currentPage ? 'page' : undefined}>{entry}</button>)}</div><span className="pagination-range">{String((currentPage - 1) * libraryPageSize + 1).padStart(2, '0')}–{String((currentPage - 1) * libraryPageSize + pageItems.length).padStart(2, '0')} of {String(shown.length).padStart(2, '0')}</span><button className="pagination-edge" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Next page">Next <ArrowRight size={15} /></button></nav>}</> : <div className="no-results"><span>✳</span><h3>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'No published posts yet' : 'No prompts here yet'}</h3><p>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'Your Blogger connection is working. Publish a post on the blog and it will appear here.' : 'Try another category or search term.'}</p>{!(blogStatus === 'connected' && deduplicatedPrompts.length === 0) && <button onClick={() => { setActive('All'); setQuery('') }}>Show all prompts <ArrowRight size={15} /></button>}</div>}
       </section>
       <PosterGuideBlog />
+      <AiModelsMarquee />
       <SiteFooter />
     </div></main></div></div>
 }

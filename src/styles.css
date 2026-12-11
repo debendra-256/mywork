@@ -1716,9 +1716,10 @@
 
 /* Prompt detail layout & arrangement */
 .prompt-detail {
-  width: min(1200px, 100%) !important;
-  margin: 0 auto !important;
-  padding: 24px clamp(16px, 4vw, 48px) 70px !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 20px clamp(16px, 2.5vw, 32px) 70px !important;
 }
 
 .detail-back {
@@ -1744,8 +1745,8 @@
 
 .detail-columns {
   display: grid !important;
-  grid-template-columns: minmax(320px, 440px) minmax(0, 1fr) !important;
-  gap: clamp(24px, 4vw, 44px) !important;
+  grid-template-columns: minmax(340px, 500px) minmax(0, 1fr) !important;
+  gap: clamp(24px, 3vw, 44px) !important;
   align-items: start !important;
   margin-top: 20px !important;
 }
