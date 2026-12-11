@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   Check,
@@ -357,14 +357,37 @@ const DYNAMIC_TEMPLATE_PRESETS: Record<
 }
 
 export function DynamicPromptsLandingPage({ prompts, header, footer }: SeoLandingProps) {
-  const [presetKey, setPresetKey] = useState<string>('political')
+  const location = useLocation()
+  const initialEvent = useMemo(() => new URLSearchParams(location.search).get('event')?.trim() ?? '', [location.search])
+  const initialDate = useMemo(() => new URLSearchParams(location.search).get('date')?.trim() ?? '', [location.search])
+
+  const [presetKey, setPresetKey] = useState<string>(() => (initialEvent ? 'festival' : 'political'))
   const [aspectRatio, setAspectRatio] = useState('4:5 Portrait (Instagram / Facebook Feed)')
   const [personName, setPersonName] = useState('Shri Rajesh Kumar')
   const [designation, setDesignation] = useState('Youth Wing Leader')
-  const [headline, setHeadline] = useState(DYNAMIC_TEMPLATE_PRESETS.political.headlineDefault)
-  const [slogan, setSlogan] = useState(DYNAMIC_TEMPLATE_PRESETS.political.sloganDefault)
+  const [headline, setHeadline] = useState(() =>
+    initialEvent ? `Happy ${initialEvent}` : DYNAMIC_TEMPLATE_PRESETS.political.headlineDefault
+  )
+  const [slogan, setSlogan] = useState(() =>
+    initialEvent
+      ? initialDate
+        ? `Warm wishes on ${initialEvent} (${initialDate})`
+        : `Warm greetings & best wishes on ${initialEvent}`
+      : DYNAMIC_TEMPLATE_PRESETS.political.sloganDefault
+  )
   const [colorTheme, setColorTheme] = useState('Saffron, White & Royal Navy')
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!initialEvent) return
+    setPresetKey('festival')
+    setHeadline(`Happy ${initialEvent}`)
+    setSlogan(
+      initialDate
+        ? `Warm wishes on ${initialEvent} (${initialDate})`
+        : `Warm greetings & best wishes on ${initialEvent}`
+    )
+  }, [initialEvent, initialDate])
 
   const visiblePrompts = useMemo(() => deduplicateVisiblePrompts(prompts), [prompts])
   const dynamicTemplates = useMemo(() => {

@@ -377,6 +377,29 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
+  // GENERATE POSTER FOR EVENTS
+  events: {
+    title: `Generate Poster for Events – Free Event Poster Templates & Prompts | ${BRAND_SEO_TITLE}`,
+    description:
+      'Generate custom posters for upcoming national days, global events, and Indian festivals on ImgMojo. Pick any event by name and date to customize dynamic AI poster prompts free.',
+    keywords:
+      'generate poster for events, event poster templates free, national day poster prompts, festival poster maker free, dynamic event poster prompts, ImgMojo events',
+    canonical: `${BASE_URL}/events`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: `Generate Poster for Events | ${BRAND_SEO_TITLE}`,
+    ogDescription:
+      'Browse all upcoming events and festivals by name and date to generate customizable AI posters free.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: 'Generate Poster for Events on ImgMojo',
+    twitterCard: 'summary_large_image',
+    twitterTitle: `Generate Poster for Events | ${BRAND_SEO_TITLE}`,
+    twitterDescription:
+      'Pick any event by name and date to customize and generate free AI event posters on ImgMojo.',
+    twitterImage: DEFAULT_OG_IMAGE,
+  },
+
   // SUPPORT ME
   support: {
     title: `Support me | ${BRAND_SEO_TITLE}`,
