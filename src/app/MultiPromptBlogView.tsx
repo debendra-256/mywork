@@ -23,6 +23,7 @@ import { appConfig } from '../config/app.config'
 import { downloadImageFile, imageAtWidth } from '../data/prompt-image'
 import type { Prompt, PromptSection } from '../domain/prompt'
 import { BloggerCommonText } from './BloggerCommonText'
+import { FormattedPromptBox } from './FormattedPromptBox'
 import './MultiPromptBlogView.css'
 
 export interface MultiPromptPlaceholder {
@@ -74,45 +75,6 @@ export interface MultiPromptCustomizerHelpers {
     emblems: MultiPromptPlacedEmblem[],
     fileName: string,
   ) => Promise<boolean>
-}
-
-/** Renders prompt text cleanly with styled bold headings and bullets while keeping clipboard copy exact. */
-function DecoratedPromptText({ text }: { text: string }) {
-  const paragraphs = text.split(/\n{2,}/).filter(Boolean)
-  return (
-    <div className="mpb-prompt-lines">
-      {paragraphs.map((para, pIdx) => {
-        const lines = para.split('\n').filter(Boolean)
-        return (
-          <div key={pIdx} className="mpb-prompt-para">
-            {lines.map((line, lIdx) => {
-              const boldHeader = line.match(/^\*\*(.+?)\*\*:?$/)
-              if (boldHeader) {
-                return (
-                  <div key={lIdx} className="mpb-prompt-subhead">
-                    {boldHeader[1]}
-                  </div>
-                )
-              }
-              if (/^[-•]\s+/.test(line)) {
-                return (
-                  <div key={lIdx} className="mpb-prompt-bullet">
-                    <span className="mpb-bullet-dot" aria-hidden="true" />
-                    <span>{line.replace(/^[-•]\s+/, '')}</span>
-                  </div>
-                )
-              }
-              return (
-                <p key={lIdx} className="mpb-prompt-line">
-                  {line}
-                </p>
-              )
-            })}
-          </div>
-        )
-      })}
-    </div>
-  )
 }
 
 function PromptSectionCard({
@@ -1049,52 +1011,40 @@ function PromptSectionCard({
           {/* DECORATED LIVE PROMPT BOX */}
           {section.promptText && (
             <div className="mpb-prompt-shell">
-              <div className="mpb-prompt-box">
-                <div className="mpb-prompt-topbar">
-                  <div className="mpb-prompt-label">
-                    <span className="mpb-prompt-dot" aria-hidden="true" />
-                    <span>AI PROMPT {badgeNum}</span>
-                    <span className="mpb-prompt-tag">READY TO COPY</span>
+              <FormattedPromptBox
+                className="is-embedded"
+                text={effectiveText}
+                label={`AI PROMPT ${badgeNum}`}
+                tag="READY TO COPY"
+                copied={copied}
+                onCopy={() => void handleCopy(false)}
+                footer={
+                  <div className="mpb-prompt-footer">
+                    <button
+                      type="button"
+                      className={`mpb-btn-primary ${copied ? 'is-copied' : ''}`}
+                      onClick={() => void handleCopy(false)}
+                    >
+                      {copied ? <Check size={15} /> : <Copy size={15} />}
+                      <span>{copied ? 'Copied to Clipboard' : 'Copy Prompt'}</span>
+                    </button>
+
+                    <div className="mpb-ai-launchers">
+                      {quickAiTargets.map((target) => (
+                        <button
+                          key={target.id}
+                          type="button"
+                          className="mpb-ai-btn"
+                          onClick={() => handleOpenAi(target.label, target.url)}
+                        >
+                          <span>Try in {target.label}</span>
+                          <ArrowUpRight size={13} />
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    className={`mpb-copy-top-btn ${copied ? 'is-copied' : ''}`}
-                    onClick={() => void handleCopy(false)}
-                  >
-                    {copied ? <Check size={14} /> : <Copy size={14} />}
-                    <span>{copied ? 'Copied!' : 'Copy Prompt'}</span>
-                  </button>
-                </div>
-
-                <div className="mpb-prompt-content">
-                  <DecoratedPromptText text={effectiveText} />
-                </div>
-
-                <div className="mpb-prompt-footer">
-                  <button
-                    type="button"
-                    className={`mpb-btn-primary ${copied ? 'is-copied' : ''}`}
-                    onClick={() => void handleCopy(false)}
-                  >
-                    {copied ? <Check size={15} /> : <Copy size={15} />}
-                    <span>{copied ? 'Copied to Clipboard' : 'Copy Prompt'}</span>
-                  </button>
-
-                  <div className="mpb-ai-launchers">
-                    {quickAiTargets.map((target) => (
-                      <button
-                        key={target.id}
-                        type="button"
-                        className="mpb-ai-btn"
-                        onClick={() => handleOpenAi(target.label, target.url)}
-                      >
-                        <span>Try in {target.label}</span>
-                        <ArrowUpRight size={13} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                }
+              />
 
               {statusMsg && (
                 <p className="mpb-status-msg" role="status">

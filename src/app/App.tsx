@@ -50,6 +50,7 @@ import { SeoHead } from '../seo/SeoHead'
 import { BRAND_SEO_TITLE } from '../seo/seoConfig'
 import { CustomizedPosterGuide } from './CustomizedPosterGuide'
 import { MultiPromptBlogView } from './MultiPromptBlogView'
+import { FormattedPromptBox } from './FormattedPromptBox'
 import { BloggerCommonText } from './BloggerCommonText'
 import {
   DynamicPromptsLandingPage,
@@ -4624,24 +4625,13 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
             </div>
 
             {/* Display the Prompt for all Blogger / Prompt Pages */}
-            <div className="detail-prompt-block is-decorated">
-              <div className="detail-prompt-label">
-                <div className="mpb-prompt-label">
-                  <span className="mpb-prompt-dot" aria-hidden="true" />
-                  <span>THE PROMPT</span>
-                  <span className="mpb-prompt-tag">READY TO COPY</span>
-                </div>
-                <button
-                  type="button"
-                  className={`mpb-copy-top-btn ${copied ? 'is-copied' : ''}`}
-                  onClick={copy}
-                >
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
-                  <span>{copied ? 'Copied!' : 'Copy Prompt'}</span>
-                </button>
-              </div>
-              <div className="detail-prompt-text">{effectivePrompt}</div>
-            </div>
+            <FormattedPromptBox
+              text={effectivePrompt}
+              label="THE PROMPT"
+              tag="READY TO COPY"
+              copied={copied}
+              onCopy={copy}
+            />
 
             <div className="detail-action-buttons">
               <button className="copy-large" onClick={copy}>
