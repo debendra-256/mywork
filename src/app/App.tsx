@@ -1128,8 +1128,12 @@ function PromptCard({ prompt, index, saved, onToggleSave }: { prompt: Prompt; in
 }
 
 function FeatureHero({ prompts }: { prompts: Prompt[] }) {
-  const nonPoliticalPrompts = prompts.filter((item) => !isPoliticalBlog(item) && !isPosterPrompt(item) && Boolean(item.image))
-  const nonPoliticalCatalog = promptCatalog.filter((item) => !isPoliticalBlog(item) && Boolean(item.image))
+  const nonPoliticalPrompts = prompts.filter(
+    (item) => !isPoliticalBlog(item) && !isPosterPrompt(item) && !hasPromptLibraryHashtag(item) && Boolean(item.image)
+  )
+  const nonPoliticalCatalog = promptCatalog.filter(
+    (item) => !isPoliticalBlog(item) && !hasPromptLibraryHashtag(item) && Boolean(item.image)
+  )
   const source =
     nonPoliticalPrompts.length >= 4
       ? nonPoliticalPrompts
@@ -1466,14 +1470,19 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
   )
   const { categories, hashtags } = useMemo(() => collectPromptFilters(deduplicatedPrompts), [deduplicatedPrompts])
   const politicsPrompts = useMemo(() => deduplicatedPrompts.filter(isPoliticsPrompt), [deduplicatedPrompts])
-  const bridalPrompts = useMemo(() => deduplicatedPrompts.filter(isBridalPrompt), [deduplicatedPrompts])
+  const bridalPrompts = useMemo(
+    () => deduplicatedPrompts.filter((p) => isBridalPrompt(p) && !hasPromptLibraryHashtag(p)),
+    [deduplicatedPrompts]
+  )
   const visiblePoliticalPrompts = useMemo(
     () => politicsPrompts.filter((item) => Boolean(item.image) && !isPosterPrompt(item)),
     [politicsPrompts]
   )
   const visibleDailyViralPrompts = useMemo(() => {
     const politicalIds = new Set(politicsPrompts.map((item) => item.id))
-    return deduplicatedPrompts.filter((item) => Boolean(item.image) && !isPosterPrompt(item) && !politicalIds.has(item.id))
+    return deduplicatedPrompts.filter(
+      (item) => Boolean(item.image) && !isPosterPrompt(item) && !politicalIds.has(item.id) && !hasPromptLibraryHashtag(item)
+    )
   }, [deduplicatedPrompts, politicsPrompts])
   const politicalCategories = useMemo(
     () => collectPoliticalCategories(visiblePoliticalPrompts, menuSections),
@@ -1484,7 +1493,7 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
     const term = query.trim().toLowerCase()
     const activeNorm = active.toLowerCase().replace(/^#+/, '')
     const politicalCatKey = parsePoliticalCategoryFilter(active)
-    let items = deduplicatedPrompts
+    let items = deduplicatedPrompts.filter((item) => activeNorm === 'promptlibrary' || !hasPromptLibraryHashtag(item))
     if (active === DAILY_VIRAL_FILTER || activeNorm === 'non-political' || activeNorm === 'daily-viral') {
       items = visibleDailyViralPrompts
     } else if (politicalCatKey === 'all' || activeNorm === 'political' || activeNorm === 'politics') {
@@ -1747,7 +1756,7 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
     if (cleanFilter && cleanFilter !== 'all') {
       items = items.filter((item) => {
         if (cleanFilter === 'non-political' || cleanFilter === 'daily-viral' || cleanFilter === 'exclude-politics') {
-          return !isPoliticalBlog(item)
+          return !isPoliticalBlog(item) && !hasPromptLibraryHashtag(item)
         }
         const politicalCat = parsePoliticalCategoryFilter(cleanFilter)
         if (politicalCat === 'all' || cleanFilter === 'political' || cleanFilter === 'politics') {

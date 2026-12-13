@@ -301,7 +301,7 @@ export function HomeLanding({
     const politicalIds = new Set(politicalPrompts.map((p) => p.id))
     const visibleAll = allPrompts.filter((p) => Boolean(p.image) && !isPosterPrompt(p))
     const visiblePolitical = politicalPrompts.filter((p) => Boolean(p.image) && !isPosterPrompt(p))
-    const visibleNonPolitical = visibleAll.filter((p) => !politicalIds.has(p.id))
+    const visibleNonPolitical = visibleAll.filter((p) => !politicalIds.has(p.id) && !hasPromptLibraryHashtag(p))
     return {
       dailyPromptsCount: visibleNonPolitical.length,
       freeTemplatesCount: visiblePolitical.length,
@@ -365,7 +365,9 @@ export function HomeLanding({
     }
 
     // 0. Upcoming Events / Festivals (within 5 days before event date) matched by hashtag
-    const promptPool = allPrompts.length > 0 ? allPrompts : politicalPrompts
+    const promptPool = (allPrompts.length > 0 ? allPrompts : politicalPrompts).filter(
+      (p) => !hasPromptLibraryHashtag(p)
+    )
     const { posts: upcomingEventPosts, eventNames } = getUpcomingEventPosts(
       promptPool,
       loadMenuSections()
