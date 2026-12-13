@@ -60,9 +60,9 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   home: {
     title: BRAND_SEO_TITLE,
     description:
-      'ImgMojo is a free AI Prompt Library & Dynamic Prompt Customizer. Browse example-backed AI prompts, customize dynamic prompts with live variables, and create political templates free for ChatGPT, Google Gemini, and Midjourney.',
+      'ImgMojo is a free AI Prompt Library & Dynamic Prompt Customizer. Browse example-backed AI prompts, customize dynamic prompts with live dropdown & text variables, and create political templates free for ChatGPT, Google Gemini, and Midjourney.',
     keywords:
-      'ImgMojo, AI prompts, free AI prompts, dynamic prompts, dynamic AI prompts, customizable prompts, create political templates free, free political poster templates, political poster maker free, AI poster prompts, festival poster prompts, ChatGPT prompts, Gemini photo prompts, viral AI prompts',
+      'ImgMojo, Prompt Library, AI prompts, free AI prompts, dynamic prompts, dynamic AI prompts, customizable prompts, create political templates free, free political poster templates, political poster maker free, AI poster prompts, World Tour travel photo prompt, WhatsApp sticker AI prompt, passport style photo prompt for Gemini, 1980s retro photo prompts for Gemini, festival poster prompts, generate poster for events, ChatGPT prompts, Gemini photo prompts, Midjourney prompts, viral AI prompts',
     canonical: `${BASE_URL}/`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
@@ -137,9 +137,9 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   prompts: {
     title: 'Free AI Prompts Library – Poster, Photo & Video Prompts | ImgMojo',
     description:
-      'Explore free AI prompts with real example outputs on ImgMojo. Copy ready-to-use and dynamic prompts for posters, portraits, festivals, political greetings, and AI videos in ChatGPT, Google Gemini, and Midjourney.',
+      'Explore free AI prompts with real example outputs on ImgMojo. Copy ready-to-use and dynamic prompts for travel portraits, WhatsApp stickers, passport photos, 1980s retro portraits, posters, festivals, political greetings, and AI videos in ChatGPT, Google Gemini, and Midjourney.',
     keywords:
-      'AI prompts, free AI prompts, AI prompt library, image prompts, poster prompts, ChatGPT image prompts, Gemini photo prompts, Midjourney prompts, AI video prompts, viral prompts, ImgMojo prompts',
+      'Prompt Library, AI prompts, free AI prompts, AI prompt library, image prompts, poster prompts, World Tour travel photography prompt, WhatsApp sticker generator prompt, passport photo Gemini prompt, 1980s retro photo prompts for Gemini, ChatGPT image prompts, Gemini photo prompts, Midjourney prompts, AI video prompts, viral prompts, ImgMojo prompts',
     canonical: `${BASE_URL}/prompts`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
@@ -162,9 +162,9 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   'dynamic-prompts': {
     title: 'Dynamic Prompts – Interactive AI Prompt Customizer Free | ImgMojo',
     description:
-      'Build and customize dynamic prompts free on ImgMojo. Fill live variables—name, designation, slogan, greeting, dress color, poster size (4:5, 9:16, 1:1), party flag & emblem—and copy ready AI prompts for ChatGPT, Gemini & Midjourney.',
+      'Build and customize dynamic prompts free on ImgMojo. Fill live dropdown & text variables—shirt color, sunglasses, destination, sticker style, expression, caption, name, designation, slogan, poster size (4:5, 9:16, 1:1), party flag & emblem—and copy ready AI prompts for ChatGPT, Gemini & Midjourney.',
     keywords:
-      'dynamic prompts, dynamic AI prompts, interactive prompt generator, customizable AI prompts, variable prompt templates, dynamic poster prompts, dynamic prompt builder free, ChatGPT dynamic prompts, Gemini dynamic prompts, ImgMojo',
+      'dynamic prompts, dynamic AI prompts, interactive prompt generator, customizable AI prompts, variable prompt templates, dropdown dynamic prompts, dynamic poster prompts, dynamic prompt builder free, World Tour dynamic travel prompt, dynamic WhatsApp sticker generator, ChatGPT dynamic prompts, Gemini dynamic prompts, ImgMojo',
     canonical: `${BASE_URL}/dynamic-prompts`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
@@ -212,9 +212,9 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   search: {
     title: `Search Prompts & Templates | ${BRAND_SEO_TITLE}`,
     description:
-      'Search ImgMojo for free AI prompts, dynamic prompts, customizable political templates, festival greetings, birthday wishes, AI video prompts, and viral portrait ideas.',
+      'Search ImgMojo for free AI prompts, Prompt Library guides, dynamic prompts, customizable political templates, travel & retro photo prompts, WhatsApp sticker prompts, passport photo prompts, festival greetings, and viral portrait ideas.',
     keywords:
-      'search AI prompts, dynamic prompts, create political templates free, AI prompt library, customizable poster templates, political poster prompts, festival poster prompts, ImgMojo search',
+      'search AI prompts, PromptLibrary, dynamic prompts, create political templates free, AI prompt library, customizable poster templates, passport photo prompt Gemini, 1980s retro photo prompt, WhatsApp sticker prompt, World Tour travel prompt, political poster prompts, festival poster prompts, ImgMojo search',
     canonical: `${BASE_URL}/Globalsearch`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
@@ -383,7 +383,7 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     description:
       'Generate custom posters for upcoming national days, global events, and Indian festivals on ImgMojo. Pick any event by name and date to customize dynamic AI poster prompts free.',
     keywords:
-      'generate poster for events, event poster templates free, national day poster prompts, festival poster maker free, dynamic event poster prompts, ImgMojo events',
+      'generate poster for events, event poster templates free, national day poster prompts, festival poster maker free, dynamic event poster prompts, Indian festival banner prompts, Republic Day poster prompt, Independence Day poster prompt, ImgMojo events',
     canonical: `${BASE_URL}/events`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,

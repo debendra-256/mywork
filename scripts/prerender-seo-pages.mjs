@@ -262,7 +262,7 @@ export function prerenderSeoPages() {
       description:
         'Explore free AI prompts with real example outputs on ImgMojo. Copy ready-to-use and dynamic prompts for posters, portraits, festivals, political greetings, and AI videos in ChatGPT, Google Gemini, and Midjourney.',
       keywords:
-        'AI prompts, free AI prompts, AI prompt library, image prompts, poster prompts, ChatGPT image prompts, Gemini photo prompts, Midjourney prompts, AI video prompts, ImgMojo prompts',
+        'Prompt Library, AI prompts, free AI prompts, AI prompt library, image prompts, poster prompts, World Tour travel photo prompt, WhatsApp sticker AI prompt, passport style photo prompt for Gemini, 1980s retro photo prompts for Gemini, ChatGPT image prompts, Gemini photo prompts, Midjourney prompts, AI video prompts, ImgMojo prompts',
       h1: 'Free AI Prompts for Posters, Portraits, Political Greetings & Videos',
       lead: 'Explore curated, example-backed AI prompts ready for ChatGPT, Google Gemini, Google Flow, Midjourney, and Adobe Firefly. Every prompt previews its finished output and includes live variable customization—100% free with zero sign-up.',
       promptListHeading: 'Featured Free AI Prompt Templates',
@@ -314,7 +314,7 @@ export function prerenderSeoPages() {
       description:
         'Build and customize dynamic prompts free on ImgMojo. Fill live variables—name, designation, slogan, greeting, dress color, poster size (4:5, 9:16, 1:1), party flag & emblem—and copy ready AI prompts for ChatGPT, Gemini & Midjourney.',
       keywords:
-        'dynamic prompts, dynamic AI prompts, interactive prompt generator, customizable AI prompts, variable prompt templates, dynamic poster prompts, dynamic prompt builder free, ChatGPT dynamic prompts, Gemini dynamic prompts, ImgMojo',
+        'dynamic prompts, dynamic AI prompts, interactive prompt generator, customizable AI prompts, variable prompt templates, dropdown dynamic prompts, dynamic poster prompts, dynamic prompt builder free, World Tour dynamic travel prompt, dynamic WhatsApp sticker generator, ChatGPT dynamic prompts, Gemini dynamic prompts, ImgMojo',
       h1: 'Dynamic Prompts – Customize AI Prompts Live with Interactive Variables',
       lead: 'Stop manually editing walls of prompt text. ImgMojo dynamic prompts let you customize names, designations, slogans, greeting headlines, dress colors, poster sizes (4:5, 9:16, 1:1), party flags, and emblems in real time—free with zero sign-up.',
       promptListHeading: 'Popular Dynamic Prompt Templates on ImgMojo',

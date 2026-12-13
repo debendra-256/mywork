@@ -31,12 +31,33 @@ const STATIC_ROUTES = [
   { path: '/prompts', title: 'Free AI Prompts Library – Poster, Photo & Video Prompts' },
   { path: '/dynamic-prompts', title: 'Dynamic Prompts – Interactive AI Prompt Customizer Free' },
   { path: '/political-templates', title: 'Create Political Templates Free – Political Poster Maker & Prompts' },
+  { path: '/events', title: 'Generate Poster for Events – Free Event Poster Templates & Prompts' },
+  { path: '/store', title: 'Digital Store – Poster Packs & Creative Guides' },
   { path: '/Globalsearch', title: 'Search AI Poster, Dynamic & Political Prompts' },
   { path: '/about', title: 'About Us' },
   { path: '/privacy', title: 'Privacy Policy' },
   { path: '/disclaimer', title: 'Disclaimer' },
   { path: '/terms', title: 'Terms & Conditions' },
   { path: '/contact', title: 'Contact Us' },
+]
+
+const PROMPT_LIBRARY_FALLBACKS = [
+  {
+    slug: 'world-tour-dynamic-travel-photography.html',
+    title: 'World Tour – Dynamic Travel Photography Prompt',
+  },
+  {
+    slug: 'dynamic-whatsapp-sticker-generator.html',
+    title: 'Dynamic WhatsApp Sticker Generator Prompt',
+  },
+  {
+    slug: 'passport-style-photo-prompt-for-gemini.html',
+    title: 'Passport Style Photo Prompt for Gemini',
+  },
+  {
+    slug: '1980s-retro-photo-prompts-for-gemini.html',
+    title: '1980s Retro Photo Prompts for Gemini',
+  },
 ]
 
 // 2. Extract Catalog Prompts from local files
@@ -170,7 +191,11 @@ export async function generateSitemap() {
     )
   }
 
-  // 3. Add Local Catalog Prompts as fallbacks
+  // 3. Ensure featured Prompt Library pages & local catalog prompts are always included
+  for (const pl of PROMPT_LIBRARY_FALLBACKS) {
+    addUrl(`${BASE_URL}/prompt/${pl.slug}`, today, null, pl.title)
+  }
+
   const localPrompts = extractLocalCatalogPrompts()
   console.log(`[sitemap] Found ${localPrompts.length} local catalog prompts.`)
 

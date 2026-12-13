@@ -3914,6 +3914,25 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
     : window.location.origin
   const pageUrl = `${shareOrigin.replace(/\/+$/, '')}/prompt/${encodeURIComponent(prompt.slug)}`
   const seoTitle = activeSection?.title || prompt.title
+  const seoKeywords = Array.from(
+    new Set(
+      [
+        ...hashtags,
+        seoTitle,
+        prompt.category,
+        prompt.tool,
+        prompt.style,
+        ...placeholders.map((p) => p.label),
+        'ImgMojo',
+        'AI prompt',
+        'dynamic prompt',
+        'Gemini photo prompt',
+        'ChatGPT prompt',
+      ]
+        .map((s) => (s || '').trim())
+        .filter(Boolean)
+    )
+  ).join(', ')
   const seoDescription = activeSection?.promptText
     ? activeSection.promptText.length > 180
       ? `${activeSection.promptText.slice(0, 177)}…`
@@ -3970,7 +3989,7 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
       <SeoHead
         title={`${seoTitle} | ${BRAND_SEO_TITLE}`}
         description={seoDescription}
-        keywords={hashtags.join(', ')}
+        keywords={seoKeywords}
         canonical={pageUrl}
         ogTitle={`${seoTitle} | ${BRAND_SEO_TITLE}`}
         ogDescription={seoDescription}

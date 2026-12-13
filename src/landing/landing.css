@@ -1266,18 +1266,72 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   color: #ff9183;
 }
 
-@media (min-width: 821px) {
+@media (min-width: 1121px) {
   .top-cats {
     display: flex;
+    flex-shrink: 0;
+  }
+  .top-search,
+  .top-search.is-always-wide {
+    min-width: 160px;
   }
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1120px) {
+  .topbar {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 16px;
+  }
+  .top-actions {
+    display: contents;
+  }
+  .brand {
+    order: 2;
+  }
   .top-search,
   .top-search.is-always-wide {
-    flex: 1 1 260px;
-    min-width: 180px;
+    order: 3;
+    flex: 1 1 200px;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+    height: 40px;
+  }
+  .theme-menu {
+    order: 4;
+    flex: 0 0 auto;
+  }
+  a.support-bmc-btn {
+    order: 5;
+    flex: 0 0 auto;
+  }
+  .creator-link {
+    order: 6;
+    flex: 0 0 auto;
+  }
+  .top-cats {
+    order: 7;
+    flex: 1 0 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .top-cats::-webkit-scrollbar {
+    display: none;
+  }
+  .top-nav-link,
+  .top-cat-btn {
+    flex-shrink: 0;
   }
   .hero-prompts-duo,
   .hero-templates-deck {
@@ -1309,19 +1363,93 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   .landing-category-grid.landing-category-grid-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .topbar {
-    gap: 14px;
-  }
-  .top-search,
-  .top-search.is-always-wide {
-    flex: 1 1 220px;
-    min-width: 150px;
-  }
   .creator-link {
     width: 38px;
     padding: 0;
+    gap: 0;
     justify-content: center;
     font-size: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    position: relative;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .menu-toggle {
+    order: 1;
+    flex: 0 0 auto;
+  }
+  .brand {
+    order: 2;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .brand-header-logo {
+    height: 31px;
+    max-width: 120px;
+  }
+  .theme-menu {
+    order: 3;
+  }
+  .theme-menu-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  a.support-bmc-btn {
+    order: 4;
+    height: 34px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 12px;
+    border-radius: 9px;
+  }
+  .creator-link {
+    order: 5;
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    font-size: 0;
+    border-radius: 9px;
+  }
+  .top-search,
+  .top-search.is-always-wide {
+    order: 6;
+    flex: 1 0 100%;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: 38px;
+    padding: 0 12px;
+  }
+  .top-search-autocomplete {
+    min-width: 0;
+    width: 100%;
+    left: 0;
+    right: 0;
+  }
+  .top-cats {
+    order: 7;
+    padding-top: 6px;
+  }
+  .top-nav-link,
+  .top-cat-btn {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .theme-menu-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: -110px;
+    left: auto;
+    width: min(262px, calc(100vw - 24px));
   }
 }
 
@@ -1360,43 +1488,6 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   .landing-prompt-library-thumb {
     border-radius: 10px;
   }
-  .top-actions {
-    gap: 7px;
-  }
-  .top-search,
-  .top-search.is-always-wide {
-    min-width: 130px;
-    height: 38px;
-    padding: 0 10px;
-  }
-  .top-search.is-open {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    top: 11px;
-    z-index: 30;
-    flex-basis: auto;
-    max-width: none;
-    width: auto;
-    margin: 0;
-    background: var(--paper);
-  }
-  .top-search-autocomplete {
-    min-width: 0;
-    width: 100%;
-    left: 0;
-    right: 0;
-  }
-  .theme-menu-panel {
-    position: fixed;
-    top: 60px;
-    right: 12px;
-    left: auto;
-    width: min(262px, calc(100vw - 24px));
-  }
-  .creator-link {
-    display: inline-flex;
-  }
 }
 
 @media (max-width: 480px) {
@@ -1406,6 +1497,28 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   }
   .landing-prompt-library-thumb {
     aspect-ratio: 16 / 9.2;
+  }
+}
+
+@media (max-width: 400px) {
+  .topbar {
+    padding: 8px 10px;
+    gap: 7px 6px;
+  }
+  .brand-header-logo {
+    height: 27px;
+    max-width: 100px;
+  }
+  .theme-menu-btn,
+  .creator-link {
+    width: 32px;
+    height: 32px;
+  }
+  a.support-bmc-btn {
+    height: 32px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 11px;
   }
 }
 
