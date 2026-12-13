@@ -3991,9 +3991,12 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
       />
       <Header onMenu={() => navigate('/')} />
       <main className="prompt-detail">
-        <button className="detail-back" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} /> Back to prompts
-        </button>
+        <div className="detail-top-header">
+          <button className="detail-back" onClick={() => navigate(-1)}>
+            <ArrowLeft size={16} /> Back to prompts
+          </button>
+          <h1 className="detail-page-title">{prompt.title}</h1>
+        </div>
         {prompt.sections && prompt.sections.length >= 2 ? (
           <MultiPromptBlogView
             prompt={prompt}
@@ -4304,7 +4307,6 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
                 </span>
               )}
             </div>
-            <h1>{prompt.title}</h1>
 
             {/* Prompt Customization Studio Card */}
             <div className="prompt-customizer-card" ref={customizerRef}>

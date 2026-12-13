@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
 import './PromptLibraryGuide.css'
 
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 const PROMPT_LIBRARY_BLOG_CONTENT: Record<string, () => ReactNode> = {
   'world-tour-dynamic-travel-photography': () => (
     <article className="blog-content pu-guide">
@@ -303,12 +307,13 @@ const PROMPT_LIBRARY_BLOG_CONTENT: Record<string, () => ReactNode> = {
         <p>
           <strong>Ready to start your virtual journey?</strong>
         </p>
-        <a
+        <button
+          type="button"
           className="pu-cta-btn"
-          href="https://www.imgmojo.com/prompt/world-tour-dynamic-travel-photography.html"
+          onClick={scrollToTop}
         >
           Try the World Tour Dynamic Travel Photography Prompt on ImgMojo
-        </a>
+        </button>
       </section>
     </article>
   ),
@@ -543,21 +548,16 @@ const PROMPT_LIBRARY_BLOG_CONTENT: Record<string, () => ReactNode> = {
         <ol className="pu-card-grid">
           <li className="pu-mini-card">
             <span className="pu-item-n">1</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/chatgpt-logo.png"
+                alt="ChatGPT logo"
+                loading="lazy"
+              />
+            </span>
             <div className="pu-mini-body">
-              <div className="pu-tool-head">
-                <span className="pu-tool-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="3.4" stroke="#10A37F" strokeWidth="1.8" />
-                    <path
-                      d="M12 3.8a4.2 4.2 0 0 1 4.1 3.3M19.1 7.9a4.2 4.2 0 0 1-.8 5.2M19.1 16.1a4.2 4.2 0 0 1-5 1.9M12 20.2a4.2 4.2 0 0 1-4.1-3.3M4.9 16.1a4.2 4.2 0 0 1 .8-5.2M4.9 7.9a4.2 4.2 0 0 1 5-1.9"
-                      stroke="#10A37F"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-                <h3>ChatGPT</h3>
-              </div>
+              <h3>ChatGPT</h3>
               <p>
                 Use ChatGPT to generate personalized cartoon stickers from your uploaded
                 photograph.{' '}
@@ -569,33 +569,16 @@ const PROMPT_LIBRARY_BLOG_CONTENT: Record<string, () => ReactNode> = {
           </li>
           <li className="pu-mini-card">
             <span className="pu-item-n">2</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/gemini-logo.png"
+                alt="Google Gemini logo"
+                loading="lazy"
+              />
+            </span>
             <div className="pu-mini-body">
-              <div className="pu-tool-head">
-                <span className="pu-tool-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <defs>
-                      <linearGradient
-                        id="puGeminiGrad"
-                        x1="3"
-                        y1="3"
-                        x2="21"
-                        y2="21"
-                        gradientUnits="userSpaceOnUse"
-                      >
-                        <stop offset="0%" stopColor="#EA4335" />
-                        <stop offset="35%" stopColor="#FBBC04" />
-                        <stop offset="68%" stopColor="#34A853" />
-                        <stop offset="100%" stopColor="#4285F4" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M12 2.5c.8 5.1 4.4 8.7 9.5 9.5-5.1.8-8.7 4.4-9.5 9.5-.8-5.1-4.4-8.7-9.5-9.5 5.1-.8 8.7-4.4 9.5-9.5Z"
-                      fill="url(#puGeminiGrad)"
-                    />
-                  </svg>
-                </span>
-                <h3>Google Gemini</h3>
-              </div>
+              <h3>Google Gemini</h3>
               <p>
                 Generate creative sticker designs with different expressions and cartoon styles.{' '}
                 <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
@@ -606,27 +589,16 @@ const PROMPT_LIBRARY_BLOG_CONTENT: Record<string, () => ReactNode> = {
           </li>
           <li className="pu-mini-card">
             <span className="pu-item-n">3</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/sticker-maker-logo.png"
+                alt="Sticker Maker logo"
+                loading="lazy"
+              />
+            </span>
             <div className="pu-mini-body">
-              <div className="pu-tool-head">
-                <span className="pu-tool-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M14.5 3.5H7.2A3.7 3.7 0 0 0 3.5 7.2v9.6a3.7 3.7 0 0 0 3.7 3.7h9.6a3.7 3.7 0 0 0 3.7-3.7V9.5l-6-6Z"
-                      fill="#25D366"
-                    />
-                    <path d="M14.5 3.5v4.3c0 .9.8 1.7 1.7 1.7h4.3" fill="#128C7E" />
-                    <circle cx="9.4" cy="11.2" r="1.1" fill="#ffffff" />
-                    <circle cx="14.2" cy="11.2" r="1.1" fill="#ffffff" />
-                    <path
-                      d="M8.8 14.3c.9 1.3 2 1.9 3.1 1.9s2.2-.6 3.1-1.9"
-                      stroke="#ffffff"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-                <h3>Sticker Maker</h3>
-              </div>
+              <h3>Sticker Maker</h3>
               <p>
                 Use a sticker maker application to crop, organize, and add your generated images to
                 WhatsApp.{' '}
@@ -642,35 +614,16 @@ const PROMPT_LIBRARY_BLOG_CONTENT: Record<string, () => ReactNode> = {
           </li>
           <li className="pu-mini-card">
             <span className="pu-item-n">4</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/canva-logo.png"
+                alt="Canva logo"
+                loading="lazy"
+              />
+            </span>
             <div className="pu-mini-body">
-              <div className="pu-tool-head">
-                <span className="pu-tool-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <defs>
-                      <linearGradient
-                        id="puCanvaGrad"
-                        x1="2"
-                        y1="2"
-                        x2="22"
-                        y2="22"
-                        gradientUnits="userSpaceOnUse"
-                      >
-                        <stop offset="0%" stopColor="#00C4CC" />
-                        <stop offset="55%" stopColor="#2B7DE9" />
-                        <stop offset="100%" stopColor="#7D2AE8" />
-                      </linearGradient>
-                    </defs>
-                    <circle cx="12" cy="12" r="9.5" fill="url(#puCanvaGrad)" />
-                    <path
-                      d="M15.4 9.2c-.8-.9-1.9-1.4-3.1-1.4-2.4 0-4.2 1.9-4.2 4.3 0 2.3 1.7 4.1 4 4.1 1.3 0 2.5-.6 3.3-1.6"
-                      stroke="#ffffff"
-                      strokeWidth="2.1"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-                <h3>Canva</h3>
-              </div>
+              <h3>Canva</h3>
               <p>
                 Canva can help you add text, decorative elements, and other creative touches to your
                 sticker designs.{' '}
@@ -831,12 +784,532 @@ const PROMPT_LIBRARY_BLOG_CONTENT: Record<string, () => ReactNode> = {
         <p>
           <strong>Ready to create your own WhatsApp stickers?</strong>
         </p>
-        <a
+        <button
+          type="button"
           className="pu-cta-btn"
-          href="https://www.imgmojo.com/prompt/dynamic-whatsapp-sticker-generator.html"
+          onClick={scrollToTop}
         >
           Try the Dynamic WhatsApp Sticker Generator on ImgMojo
-        </a>
+        </button>
+      </section>
+    </article>
+  ),
+
+  'passport-style-photo-prompt-for-gemini': () => (
+    <article className="blog-content pu-guide">
+      <header className="pu-head">
+        <p className="pu-pill">Free guide · customize &amp; copy in seconds</p>
+        <h1>How to Create a Passport-Style Photo Using Gemini AI</h1>
+        <div className="pu-lede">
+          <p>
+            Want to create a professional passport-style photograph using your own picture? With
+            ImgMojo, you can use a ready-made AI prompt to transform your normal photograph into a
+            clean and professional passport-style photo.
+          </p>
+          <p>
+            You don&apos;t need professional photography equipment or photo-editing skills. Simply
+            customize the prompt, copy it, and use Google Gemini to generate your image.
+          </p>
+        </div>
+      </header>
+
+      <section className="pu-band">
+        <span className="pu-kicker">Step by Step</span>
+        <h2>How to Use This Passport Photo Prompt</h2>
+        <p className="pu-band-sub">
+          Creating a passport-style photo with ImgMojo is simple. Follow these three easy steps:
+        </p>
+
+        <div className="pu-step-cards">
+          <div className="pu-step-card">
+            <div className="pu-step-top">
+              <span className="pu-step-n">1</span>
+              <h3>Step 1: Open the ImgMojo Prompt Library</h3>
+            </div>
+            <ul>
+              <li>
+                Visit the{' '}
+                <a href="https://www.imgmojo.com/prompt/passport-style-photo-prompt-for-gemini.html">
+                  Passport Style Photo Prompt
+                </a>{' '}
+                page.
+              </li>
+              <li>Explore the sample image and available prompt options.</li>
+            </ul>
+          </div>
+
+          <div className="pu-step-card">
+            <div className="pu-step-top">
+              <span className="pu-step-n">2</span>
+              <h3>Step 2: Customize Your Requirements</h3>
+            </div>
+            <ul>
+              <li>Choose your preferred photo style and appearance.</li>
+              <li>Customize the available dynamic variables according to your requirements.</li>
+              <li>Select the options that best match your desired passport-style photo.</li>
+            </ul>
+          </div>
+
+          <div className="pu-step-card">
+            <div className="pu-step-top">
+              <span className="pu-step-n">3</span>
+              <h3>Step 3: Copy the Prompt</h3>
+            </div>
+            <ul>
+              <li>
+                After customizing your requirements, click the <strong>Copy Prompt</strong> button.
+              </li>
+              <li>
+                Open{' '}
+                <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
+                  Google Gemini
+                </a>
+                .
+              </li>
+              <li>Upload your original photograph and paste the copied prompt.</li>
+              <li>Submit the prompt and let Gemini generate your passport-style photo.</li>
+              <li>Review and download your generated image.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="pu-section">
+        <h2>Which AI Tools Can You Use?</h2>
+        <ol className="pu-card-grid">
+          <li className="pu-mini-card">
+            <span className="pu-item-n">1</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/gemini-logo.png"
+                alt="Google Gemini logo"
+                loading="lazy"
+              />
+            </span>
+            <div className="pu-mini-body">
+              <h3>Google Gemini</h3>
+              <p>
+                Google Gemini is the recommended tool for uploading your photograph and generating a
+                passport-style image.{' '}
+                <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
+                  Open Google Gemini
+                </a>
+              </p>
+            </div>
+          </li>
+          <li className="pu-mini-card">
+            <span className="pu-item-n">2</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/chatgpt-logo.png"
+                alt="ChatGPT logo"
+                loading="lazy"
+              />
+            </span>
+            <div className="pu-mini-body">
+              <h3>ChatGPT</h3>
+              <p>
+                You can also experiment with the customized prompt using ChatGPT&apos;s image
+                generation feature.{' '}
+                <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+                  Open ChatGPT
+                </a>
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section className="pu-section pu-prose">
+        <h2>Tips for Better Results</h2>
+        <ul>
+          <li>Use a clear, high-quality photograph.</li>
+          <li>Make sure your face is clearly visible.</li>
+          <li>Prefer a front-facing photograph.</li>
+          <li>Avoid sunglasses, heavy filters and dark lighting.</li>
+          <li>Check that your original facial identity is preserved.</li>
+          <li>Review the background, lighting and photo framing.</li>
+          <li>
+            Check the official passport photo requirements before using the generated image for any
+            application.
+          </li>
+        </ul>
+      </section>
+
+      <section className="pu-faq-split" aria-labelledby="pp-faq-h">
+        <div className="pu-faq-intro">
+          <span className="pu-kicker">FAQ</span>
+          <h2 id="pp-faq-h">Frequently Asked Questions (FAQ)</h2>
+        </div>
+        <div className="pu-faq">
+          <details open>
+            <summary>1. Is this passport photo prompt free to use?</summary>
+            <p>Yes. You can access and copy the prompt from ImgMojo for free.</p>
+          </details>
+          <details>
+            <summary>2. How do I use the passport photo prompt?</summary>
+            <p>
+              Open the ImgMojo prompt page, customize your requirements, and click the Copy Prompt
+              button. Then open Google Gemini, upload your photograph and paste the copied prompt.
+            </p>
+          </details>
+          <details>
+            <summary>3. Can I customize the passport photo prompt?</summary>
+            <p>
+              Yes. You can customize the available dynamic variables and select your preferred
+              options before copying the prompt.
+            </p>
+          </details>
+          <details>
+            <summary>4. Which AI tool is recommended for this prompt?</summary>
+            <p>
+              Google Gemini is the recommended tool. You can also try ChatGPT or other compatible
+              AI image-generation tools.
+            </p>
+          </details>
+          <details>
+            <summary>5. Can I upload my own photograph?</summary>
+            <p>
+              Yes. You can upload your own clear photograph as a reference image to generate a
+              passport-style photo.
+            </p>
+          </details>
+          <details>
+            <summary>6. Will the AI preserve my original face?</summary>
+            <p>
+              The prompt is designed to preserve your original facial identity. However, AI may
+              change some facial details. Always review the generated image carefully.
+            </p>
+          </details>
+          <details>
+            <summary>7. Can I generate multiple passport-style photos?</summary>
+            <p>
+              Yes. You can customize the prompt again or generate multiple versions using the same
+              original photograph.
+            </p>
+          </details>
+          <details>
+            <summary>8. Can I use the generated photo for official passport applications?</summary>
+            <p>
+              Not automatically. AI-generated photographs may not meet official passport photo
+              requirements. Check the applicable government guidelines for photo size, background,
+              facial position and other specifications before submitting.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section className="pu-cta-band">
+        <h2>Final Words</h2>
+        <p>
+          Creating a passport-style photograph with AI is easy with ImgMojo. You don&apos;t need
+          to write complicated prompts or have professional editing skills.
+        </p>
+        <p>
+          Just open the prompt page, customize your requirements, copy the prompt and use Google
+          Gemini to generate your photo.
+        </p>
+        <button type="button" className="pu-cta-btn" onClick={scrollToTop}>
+          Try the Passport Style Photo Prompt on ImgMojo
+        </button>
+      </section>
+
+      <section className="pu-section pu-prose">
+        <h2>Explore More AI Prompts on ImgMojo</h2>
+        <ul>
+          <li>
+            <a href="https://www.imgmojo.com/prompt/passport-style-photo-prompt-for-gemini.html">
+              Passport Style Photo Prompt
+            </a>
+          </li>
+          <li>
+            <a href="https://www.imgmojo.com/prompt/world-tour-dynamic-travel-photography.html">
+              World Tour Dynamic Travel Photography
+            </a>
+          </li>
+          <li>
+            <a href="https://www.imgmojo.com/">Explore All AI Prompts</a>
+          </li>
+        </ul>
+      </section>
+    </article>
+  ),
+
+  '1980s-retro-photo-prompts-for-gemini': () => (
+    <article className="blog-content pu-guide">
+      <header className="pu-head">
+        <p className="pu-pill">Free guide · customize &amp; copy in seconds</p>
+        <h1>How to Create 1980s Retro Vintage Photos Using Gemini AI</h1>
+        <div className="pu-lede">
+          <p>
+            Want to see how you would look in the 1980s? With ImgMojo, you can transform your normal
+            photographs into beautiful retro-style pictures using AI.
+          </p>
+          <p>
+            Create a nostalgic 1980s look with vintage hairstyles, traditional outfits,
+            Bollywood-inspired fashion, classic backgrounds, warm colours and old-film effects.
+          </p>
+          <p>
+            You don&apos;t need professional photo-editing skills. ImgMojo provides ready-made AI
+            prompts that you can customize according to your preferences and use with Google Gemini
+            or ChatGPT.
+          </p>
+        </div>
+      </header>
+
+      <section className="pu-band">
+        <span className="pu-kicker">Step by Step</span>
+        <h2>How to Use This 1980s Retro Photo Prompt</h2>
+        <p className="pu-band-sub">
+          Creating your own vintage-style photograph with ImgMojo is simple. Follow these three
+          easy steps.
+        </p>
+
+        <div className="pu-step-cards">
+          <div className="pu-step-card">
+            <div className="pu-step-top">
+              <span className="pu-step-n">1</span>
+              <h3>Step 1: Open the ImgMojo Prompt Library</h3>
+            </div>
+            <ul>
+              <li>
+                Visit the{' '}
+                <a href="https://www.imgmojo.com/prompt/1980s-retro-photo-prompts-for-gemini.html">
+                  1980s Retro Photo Prompts for Gemini
+                </a>{' '}
+                page.
+              </li>
+              <li>Explore the available retro photo styles and sample images.</li>
+              <li>Choose the prompt that matches your preferred vintage look.</li>
+            </ul>
+          </div>
+
+          <div className="pu-step-card">
+            <div className="pu-step-top">
+              <span className="pu-step-n">2</span>
+              <h3>Step 2: Customize Your Requirements</h3>
+            </div>
+            <ul>
+              <li>Select your preferred 1980s retro photo style.</li>
+              <li>Customize the available dynamic variables according to your requirements.</li>
+              <li>Choose your preferred outfit, hairstyle, background or other available options.</li>
+              <li>Preview your selected options before copying the prompt.</li>
+            </ul>
+          </div>
+
+          <div className="pu-step-card">
+            <div className="pu-step-top">
+              <span className="pu-step-n">3</span>
+              <h3>Step 3: Copy the Prompt</h3>
+            </div>
+            <ul>
+              <li>
+                Click the <strong>Copy Prompt</strong> button after customization.
+              </li>
+              <li>
+                Open{' '}
+                <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
+                  Google Gemini
+                </a>{' '}
+                or{' '}
+                <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+                  ChatGPT
+                </a>
+                .
+              </li>
+              <li>Upload your original photograph.</li>
+              <li>Paste the copied prompt and submit it.</li>
+              <li>
+                Let the AI transform your photograph into a beautiful 1980s retro-style image.
+              </li>
+              <li>Review and download your generated image.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="pu-section">
+        <h2>Which AI Tools Can You Use?</h2>
+        <ol className="pu-card-grid">
+          <li className="pu-mini-card">
+            <span className="pu-item-n">1</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/gemini-logo.png"
+                alt="Google Gemini logo"
+                loading="lazy"
+              />
+            </span>
+            <div className="pu-mini-body">
+              <h3>Google Gemini</h3>
+              <p>
+                Google Gemini is a recommended tool for transforming your normal photographs into
+                vintage 1980s-style portraits.{' '}
+                <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
+                  Open Google Gemini
+                </a>
+              </p>
+            </div>
+          </li>
+          <li className="pu-mini-card">
+            <span className="pu-item-n">2</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/chatgpt-logo.png"
+                alt="ChatGPT logo"
+                loading="lazy"
+              />
+            </span>
+            <div className="pu-mini-body">
+              <h3>ChatGPT</h3>
+              <p>
+                You can also use ChatGPT&apos;s image generation feature to create retro portraits
+                using the customized ImgMojo prompt.{' '}
+                <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+                  Open ChatGPT
+                </a>
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section className="pu-section pu-prose">
+        <h2>Tips for Better 1980s Retro Photos</h2>
+        <ul>
+          <li>Upload a clear, high-quality photograph.</li>
+          <li>Use a front-facing photo for better facial results.</li>
+          <li>Choose a retro outfit that matches the 1980s era.</li>
+          <li>Try vintage hairstyles and traditional fashion.</li>
+          <li>Use warm colours and soft lighting for an old-photo appearance.</li>
+          <li>Add film grain and faded colours for a realistic vintage effect.</li>
+          <li>Check that your original facial identity is preserved.</li>
+          <li>Try different styles to get your favourite retro look.</li>
+        </ul>
+      </section>
+
+      <section className="pu-faq-split" aria-labelledby="retro-faq-h">
+        <div className="pu-faq-intro">
+          <span className="pu-kicker">FAQ</span>
+          <h2 id="retro-faq-h">Frequently Asked Questions (FAQ)</h2>
+        </div>
+        <div className="pu-faq">
+          <details open>
+            <summary>1. What is the 1980s Retro Photo AI trend?</summary>
+            <p>
+              It is an AI photo trend that transforms modern photographs into vintage-style
+              pictures inspired by the fashion, hairstyles, colours and photography of the 1980s.
+            </p>
+          </details>
+          <details>
+            <summary>2. Is the 1980s Retro Photo Prompt free to use?</summary>
+            <p>Yes. You can explore and copy the available prompts from ImgMojo for free.</p>
+          </details>
+          <details>
+            <summary>3. How can I create a 1980s retro photo using Gemini?</summary>
+            <p>
+              Open the ImgMojo prompt page, customize your requirements, copy the prompt, upload
+              your photograph to Google Gemini and paste the prompt to generate your retro image.
+            </p>
+          </details>
+          <details>
+            <summary>4. Can I customize my 1980s retro photo?</summary>
+            <p>
+              Yes. You can customize the available dynamic variables to select your preferred style,
+              clothing, hairstyle, background and other options.
+            </p>
+          </details>
+          <details>
+            <summary>5. Can I use my own photograph?</summary>
+            <p>
+              Yes. Upload your own clear photograph as a reference image. The AI will use it to
+              create your selected retro look.
+            </p>
+          </details>
+          <details>
+            <summary>6. Will AI keep my original face?</summary>
+            <p>
+              The prompt is designed to maintain your original facial identity. However, AI may
+              change some facial details. Always compare the generated image with your original
+              photograph.
+            </p>
+          </details>
+          <details>
+            <summary>7. Can I create a Bollywood-style retro photograph?</summary>
+            <p>
+              Yes. You can select a Bollywood-inspired vintage look with classic fashion,
+              traditional hairstyles, cinematic lighting and retro photography effects, depending on
+              the available prompt options.
+            </p>
+          </details>
+          <details>
+            <summary>8. Can I create retro photos for couples or families?</summary>
+            <p>
+              You can try couple or family-style retro images using suitable prompts and reference
+              photographs. Make sure to upload the required photographs.
+            </p>
+          </details>
+          <details>
+            <summary>9. Which AI tool is best for creating 1980s retro photos?</summary>
+            <p>
+              Google Gemini is recommended. You can also experiment with ChatGPT and other
+              compatible AI image-generation tools.
+            </p>
+          </details>
+          <details>
+            <summary>10. Can I share my generated retro photos on Instagram and Facebook?</summary>
+            <p>
+              Yes. You can download your generated images and share them on social media. Check the
+              image quality and privacy of uploaded photographs before sharing.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section className="pu-cta-band">
+        <h2>Final Words</h2>
+        <p>Bring back the memories of the 1980s with AI-generated retro photographs!</p>
+        <p>
+          With ImgMojo, you can easily experiment with vintage fashion, classic hairstyles,
+          Bollywood-inspired looks and nostalgic photography styles.
+        </p>
+        <p>Just follow three simple steps:</p>
+        <ol>
+          <li>Open the ImgMojo prompt page.</li>
+          <li>Customize your requirements.</li>
+          <li>Copy the prompt and generate your image using AI.</li>
+        </ol>
+        <button type="button" className="pu-cta-btn" onClick={scrollToTop}>
+          Try the 1980s Retro Photo Prompts on ImgMojo
+        </button>
+      </section>
+
+      <section className="pu-section pu-prose">
+        <h2>Explore More AI Prompts on ImgMojo</h2>
+        <ul>
+          <li>
+            <a href="https://www.imgmojo.com/prompt/1980s-retro-photo-prompts-for-gemini.html">
+              1980s Retro Photo Prompts for Gemini
+            </a>
+          </li>
+          <li>
+            <a href="https://www.imgmojo.com/prompt/world-tour-dynamic-travel-photography.html">
+              World Tour Dynamic Travel Photography
+            </a>
+          </li>
+          <li>
+            <a href="https://www.imgmojo.com/prompt/passport-style-photo-prompt-for-gemini.html">
+              Passport Style Photo Prompt
+            </a>
+          </li>
+          <li>
+            <a href="https://www.imgmojo.com/">Explore All AI Prompts</a>
+          </li>
+        </ul>
       </section>
     </article>
   ),

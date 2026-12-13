@@ -188,7 +188,7 @@
 
 /* ---------- Prompt detail, footer, 404 ---------- */
 :root[data-theme] .detail-back{color:var(--muted)}
-:root[data-theme] .detail-info h1{color:var(--ink)}
+:root[data-theme] .detail-info h1,:root[data-theme] .detail-page-title{color:var(--ink)}
 :root[data-theme] .detail-info>p{color:var(--muted)}
 :root[data-theme] .detail-prompt-label{color:var(--ink-soft)}
 :root[data-theme] .detail-prompt-label span{color:var(--faint)}
