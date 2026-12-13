@@ -56,6 +56,7 @@ import { SocialFollowPopup } from './SocialFollowPopup'
 import { SeoHead } from '../seo/SeoHead'
 import { BRAND_SEO_TITLE } from '../seo/seoConfig'
 import { CustomizedPosterGuide } from './CustomizedPosterGuide'
+import { PromptLibraryGuide } from './PromptLibraryGuide'
 import { MultiPromptBlogView } from './MultiPromptBlogView'
 import { FormattedPromptBox } from './FormattedPromptBox'
 import { BloggerCommonText } from './BloggerCommonText'
@@ -4682,7 +4683,11 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
         )}
 
         {/* Step-by-Step Procedure to Create Customized Post (Stacked Down by Down) */}
-        <CustomizedPosterGuide />
+        {hasPromptLibraryHashtag(prompt) ? (
+          <PromptLibraryGuide slug={prompt.slug} />
+        ) : (
+          <CustomizedPosterGuide />
+        )}
 
         {/* Other Blogs & Templates Section */}
         {otherBlogs.length > 0 && (
