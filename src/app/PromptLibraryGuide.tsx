@@ -1313,6 +1313,296 @@ const PROMPT_LIBRARY_BLOG_CONTENT: Record<string, () => ReactNode> = {
       </section>
     </article>
   ),
+
+  'political-leader-portrait': () => (
+    <article className="blog-content pu-guide">
+      <header className="pu-head">
+        <p className="pu-pill">Free guide · customize &amp; copy in seconds</p>
+        <h1>How to Create a Professional Political Leader Portrait Using AI</h1>
+        <div className="pu-lede">
+          <p>
+            Want to transform your normal photograph into a professional political leader portrait?
+            With ImgMojo, you can create an impressive political leader image using AI.
+          </p>
+          <p>
+            Create a confident and professional political appearance with traditional Indian
+            outfits, stylish backgrounds, realistic lighting and campaign-style photography.
+          </p>
+          <p>
+            Whether you need a portrait for political posters, social media promotions, banners,
+            profile pictures or campaign designs, ImgMojo makes the process simple.
+          </p>
+          <p>
+            You don&apos;t need professional photography or editing skills. Just customize the
+            prompt, copy it and generate your image using an AI tool.
+          </p>
+        </div>
+      </header>
+
+      <section className="pu-band">
+        <span className="pu-kicker">Step by Step</span>
+        <h2>How to Use This Political Leader Portrait Prompt</h2>
+        <p className="pu-band-sub">
+          Follow these three simple steps to create your own political leader portrait.
+        </p>
+
+        <div className="pu-step-cards">
+          <div className="pu-step-card">
+            <div className="pu-step-top">
+              <span className="pu-step-n">1</span>
+              <h3>Step 1: Open the ImgMojo Prompt Library</h3>
+            </div>
+            <ul>
+              <li>
+                Visit the{' '}
+                <a href="https://www.imgmojo.com/prompt/political-leader-portrait.html">
+                  Political Leader Portrait Prompt
+                </a>{' '}
+                page.
+              </li>
+              <li>Explore the sample image and prompt.</li>
+              <li>Check the available customization options.</li>
+            </ul>
+          </div>
+
+          <div className="pu-step-card">
+            <div className="pu-step-top">
+              <span className="pu-step-n">2</span>
+              <h3>Step 2: Customize Your Requirements</h3>
+            </div>
+            <ul>
+              <li>Select your preferred outfit colour.</li>
+              <li>Choose the available portrait style and appearance.</li>
+              <li>Customize the dynamic variables according to your requirements.</li>
+              <li>Select the options that match your desired political leader look.</li>
+              <li>Review your selections before copying the prompt.</li>
+            </ul>
+          </div>
+
+          <div className="pu-step-card">
+            <div className="pu-step-top">
+              <span className="pu-step-n">3</span>
+              <h3>Step 3: Copy the Prompt</h3>
+            </div>
+            <ul>
+              <li>
+                Click the <strong>Copy Prompt</strong> button.
+              </li>
+              <li>
+                Open{' '}
+                <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
+                  Google Gemini
+                </a>{' '}
+                or{' '}
+                <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+                  ChatGPT
+                </a>
+                .
+              </li>
+              <li>Upload your original photograph.</li>
+              <li>Paste the copied prompt.</li>
+              <li>Submit the prompt and let the AI generate your political leader portrait.</li>
+              <li>Review and download your final image.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="pu-section">
+        <h2>Which AI Tools Can You Use?</h2>
+        <ol className="pu-card-grid">
+          <li className="pu-mini-card">
+            <span className="pu-item-n">1</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/gemini-logo.png"
+                alt="Google Gemini logo"
+                loading="lazy"
+              />
+            </span>
+            <div className="pu-mini-body">
+              <h3>Google Gemini</h3>
+              <p>
+                Generate realistic political leader portraits using your uploaded photograph and
+                customized prompt.{' '}
+                <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
+                  Open Google Gemini
+                </a>
+              </p>
+            </div>
+          </li>
+          <li className="pu-mini-card">
+            <span className="pu-item-n">2</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/chatgpt-logo.png"
+                alt="ChatGPT logo"
+                loading="lazy"
+              />
+            </span>
+            <div className="pu-mini-body">
+              <h3>ChatGPT</h3>
+              <p>
+                Use its image generation feature to create professional political portraits.{' '}
+                <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+                  Open ChatGPT
+                </a>
+              </p>
+            </div>
+          </li>
+          <li className="pu-mini-card">
+            <span className="pu-item-n">3</span>
+            <span className="pu-tool-icon">
+              <img
+                className="pu-tool-img"
+                src="/images/tools/flow-logo.png"
+                alt="Google Flow logo"
+                loading="lazy"
+              />
+            </span>
+            <div className="pu-mini-body">
+              <h3>Google Flow</h3>
+              <p>
+                Experiment with visual generation workflows where supported.{' '}
+                <a
+                  href="https://labs.google/fx/tools/flow"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open Google Flow
+                </a>
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section className="pu-section pu-prose">
+        <h2>Tips for Better Political Leader Portraits</h2>
+        <ul>
+          <li>Upload a clear, high-quality photograph.</li>
+          <li>Use a front-facing photograph for better facial results.</li>
+          <li>Choose an outfit colour that matches your preferred political style.</li>
+          <li>Prefer natural facial expressions and confident poses.</li>
+          <li>Check that your original facial identity is preserved.</li>
+          <li>Use professional lighting and a clean background.</li>
+          <li>Try different outfit colours to create multiple portrait variations.</li>
+          <li>Review the final image before sharing it.</li>
+        </ul>
+      </section>
+
+      <section className="pu-faq-split" aria-labelledby="plp-faq-h">
+        <div className="pu-faq-intro">
+          <span className="pu-kicker">FAQ</span>
+          <h2 id="plp-faq-h">Frequently Asked Questions (FAQ)</h2>
+        </div>
+        <div className="pu-faq">
+          <details open>
+            <summary>1. Is the Political Leader Portrait Prompt free to use?</summary>
+            <p>Yes. You can access and copy the prompt from ImgMojo for free.</p>
+          </details>
+          <details>
+            <summary>2. How can I create a political leader portrait using AI?</summary>
+            <p>
+              Open the ImgMojo prompt page, customize your requirements, copy the prompt, upload
+              your photograph to Google Gemini or ChatGPT and generate your portrait.
+            </p>
+          </details>
+          <details>
+            <summary>3. Can I customize the outfit colour?</summary>
+            <p>
+              Yes. You can customize the available outfit options to create a political leader
+              portrait in your preferred colour.
+            </p>
+          </details>
+          <details>
+            <summary>4. Can I use my own photograph?</summary>
+            <p>
+              Yes. Upload your own photograph as a reference image. The AI will use it to create
+              your political leader portrait.
+            </p>
+          </details>
+          <details>
+            <summary>5. Will AI preserve my original face?</summary>
+            <p>
+              The prompt is designed to preserve your original facial identity. However, AI may
+              change some facial details. Always check the generated image.
+            </p>
+          </details>
+          <details>
+            <summary>6. Can I create portraits for political posters?</summary>
+            <p>
+              Yes. You can use the generated portraits for poster designs, banners, social media
+              graphics and other creative projects.
+            </p>
+          </details>
+          <details>
+            <summary>7. Which AI tool is recommended?</summary>
+            <p>
+              Google Gemini is recommended. You can also experiment with ChatGPT and other
+              compatible AI image-generation tools.
+            </p>
+          </details>
+          <details>
+            <summary>8. Can I generate multiple portrait styles?</summary>
+            <p>
+              Yes. Customize the available options and generate different versions with different
+              outfit colours and visual styles.
+            </p>
+          </details>
+          <details>
+            <summary>9. Can I use the generated portrait on social media?</summary>
+            <p>
+              Yes. You can download your image and share it on platforms like Instagram, Facebook
+              and WhatsApp. Make sure the image does not misrepresent the person or imply an
+              endorsement that does not exist.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section className="pu-cta-band">
+        <h2>Final Words</h2>
+        <p>Create a professional political leader portrait with AI using ImgMojo.</p>
+        <p>You don&apos;t need complicated editing software or professional photography skills.</p>
+        <p>Just follow three simple steps:</p>
+        <ol>
+          <li>Open the ImgMojo prompt page.</li>
+          <li>Customize your requirements.</li>
+          <li>Copy the prompt and generate your image using AI.</li>
+        </ol>
+        <button type="button" className="pu-cta-btn" onClick={scrollToTop}>
+          Try the Political Leader Portrait Prompt on ImgMojo
+        </button>
+      </section>
+
+      <section className="pu-section pu-prose">
+        <h2>Explore More AI Prompts on ImgMojo</h2>
+        <ul>
+          <li>
+            <a href="https://www.imgmojo.com/prompt/political-leader-portrait.html">
+              Political Leader Portrait
+            </a>
+          </li>
+          <li>
+            <a href="https://www.imgmojo.com/prompt/political-birthday-posters.html">
+              Political Birthday Posters
+            </a>
+          </li>
+          <li>
+            <a href="https://www.imgmojo.com/prompt/world-tour-dynamic-travel-photography.html">
+              World Tour Dynamic Travel Photography
+            </a>
+          </li>
+          <li>
+            <a href="https://www.imgmojo.com/">Explore All AI Prompts</a>
+          </li>
+        </ul>
+      </section>
+    </article>
+  ),
 }
 
 export function PromptLibraryGuide({ slug }: { slug?: string }) {

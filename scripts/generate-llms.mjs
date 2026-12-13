@@ -168,6 +168,13 @@ const PROMPT_LIBRARY_HIGHLIGHTS = [
       'Create nostalgic 1980s vintage and Bollywood-inspired retro portraits with classic hairstyles, warm film tones, and customizable variables in Gemini or ChatGPT.',
     labels: ['PromptLibrary', '1980s Retro', 'Gemini', 'Vintage'],
   },
+  {
+    slug: 'political-leader-portrait.html',
+    title: 'Political Leader Portrait Prompt',
+    description:
+      'Transform a normal photograph into a professional Indian political leader portrait with customizable outfit colours and portrait styles in Gemini, ChatGPT, or Google Flow.',
+    labels: ['PromptLibrary', 'Political Leader Portrait', 'Gemini', 'ChatGPT'],
+  },
 ]
 
 function mergePromptEntries(livePosts, sitemapPosts, localPosts) {

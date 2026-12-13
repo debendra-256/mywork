@@ -438,8 +438,18 @@ export function HomeLanding({
       seen.add(p.id)
       result.push(p)
     }
-    return result.slice(0, 4)
+    return result
   }, [allPrompts, promptLibraryVisible])
+
+  const promptLibraryMarqueeItems = useMemo(() => {
+    if (promptLibraryPosts.length === 0) return []
+    if (promptLibraryPosts.length >= 4) return promptLibraryPosts
+    const filled: Prompt[] = []
+    while (filled.length < 4) {
+      filled.push(...promptLibraryPosts)
+    }
+    return filled
+  }, [promptLibraryPosts])
 
   const enabledToolIds = useMemo(() => new Set(allTools.map((tool) => tool.id)), [allTools])
 
@@ -772,30 +782,46 @@ export function HomeLanding({
           </div>
 
           {promptLibraryPosts.length > 0 ? (
-            <div className="landing-prompt-library-strip">
-              {promptLibraryPosts.map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  className="landing-prompt-library-thumb"
-                  onClick={() => onNavigate(promptHref(item))}
-                  title={item.title}
-                >
-                  {item.image ? (
-                    <img
-                      src={imageAtWidth(item.image, 1600) || item.image}
-                      alt={item.imageAlt || item.title}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <span className="landing-prompt-library-fallback">
-                      <Sparkles size={18} />
-                      <strong>{item.title}</strong>
-                    </span>
-                  )}
-                </button>
-              ))}
+            <div className="landing-prompt-library-marquee">
+              <div
+                className="landing-prompt-library-track"
+                style={{
+                  animationDuration: `${Math.max(42, promptLibraryMarqueeItems.length * 10)}s`,
+                }}
+              >
+                {[0, 1].map((copyIdx) => (
+                  <div
+                    key={copyIdx}
+                    className="landing-prompt-library-group"
+                    aria-hidden={copyIdx === 1 || undefined}
+                  >
+                    {promptLibraryMarqueeItems.map((item, idx) => (
+                      <button
+                        type="button"
+                        key={`${copyIdx}-${item.id}-${idx}`}
+                        className="landing-prompt-library-thumb"
+                        onClick={() => onNavigate(promptHref(item))}
+                        title={item.title}
+                        tabIndex={copyIdx === 1 ? -1 : undefined}
+                      >
+                        {item.image ? (
+                          <img
+                            src={imageAtWidth(item.image, 1600) || item.image}
+                            alt={copyIdx === 1 ? '' : item.imageAlt || item.title}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : (
+                          <span className="landing-prompt-library-fallback">
+                            <Sparkles size={18} />
+                            <strong>{item.title}</strong>
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="landing-prompt-library-strip">

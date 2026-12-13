@@ -58,6 +58,10 @@ const PROMPT_LIBRARY_FALLBACKS = [
     slug: '1980s-retro-photo-prompts-for-gemini.html',
     title: '1980s Retro Photo Prompts for Gemini',
   },
+  {
+    slug: 'political-leader-portrait.html',
+    title: 'Political Leader Portrait Prompt',
+  },
 ]
 
 // 2. Extract Catalog Prompts from local files
