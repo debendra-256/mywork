@@ -25,6 +25,13 @@ import { loadSocialProviders, mountGoogleSignInButton, requestFacebookToken, typ
 import { WATERMARK_BENEFIT, productPrice, type StoreFeature, type StoreProduct, type StoreSnapshot } from '../domain/store'
 import { createMenuItemId, defaultSideMenus, type SideMenuSection } from '../data/side-menus'
 import { TRENDING_TODAY_CONFIG_PATH, useTrendingTodaySettings } from '../data/trending-today'
+import {
+  hasPromptLibraryHashtag,
+  PROMPT_LIBRARY_CONFIG_PATH,
+  savePromptLibraryVisible,
+  usePromptLibrarySettingsStatus,
+  usePromptLibraryVisible,
+} from '../data/prompt-library'
 import { expandPromptSections, hasHashTag, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
 import {
   classifyPoliticalPoster,
@@ -1369,13 +1376,14 @@ function FilterBar({
 
 export function isPoliticalBlog(p: Prompt | null | undefined): boolean {
   if (!p) return false
+  if (hasPromptLibraryHashtag(p)) return false
   const title = (p.title || '').toLowerCase()
   const cat = (p.category || '').toLowerCase()
   const labels = (p.labels || []).map((l) => (l || '').toLowerCase().replace(/^#+/, '').trim())
   const hashtags = (p.hashtags || []).map((h) => (h || '').toLowerCase().replace(/^#+/, '').trim())
   const text = `${title} ${cat} ${p.description || ''} ${p.promptText || ''}`.toLowerCase()
 
-  const politicalKeywords = /politic|policic|leader|leadership|janata|janseva|chunav|election|minister|mla|mp|tigerstyle|masshero|manofmasses|neta|bjp|congress|aam\s*aadmi|bjd|cpim|cpi|shiv\s*sena|samajwadi/i
+  const politicalKeywords = /politic|policic|leader|leadership|janata|janseva|chunav|election|minister|mla|\bmp\b|tigerstyle|masshero|manofmasses|neta|bjp|congress|aam\s*aadmi|bjd|cpim|cpi|shiv\s*sena|samajwadi/i
 
   return (
     hashtags.some((h) => politicalKeywords.test(h) || h.includes('politic')) ||
@@ -1742,6 +1750,9 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
         if (politicalCat) {
           return isPoliticalBlog(item) && classifyPoliticalPoster(item).key === politicalCat
         }
+        if (cleanFilter === 'promptlibrary') {
+          return hasPromptLibraryHashtag(item)
+        }
         const itemTags = promptTags(item).map((t) => t.replace(/^#+/, ''))
         const cat = (item.category || '').toLowerCase().replace(/^#+/, '')
         return itemTags.includes(cleanFilter) || cat === cleanFilter
@@ -1881,7 +1892,9 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
                     ? `Political · ${getPoliticalCategoryLabel(parsePoliticalCategoryFilter(cleanFilter)!)}`
                     : cleanFilter === 'political' || cleanFilter === 'politics'
                       ? '#Political'
-                      : activeFilter}
+                      : cleanFilter === 'promptlibrary'
+                        ? '#PromptLibrary'
+                        : activeFilter}
               </span>
               <X size={13} />
             </button>
@@ -2010,11 +2023,19 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
                   className="globalsearch-pin-card"
                   title={prompt.title}
                 >
-                  <img
-                    {...responsiveImage(prompt.image || '', '(max-width: 700px) 48vw, 24vw')}
-                    alt={prompt.imageAlt || prompt.title}
-                    loading="lazy"
-                  />
+                  {cleanFilter === 'promptlibrary' ? (
+                    <img
+                      src={imageAtWidth(prompt.image || '', 1600) || prompt.image || ''}
+                      alt={prompt.imageAlt || prompt.title}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <img
+                      {...responsiveImage(prompt.image || '', '(max-width: 700px) 48vw, 24vw')}
+                      alt={prompt.imageAlt || prompt.title}
+                      loading="lazy"
+                    />
+                  )}
                   <div className="globalsearch-pin-overlay">
                     <span className="globalsearch-pin-tag">{prompt.category}</span>
                     <strong className="globalsearch-pin-title">{prompt.title}</strong>
@@ -3255,7 +3276,10 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
     return [...sameCat, ...diffCat].slice(0, 6)
   }, [prompts, prompt, slug])
 
-  const isPolitical = useMemo(() => isPoliticalBlog(prompt), [prompt])
+  const isPolitical = useMemo(
+    () => Boolean(prompt && !hasPromptLibraryHashtag(prompt) && isPoliticalBlog(prompt)),
+    [prompt]
+  )
   const [selectedPosterSize, setSelectedPosterSize] = useState('')
   const [selectedParty, setSelectedParty] = useState('')
   const [customPartyName, setCustomPartyName] = useState('')
@@ -5339,6 +5363,7 @@ function AdminShell({ onLogout, bloggerConnected, onConnectBlogger, onDisconnect
   const location = useLocation()
   const isCreate = location.pathname.endsWith('/new')
   const isTrendingToday = location.pathname.endsWith('/trending-today')
+  const isPromptLibrary = location.pathname.endsWith('/prompt-library')
   const isMenus = location.pathname.endsWith('/menus')
   const isPdfUpload = location.pathname.endsWith('/upload-pdf')
   const isAiModels = location.pathname.endsWith('/ai-models')
@@ -5347,7 +5372,7 @@ function AdminShell({ onLogout, bloggerConnected, onConnectBlogger, onDisconnect
   const { admin: adminTools } = useTools()
   const pathname = location.pathname.replace(/\/$/, '')
   const onAdminToolPage = adminTools.some((tool) => tool.path === pathname)
-  return <div className="admin-shell"><header className="admin-topbar"><Link to="/" className="brand" aria-label="ImgMojo"><img className="brand-full-logo" src="/images/imgmojo-logo.png" alt="ImgMojo" /></Link><div className="admin-topbar-right">{bloggerConnected ? <div className="admin-blogger-badge" title="Blogger connected"><Check size={14} /><span>Blogger Connected</span><button type="button" className="admin-blogger-disconnect" onClick={onDisconnectBlogger} title="Disconnect Blogger"><LogOut size={13} /></button></div> : <button type="button" className="admin-connect-blogger-btn" onClick={() => void onConnectBlogger()} disabled={bloggerConnecting}><Sparkles size={14} />{bloggerConnecting ? 'Connecting…' : 'Connect Blogger'}</button>}<Link className="admin-view-site" to="/">View site <ArrowUpRight size={14} /></Link><button className="admin-header-logout" onClick={onLogout}><LogOut size={15} />Logout</button><button className="admin-avatar" aria-label={`${appConfig.adminDisplayName} profile`}>{appConfig.adminDisplayName.slice(0, 1).toUpperCase()}</button></div></header><div className="admin-body"><aside className="admin-nav"><span className="admin-nav-title">WORKSPACE</span><Link to="/admin" className={!isCreate && !isTrendingToday && !isMenus && !isPdfUpload && !isAiModels && !isProducts && !isTools && !onAdminToolPage ? 'admin-nav-link active' : 'admin-nav-link'}><LayoutDashboard size={17} />Overview</Link><Link to="/admin/new" onClick={openNewBloggerPost} className={isCreate ? 'admin-nav-link active' : 'admin-nav-link'}><Plus size={18} />Create prompt</Link><Link to="/admin/trending-today" className={isTrendingToday ? 'admin-nav-link active' : 'admin-nav-link'}><Flame size={17} />Trending Today</Link><Link to="/admin/ai-models" className={isAiModels ? 'admin-nav-link active' : 'admin-nav-link'}><Sparkles size={17} />AI models</Link><Link to="/admin/products" className={isProducts ? 'admin-nav-link active' : 'admin-nav-link'}><Store size={17} />Digital store</Link>{adminTools.map((tool) => <Link key={tool.id} to={tool.href ?? tool.path ?? '/admin'} className={tool.path === pathname ? 'admin-nav-link active' : 'admin-nav-link'}><ToolGlyph icon={tool.icon} />{tool.title}</Link>)}<Link to="/admin/upload-pdf" className={isPdfUpload ? 'admin-nav-link active' : 'admin-nav-link'}><Copy size={17} />Upload PDF product</Link><Link to="/admin/tools" className={isTools ? 'admin-nav-link active' : 'admin-nav-link'}><Layers size={17} />Tools</Link><Link to="/admin/menus" className={isMenus ? 'admin-nav-link active' : 'admin-nav-link'}><SlidersHorizontal size={17} />Manage menus</Link><a className="admin-nav-link" href="/#categories"><SlidersHorizontal size={17} />Categories</a><div className="admin-nav-bottom"><div className="admin-preview-note admin-blogger-card"><div className="admin-blogger-header"><ShieldCheck size={16} /><strong>Blogger Access</strong><span className={`blogger-status-dot ${bloggerConnected ? 'is-connected' : 'is-disconnected'}`} /></div><p>{bloggerConnected ? 'Blogger account is connected and ready to publish.' : 'Connect Blogger to publish new prompts directly.'}</p>{bloggerConnected ? <button type="button" className="admin-blogger-action-btn disconnect" onClick={onDisconnectBlogger}>Disconnect Blogger</button> : <button type="button" className="admin-blogger-action-btn connect" onClick={() => void onConnectBlogger()} disabled={bloggerConnecting}>{bloggerConnecting ? 'Connecting…' : 'Connect Blogger'}</button>}{bloggerError && <p className="blogger-card-error" role="alert">{bloggerError}</p>}</div><button className="admin-nav-link logout-link" onClick={onLogout}><LogOut size={17} />Sign out</button></div></aside><main className="admin-main"><div className="admin-main-inner">{children}</div></main></div></div>
+  return <div className="admin-shell"><header className="admin-topbar"><Link to="/" className="brand" aria-label="ImgMojo"><img className="brand-full-logo" src="/images/imgmojo-logo.png" alt="ImgMojo" /></Link><div className="admin-topbar-right">{bloggerConnected ? <div className="admin-blogger-badge" title="Blogger connected"><Check size={14} /><span>Blogger Connected</span><button type="button" className="admin-blogger-disconnect" onClick={onDisconnectBlogger} title="Disconnect Blogger"><LogOut size={13} /></button></div> : <button type="button" className="admin-connect-blogger-btn" onClick={() => void onConnectBlogger()} disabled={bloggerConnecting}><Sparkles size={14} />{bloggerConnecting ? 'Connecting…' : 'Connect Blogger'}</button>}<Link className="admin-view-site" to="/">View site <ArrowUpRight size={14} /></Link><button className="admin-header-logout" onClick={onLogout}><LogOut size={15} />Logout</button><button className="admin-avatar" aria-label={`${appConfig.adminDisplayName} profile`}>{appConfig.adminDisplayName.slice(0, 1).toUpperCase()}</button></div></header><div className="admin-body"><aside className="admin-nav"><span className="admin-nav-title">WORKSPACE</span><Link to="/admin" className={!isCreate && !isTrendingToday && !isPromptLibrary && !isMenus && !isPdfUpload && !isAiModels && !isProducts && !isTools && !onAdminToolPage ? 'admin-nav-link active' : 'admin-nav-link'}><LayoutDashboard size={17} />Overview</Link><Link to="/admin/new" onClick={openNewBloggerPost} className={isCreate ? 'admin-nav-link active' : 'admin-nav-link'}><Plus size={18} />Create prompt</Link><Link to="/admin/trending-today" className={isTrendingToday ? 'admin-nav-link active' : 'admin-nav-link'}><Flame size={17} />Trending Today</Link><Link to="/admin/prompt-library" className={isPromptLibrary ? 'admin-nav-link active' : 'admin-nav-link'}><Sparkles size={17} />Prompt Library</Link><Link to="/admin/ai-models" className={isAiModels ? 'admin-nav-link active' : 'admin-nav-link'}><Sparkles size={17} />AI models</Link><Link to="/admin/products" className={isProducts ? 'admin-nav-link active' : 'admin-nav-link'}><Store size={17} />Digital store</Link>{adminTools.map((tool) => <Link key={tool.id} to={tool.href ?? tool.path ?? '/admin'} className={tool.path === pathname ? 'admin-nav-link active' : 'admin-nav-link'}><ToolGlyph icon={tool.icon} />{tool.title}</Link>)}<Link to="/admin/upload-pdf" className={isPdfUpload ? 'admin-nav-link active' : 'admin-nav-link'}><Copy size={17} />Upload PDF product</Link><Link to="/admin/tools" className={isTools ? 'admin-nav-link active' : 'admin-nav-link'}><Layers size={17} />Tools</Link><Link to="/admin/menus" className={isMenus ? 'admin-nav-link active' : 'admin-nav-link'}><SlidersHorizontal size={17} />Manage menus</Link><a className="admin-nav-link" href="/#categories"><SlidersHorizontal size={17} />Categories</a><div className="admin-nav-bottom"><div className="admin-preview-note admin-blogger-card"><div className="admin-blogger-header"><ShieldCheck size={16} /><strong>Blogger Access</strong><span className={`blogger-status-dot ${bloggerConnected ? 'is-connected' : 'is-disconnected'}`} /></div><p>{bloggerConnected ? 'Blogger account is connected and ready to publish.' : 'Connect Blogger to publish new prompts directly.'}</p>{bloggerConnected ? <button type="button" className="admin-blogger-action-btn disconnect" onClick={onDisconnectBlogger}>Disconnect Blogger</button> : <button type="button" className="admin-blogger-action-btn connect" onClick={() => void onConnectBlogger()} disabled={bloggerConnecting}>{bloggerConnecting ? 'Connecting…' : 'Connect Blogger'}</button>}{bloggerError && <p className="blogger-card-error" role="alert">{bloggerError}</p>}</div><button className="admin-nav-link logout-link" onClick={onLogout}><LogOut size={17} />Sign out</button></div></aside><main className="admin-main"><div className="admin-main-inner">{children}</div></main></div></div>
 }
 
 interface ProductDraft { id: string; title: string; type: 'software' | 'pdf'; description: string; price: string; currency: string; watermarkText: string; premium: boolean; sortOrder: number }
@@ -5457,12 +5482,138 @@ function AdminOverview({ prompts, blogStatus, bloggerConnected, onConnectBlogger
   const location = useLocation()
   const publishNotice = location.state as { publishedUrl?: string } | null
   const trendingSettings = useTrendingTodaySettings()
+  const promptLibraryVisible = usePromptLibraryVisible()
   const created = prompts.filter((item) => item.id.startsWith('local-') || item.id.startsWith('social-'))
   const recent = [...prompts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8)
-  return <><div className="admin-page-heading"><div><span className="admin-kicker">{appConfig.appName.toUpperCase()} / CREATOR STUDIO</span><h1>Welcome, {appConfig.adminDisplayName} <span>✳</span></h1><p>Here’s what’s happening in your prompt library.</p></div><div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}><Link to="/admin/trending-today" className="admin-secondary"><Flame size={15} /> Trending Today ({trendingSettings.postIds.length}/6)</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-primary"><Plus size={16} /> Create prompt</Link></div></div>{publishNotice?.publishedUrl && <div className="publish-success-banner"><Check size={17} /><span>Published to Blogger successfully.</span><a href={publishNotice.publishedUrl} target="_blank" rel="noreferrer">View post <ArrowUpRight size={13} /></a></div>}<div className="ai-settings-notice"><FileText size={16} /><span>Config files (edit manually &amp; upload): Tools <code>mywork/{TOOLS_CONFIG_PATH}</code> · Trending Today <code>mywork/{TRENDING_TODAY_CONFIG_PATH}</code></span></div><div className="admin-local-banner"><ShieldCheck size={17} /><span><strong>{bloggerConnected ? 'Blogger connected' : 'Blogger access'}</strong> — {bloggerConnected ? 'New prompts publish directly to Blogger; the public library reads published posts.' : 'Connect your Blogger account to publish posts and upload files to Google Drive.'}</span>{!bloggerConnected && <button type="button" className="admin-banner-connect-btn" onClick={() => void onConnectBlogger()} disabled={bloggerConnecting}><Sparkles size={13} /> {bloggerConnecting ? 'Connecting…' : 'Connect Blogger'}</button>}</div><section className="admin-stat-grid"><article className="admin-stat-card"><span>LIBRARY PROMPTS</span><strong>{prompts.length}</strong><small><i>↗</i> {bloggerConnected ? 'Includes Blogger posts' : 'Including sample content'}</small><div className="stat-icon violet"><Sparkles size={18} /></div></article><article className="admin-stat-card"><span>YOUR PROMPTS</span><strong>{created.length}</strong><small><i>↗</i> Created in this browser</small><div className="stat-icon green"><Plus size={19} /></div></article><article className="admin-stat-card"><span>CATEGORIES</span><strong>{promptCategories.length}</strong><small>Ready to organize prompts</small><div className="stat-icon yellow"><SlidersHorizontal size={18} /></div></article><article className="admin-stat-card"><span>BLOGGER CONNECTION</span><strong className={bloggerConnected ? 'status-connected' : 'status-waiting'}>{bloggerConnected ? 'Connected' : blogStatus === 'loading' ? 'Checking…' : 'Not connected'}</strong><small>{bloggerConnected ? 'Published posts are live' : 'Connect above to publish'}</small><div className="stat-icon blue"><ShieldCheck size={18} /></div></article></section><section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">YOUR CONTENT</span><h2>Recently added</h2></div><div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}><Link to="/admin/trending-today" className="admin-text-link"><Flame size={14} /> Manage Trending Today</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-text-link">Add a prompt <ArrowRight size={14} /></Link></div></div><div className="admin-table-scroll"><table className="prompts-table"><thead><tr><th>PROMPT</th><th>CATEGORY</th><th>TRENDING TODAY</th><th>DATE</th><th /></tr></thead><tbody>{recent.map((prompt) => {
+  return <><div className="admin-page-heading"><div><span className="admin-kicker">{appConfig.appName.toUpperCase()} / CREATOR STUDIO</span><h1>Welcome, {appConfig.adminDisplayName} <span>✳</span></h1><p>Here’s what’s happening in your prompt library.</p></div><div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}><Link to="/admin/trending-today" className="admin-secondary"><Flame size={15} /> Trending Today ({trendingSettings.postIds.length}/6)</Link><Link to="/admin/prompt-library" className="admin-secondary"><Sparkles size={15} /> Prompt Library ({promptLibraryVisible ? 'ON' : 'OFF'})</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-primary"><Plus size={16} /> Create prompt</Link></div></div>{publishNotice?.publishedUrl && <div className="publish-success-banner"><Check size={17} /><span>Published to Blogger successfully.</span><a href={publishNotice.publishedUrl} target="_blank" rel="noreferrer">View post <ArrowUpRight size={13} /></a></div>}<div className="ai-settings-notice"><FileText size={16} /><span>Config files (edit manually &amp; upload): Tools <code>mywork/{TOOLS_CONFIG_PATH}</code> · Trending Today <code>mywork/{TRENDING_TODAY_CONFIG_PATH}</code> · Prompt Library <code>mywork/{PROMPT_LIBRARY_CONFIG_PATH}</code></span></div><div className="admin-local-banner"><ShieldCheck size={17} /><span><strong>{bloggerConnected ? 'Blogger connected' : 'Blogger access'}</strong> — {bloggerConnected ? 'New prompts publish directly to Blogger; the public library reads published posts.' : 'Connect your Blogger account to publish posts and upload files to Google Drive.'}</span>{!bloggerConnected && <button type="button" className="admin-banner-connect-btn" onClick={() => void onConnectBlogger()} disabled={bloggerConnecting}><Sparkles size={13} /> {bloggerConnecting ? 'Connecting…' : 'Connect Blogger'}</button>}</div><section className="admin-stat-grid"><article className="admin-stat-card"><span>LIBRARY PROMPTS</span><strong>{prompts.length}</strong><small><i>↗</i> {bloggerConnected ? 'Includes Blogger posts' : 'Including sample content'}</small><div className="stat-icon violet"><Sparkles size={18} /></div></article><article className="admin-stat-card"><span>YOUR PROMPTS</span><strong>{created.length}</strong><small><i>↗</i> Created in this browser</small><div className="stat-icon green"><Plus size={19} /></div></article><article className="admin-stat-card"><span>CATEGORIES</span><strong>{promptCategories.length}</strong><small>Ready to organize prompts</small><div className="stat-icon yellow"><SlidersHorizontal size={18} /></div></article><article className="admin-stat-card"><span>BLOGGER CONNECTION</span><strong className={bloggerConnected ? 'status-connected' : 'status-waiting'}>{bloggerConnected ? 'Connected' : blogStatus === 'loading' ? 'Checking…' : 'Not connected'}</strong><small>{bloggerConnected ? 'Published posts are live' : 'Connect above to publish'}</small><div className="stat-icon blue"><ShieldCheck size={18} /></div></article></section><section className="admin-table-card"><div className="admin-table-head"><div><span className="admin-kicker">YOUR CONTENT</span><h2>Recently added</h2></div><div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}><Link to="/admin/trending-today" className="admin-text-link"><Flame size={14} /> Manage Trending Today</Link><Link to="/admin/new" onClick={openNewBloggerPost} className="admin-text-link">Add a prompt <ArrowRight size={14} /></Link></div></div><div className="admin-table-scroll"><table className="prompts-table"><thead><tr><th>PROMPT</th><th>CATEGORY</th><th>TRENDING TODAY</th><th>DATE</th><th /></tr></thead><tbody>{recent.map((prompt) => {
     const isPinned = trendingSettings.postIds.includes(prompt.id) || trendingSettings.postIds.includes(prompt.slug)
     return <tr key={prompt.id}><td><div className="table-prompt">{prompt.image && <img src={prompt.image} alt="" />}<span><strong>{prompt.title}</strong><small>/{prompt.slug}</small></span></div></td><td><span className="table-category">{prompt.category}</span></td><td><Link to="/admin/trending-today" className={`admin-trending-pin-btn ${isPinned ? 'is-pinned' : ''}`}><Flame size={13} /> {isPinned ? 'In Trending Today' : 'Edit in config'}</Link></td><td>{new Date(`${prompt.createdAt.slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</td><td><Link to={`/prompt/${prompt.slug}`} className="table-open" aria-label={`Open ${prompt.title}`}><ArrowUpRight size={15} /></Link></td></tr>
   })}</tbody></table></div></section><div className="admin-bottom-line"><span>{appConfig.appName} Admin <b>·</b> Config: <code>mywork/{TOOLS_CONFIG_PATH}</code></span><Link to="/">Return to public site <ArrowUpRight size={13} /></Link></div></>
+}
+
+function PromptLibraryManager({ prompts }: { prompts: Prompt[] }) {
+  const visible = usePromptLibraryVisible()
+  const status = usePromptLibrarySettingsStatus()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const matchedPosts = useMemo(
+    () =>
+      expandPromptSections(deduplicatePrompts(prompts.filter(hasHashTag))).filter(
+        (p) => hasPromptLibraryHashtag(p) && !isPosterPrompt(p)
+      ),
+    [prompts]
+  )
+
+  const toggle = async () => {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const saved = await savePromptLibraryVisible(!visible)
+      setNotice(saved ? 'Prompt Library is now displayed on the home page.' : 'Prompt Library is now hidden from the home page.')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not save the Prompt Library setting.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <div className="admin-page-heading">
+        <div>
+          <span className="admin-kicker">{appConfig.appName.toUpperCase()} / PROMPT LIBRARY</span>
+          <h1>Prompt Library</h1>
+          <p>Show or hide the Prompt Library section below Trending Today. Only Blogger posts tagged with <code>#PromptLibrary</code> appear there.</p>
+        </div>
+        <Link to="/" className="admin-secondary">
+          <ArrowUpRight size={15} /> View site
+        </Link>
+      </div>
+
+      <div className="menu-manager-notice">
+        <ShieldCheck size={16} />
+        <span>
+          Toggling the switch saves immediately in <code>mywork/{PROMPT_LIBRARY_CONFIG_PATH}</code>. Posts with the <code>#PromptLibrary</code> hashtag on Blogger are attached automatically.
+        </span>
+      </div>
+
+      {status === 'loading' && <p className="menu-manager-message">Syncing the saved Prompt Library setting…</p>}
+      {status === 'error' && <p className="editor-error" role="alert">Could not reach the Prompt Library settings API. Showing the last setting this browser saw.</p>}
+      {error && <p className="editor-error" role="alert">{error}</p>}
+      {notice && <p className="menu-manager-message" role="status">{notice}</p>}
+
+      <section className="admin-prompt-library-card">
+        <div className="admin-prompt-library-control">
+          <div>
+            <strong>{visible ? 'Prompt Library is shown' : 'Prompt Library is hidden'}</strong>
+            <p>
+              {visible
+                ? 'The Prompt Library heading and larger preview box are visible below Trending Today on the home page.'
+                : 'The Prompt Library section is hidden from visitors on the home page.'}
+            </p>
+          </div>
+          <button
+            className={`ai-model-toggle ${visible ? 'enabled' : ''}`}
+            type="button"
+            role="switch"
+            aria-checked={visible}
+            aria-label={`${visible ? 'Hide' : 'Show'} Prompt Library`}
+            disabled={busy}
+            onClick={() => void toggle()}
+          >
+            <span />
+            {busy ? 'Saving…' : visible ? 'ON' : 'OFF'}
+          </button>
+        </div>
+      </section>
+
+      <section className="editor-panel" style={{ marginTop: '18px' }}>
+        <div className="editor-panel-heading">
+          <div>
+            <span className="admin-kicker">ATTACHED BLOGGER POSTS (#PROMPTLIBRARY)</span>
+            <h2>Matched #PromptLibrary Posts ({matchedPosts.length})</h2>
+          </div>
+          <Link to="/Globalsearch?filter=PromptLibrary" className="admin-text-link">
+            Open full view <ArrowUpRight size={14} />
+          </Link>
+        </div>
+
+        {matchedPosts.length > 0 ? (
+          <div className="admin-prompt-library-preview-grid">
+            {matchedPosts.slice(0, 4).map((item, idx) => (
+              <Link
+                key={item.id}
+                to={promptHref(item)}
+                className="admin-trending-slot-card is-pinned"
+                title={item.title}
+              >
+                <div className="admin-prompt-library-slot-thumb">
+                  {item.image ? (
+                    <img src={item.image} alt={item.title} loading="lazy" />
+                  ) : (
+                    <span className="admin-prompt-library-no-image">No image</span>
+                  )}
+                  <span className="admin-trending-slot-badge">#{idx + 1} · #PROMPTLIBRARY</span>
+                </div>
+                <div className="admin-trending-slot-meta">
+                  <strong title={item.title}>{item.title}</strong>
+                  <small>ID: <code>{item.id}</code></small>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="account-empty">
+            No Blogger posts with hashtag <code>#PromptLibrary</code> were found yet. Add <code>#PromptLibrary</code> as a label on a Blogger post and it will appear here automatically.
+          </p>
+        )}
+      </section>
+    </>
+  )
 }
 
 function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
@@ -5985,6 +6136,7 @@ function AdminGate({ allowed, authReady, bloggerConnected, onConnectBlogger, onD
   const { admin: adminTools } = useTools()
   const createPage = pathname.endsWith('/new')
   const trendingTodayPage = pathname.endsWith('/trending-today')
+  const promptLibraryPage = pathname.endsWith('/prompt-library')
   const pdfUploadPage = pathname.endsWith('/upload-pdf')
   const menusPage = pathname.endsWith('/menus')
   const toolsPage = pathname.endsWith('/tools')
@@ -5994,7 +6146,7 @@ function AdminGate({ allowed, authReady, bloggerConnected, onConnectBlogger, onD
   if (!authReady) return <main className="auth-page"><p className="auth-subtitle">Checking sign-in…</p></main>
   if (!allowed) return <Navigate to="/login" replace />
   const customCategories = menuSections.flatMap((section) => section.items.map((item) => item.name))
-  return <AdminShell bloggerConnected={bloggerConnected} onConnectBlogger={onConnectBlogger} onDisconnectBlogger={onDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} onLogout={onLogout}>{pdfUploadPage ? <PdfProductUploader /> : productsPage ? <ProductManager /> : adminTool ? <ToolSurface tool={adminTool} /> : aiModelsPage ? <AiModelSettingsPage /> : toolsPage ? <ToolsManager /> : menusPage ? <MenuManager menuSections={menuSections} onChange={onChangeMenus} /> : trendingTodayPage ? <TrendingTodayManager prompts={prompts} /> : createPage ? <PromptEditor onPublish={onPublish} customCategories={customCategories} /> : <AdminOverview prompts={prompts} blogStatus={blogStatus} bloggerConnected={bloggerConnected} onConnectBlogger={onConnectBlogger} bloggerConnecting={bloggerConnecting} />}</AdminShell>
+  return <AdminShell bloggerConnected={bloggerConnected} onConnectBlogger={onConnectBlogger} onDisconnectBlogger={onDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} onLogout={onLogout}>{pdfUploadPage ? <PdfProductUploader /> : productsPage ? <ProductManager /> : adminTool ? <ToolSurface tool={adminTool} /> : aiModelsPage ? <AiModelSettingsPage /> : toolsPage ? <ToolsManager /> : menusPage ? <MenuManager menuSections={menuSections} onChange={onChangeMenus} /> : trendingTodayPage ? <TrendingTodayManager prompts={prompts} /> : promptLibraryPage ? <PromptLibraryManager prompts={prompts} /> : createPage ? <PromptEditor onPublish={onPublish} customCategories={customCategories} /> : <AdminOverview prompts={prompts} blogStatus={blogStatus} bloggerConnected={bloggerConnected} onConnectBlogger={onConnectBlogger} bloggerConnecting={bloggerConnecting} />}</AdminShell>
 }
 
 function loadSideMenus(): SideMenuSection[] {

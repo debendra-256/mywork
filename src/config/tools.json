@@ -8,7 +8,7 @@
       "path": "/resume-builder",
       "href": "/resume-builder",
       "icon": "file-text",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "certificate-generator",
@@ -35,7 +35,7 @@
       "path": "/Recorder",
       "href": "/Recorder",
       "icon": "monitor-play",
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "qr-code",

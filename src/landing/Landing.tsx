@@ -12,9 +12,10 @@ import { appConfig } from '../config/app.config'
 import { useTools } from '../config/toolSettings'
 import { ToolGlyph } from '../config/toolIcons'
 import { promptCatalog } from '../data/prompt-catalog'
-import { responsiveImage } from '../data/prompt-image'
+import { imageAtWidth, responsiveImage } from '../data/prompt-image'
 import { defaultSideMenus, type MenuItem, type SideMenuSection } from '../data/side-menus'
 import { useTrendingTodaySettings } from '../data/trending-today'
+import { hasPromptLibraryHashtag, usePromptLibraryVisible } from '../data/prompt-library'
 import { isPosterPrompt, promptHref, promptTags, type Prompt } from '../domain/prompt'
 
 interface CategoryCardItem {
@@ -294,6 +295,7 @@ export function HomeLanding({
   const [showAll, setShowAll] = useState(false)
   const { utility, libraryMenu, feature } = useTools()
   const trendingSettings = useTrendingTodaySettings()
+  const promptLibraryVisible = usePromptLibraryVisible()
 
   const { dailyPromptsCount, freeTemplatesCount } = useMemo(() => {
     const politicalIds = new Set(politicalPrompts.map((p) => p.id))
@@ -422,6 +424,20 @@ export function HomeLanding({
       trendingEventLabel: eventNames.join(', '),
     }
   }, [allPrompts, politicalPrompts, trendingSettings])
+
+  // Prompt Library attaches strictly to Blogger/library posts carrying the #PromptLibrary hashtag
+  const promptLibraryPosts = useMemo(() => {
+    if (!promptLibraryVisible) return []
+    const result: Prompt[] = []
+    const seen = new Set<string>()
+    for (const p of allPrompts) {
+      if (!hasPromptLibraryHashtag(p) || isPosterPrompt(p)) continue
+      if (seen.has(p.id)) continue
+      seen.add(p.id)
+      result.push(p)
+    }
+    return result.slice(0, 4)
+  }, [allPrompts, promptLibraryVisible])
 
   const enabledToolIds = useMemo(() => new Set(allTools.map((tool) => tool.id)), [allTools])
 
@@ -732,6 +748,63 @@ export function HomeLanding({
           ))}
         </div>
       </section>
+
+      {/* PROMPT LIBRARY STRIP — Blogger Posts with #PromptLibrary hashtag */}
+      {promptLibraryVisible && (
+        <section className="landing-prompt-library" aria-label="Prompt Library">
+          <div className="landing-trending-head">
+            <h3 className="landing-trending-title">
+              <span className="prompt-library-head-icon" aria-hidden="true">
+                <Sparkles size={18} />
+              </span>
+              <span>Prompt Library</span>
+            </h3>
+            <button
+              type="button"
+              className="landing-trending-viewall"
+              onClick={() => onNavigate('/Globalsearch?filter=PromptLibrary')}
+            >
+              <span>View All</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          {promptLibraryPosts.length > 0 ? (
+            <div className="landing-prompt-library-strip">
+              {promptLibraryPosts.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className="landing-prompt-library-thumb"
+                  onClick={() => onNavigate(promptHref(item))}
+                  title={item.title}
+                >
+                  {item.image ? (
+                    <img
+                      src={imageAtWidth(item.image, 1600) || item.image}
+                      alt={item.imageAlt || item.title}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span className="landing-prompt-library-fallback">
+                      <Sparkles size={18} />
+                      <strong>{item.title}</strong>
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="landing-prompt-library-strip">
+              <div className="landing-prompt-library-empty">
+                <Sparkles size={18} aria-hidden="true" />
+                <span>Publish a Blogger post with <code>#PromptLibrary</code> to display it here.</span>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   )
 }

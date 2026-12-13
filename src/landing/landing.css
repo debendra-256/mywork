@@ -671,6 +671,104 @@ html[data-scheme="dark"] .landing-trending-thumb {
   transform: scale(1.06);
 }
 
+/* ---------- Prompt Library Strip (#PromptLibrary Blogger Posts) ---------- */
+.landing-prompt-library {
+  display: grid;
+  gap: 12px;
+}
+
+.prompt-library-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand, #0e7490);
+  line-height: 1;
+}
+
+.landing-prompt-library-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 20px);
+}
+
+.landing-prompt-library-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 11.8;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0f172a;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px -10px rgba(15, 23, 42, 0.28),
+    0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+html[data-scheme="dark"] .landing-prompt-library-thumb {
+  border-color: #1e293b;
+}
+
+.landing-prompt-library-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.landing-prompt-library-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  text-align: center;
+  color: #f8fafc;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+}
+
+.landing-prompt-library-fallback strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.landing-prompt-library-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 120px;
+  padding: 18px 16px;
+  border: 1.5px dashed var(--line-strong, #cbd5e1);
+  border-radius: 16px;
+  background: var(--surface, #f8fafc);
+  color: var(--muted, #64748b);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.landing-prompt-library-empty code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--brand-soft, #e0f2fe);
+  color: var(--brand-ink, #0369a1);
+  font-weight: 750;
+}
+
 /* ---------- Viral Prompts Eyebrow Heading ---------- */
 .trending-hero-heading .feature-eyebrow.viral-prompts-eyebrow {
   font-size: clamp(16px, 1.6vw, 19px);
@@ -1202,6 +1300,12 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   .landing-trending-strip {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .landing-prompt-library-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-prompt-library-thumb {
+    aspect-ratio: 16 / 11.8;
+  }
 }
 
 @media (max-width: 920px) {
@@ -1259,6 +1363,13 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   .landing-trending-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .landing-prompt-library-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .landing-prompt-library-thumb {
+    border-radius: 14px;
+  }
   .top-actions {
     gap: 7px;
   }
@@ -1295,6 +1406,16 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   }
   .creator-link {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-prompt-library-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .landing-prompt-library-thumb {
+    aspect-ratio: 16 / 11;
   }
 }
 

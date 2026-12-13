@@ -8,6 +8,7 @@ import posterPhotoHandler from './api/poster-photo.js'
 import youtubeStreamHandler from './api/youtube-stream.js'
 import siteThemeHandler from './api/site-theme.js'
 import sidebarSettingsHandler from './api/sidebar-settings.js'
+import promptLibrarySettingsHandler from './api/prompt-library-settings.js'
 import sendContactMailHandler from './api/contact.js'
 import scannedElementsHandler from './api/scanned-elements.js'
 
@@ -43,6 +44,7 @@ function localApiMiddleware() {
       }
       server.middlewares.use('/api/site-theme', jsonApi(siteThemeHandler))
       server.middlewares.use('/api/sidebar-settings', jsonApi(sidebarSettingsHandler))
+      server.middlewares.use('/api/prompt-library-settings', jsonApi(promptLibrarySettingsHandler))
       server.middlewares.use('/api/scanned-elements', jsonApi(scannedElementsHandler))
       server.middlewares.use('/api/contact', jsonApi(sendContactMailHandler))
       server.middlewares.use('/api/poster-photo', posterPhotoHandler)

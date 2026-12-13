@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { appConfig } from '../config/app.config'
 import { downloadImageFile, imageAtWidth } from '../data/prompt-image'
+import { hasPromptLibraryHashtag } from '../data/prompt-library'
 import type { Prompt, PromptSection } from '../domain/prompt'
 import { BloggerCommonText } from './BloggerCommonText'
 import { FormattedPromptBox } from './FormattedPromptBox'
@@ -83,6 +84,7 @@ function PromptSectionCard({
   postTitle,
   postSlug,
   isBlogPolitical,
+  isPromptLibrary = false,
   isTarget = false,
   eagerLoad = false,
   helpers,
@@ -94,6 +96,7 @@ function PromptSectionCard({
   postTitle: string
   postSlug: string
   isBlogPolitical: boolean
+  isPromptLibrary?: boolean
   isTarget?: boolean
   eagerLoad?: boolean
   helpers: MultiPromptCustomizerHelpers
@@ -102,11 +105,12 @@ function PromptSectionCard({
 }) {
   const isSectionPolitical = useMemo(
     () =>
-      isBlogPolitical ||
-      /\b(political|politics|election|bjp|congress|party|candidate|mla|mp|rally|vote|neta|vidhan|lok sabha|sarpanch|mukhiya)\b/i.test(
-        `${section.title ?? ''} ${section.promptText}`,
-      ),
-    [isBlogPolitical, section.title, section.promptText],
+      !isPromptLibrary &&
+      (isBlogPolitical ||
+        /\b(political|politics|election|bjp|congress|party|candidate|mla|mp|rally|vote|neta|vidhan|lok sabha|sarpanch|mukhiya)\b/i.test(
+          `${section.title ?? ''} ${section.promptText}`,
+        )),
+    [isPromptLibrary, isBlogPolitical, section.title, section.promptText],
   )
 
   const placeholders = useMemo(
@@ -1165,7 +1169,8 @@ export function MultiPromptBlogView({
                 pageUrl={pageUrl}
                 postTitle={prompt.title}
                 postSlug={prompt.slug}
-                isBlogPolitical={isPolitical}
+                isBlogPolitical={isPolitical && !hasPromptLibraryHashtag(prompt)}
+                isPromptLibrary={hasPromptLibraryHashtag(prompt)}
                 isTarget={true}
                 eagerLoad={true}
                 helpers={helpers}
@@ -1259,7 +1264,8 @@ export function MultiPromptBlogView({
                   pageUrl={pageUrl}
                   postTitle={prompt.title}
                   postSlug={prompt.slug}
-                  isBlogPolitical={isPolitical}
+                  isBlogPolitical={isPolitical && !hasPromptLibraryHashtag(prompt)}
+                  isPromptLibrary={hasPromptLibraryHashtag(prompt)}
                   isTarget={false}
                   eagerLoad={section.index <= 2}
                   helpers={helpers}
