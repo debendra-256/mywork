@@ -646,16 +646,10 @@ html[data-scheme="dark"] .landing-trending-viewall {
   box-shadow:
     0 10px 24px -10px rgba(15, 23, 42, 0.28),
     0 0 0 1px rgba(15, 23, 42, 0.08);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
 }
 
 html[data-scheme="dark"] .landing-trending-thumb {
   border-color: #1e293b;
-}
-
-.landing-trending-thumb:hover {
-  transform: translateY(-4px) scale(1.025);
-  box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.42);
 }
 
 .landing-trending-thumb img {
@@ -664,11 +658,6 @@ html[data-scheme="dark"] .landing-trending-thumb {
   object-fit: cover;
   object-position: center 18%;
   display: block;
-  transition: transform 0.35s ease;
-}
-
-.landing-trending-thumb:hover img {
-  transform: scale(1.06);
 }
 
 /* ---------- Prompt Library Strip (#PromptLibrary Blogger Posts) ---------- */
@@ -688,7 +677,7 @@ html[data-scheme="dark"] .landing-trending-thumb {
 .landing-prompt-library-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(12px, 1.5vw, 20px);
+  gap: 0;
 }
 
 .landing-prompt-library-thumb {
@@ -696,10 +685,10 @@ html[data-scheme="dark"] .landing-trending-thumb {
   display: block;
   width: 100%;
   min-width: 0;
-  aspect-ratio: 16 / 11.8;
+  aspect-ratio: 16 / 9.2;
   padding: 0;
   border: 1.5px solid rgba(255, 255, 255, 0.85);
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
   background: #0f172a;
   cursor: pointer;
@@ -1302,9 +1291,10 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   }
   .landing-prompt-library-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
   }
   .landing-prompt-library-thumb {
-    aspect-ratio: 16 / 11.8;
+    aspect-ratio: 16 / 9.2;
   }
 }
 
@@ -1365,10 +1355,10 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   }
   .landing-prompt-library-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 0;
   }
   .landing-prompt-library-thumb {
-    border-radius: 14px;
+    border-radius: 10px;
   }
   .top-actions {
     gap: 7px;
@@ -1412,10 +1402,10 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
 @media (max-width: 480px) {
   .landing-prompt-library-strip {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 6px;
   }
   .landing-prompt-library-thumb {
-    aspect-ratio: 16 / 11;
+    aspect-ratio: 16 / 9.2;
   }
 }
 

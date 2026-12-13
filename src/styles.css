@@ -6156,6 +6156,72 @@ a.support-bmc-btn.footer-bmc-btn {
   gap: clamp(14px, 1.8vw, 22px);
 }
 
+/* Remove mouse hover effects from all blog/prompt cards on Homepage */
+.app-layout .trending-template-card,
+.app-layout .trending-template-image img,
+.app-layout .trending-template-open svg,
+.app-layout .prompt-tile,
+.app-layout .tile-image img,
+.app-layout .tile-video-poster,
+.app-layout .tile-open,
+.app-layout .tile-image-download,
+.app-layout .showcase-card,
+.app-layout .showcase-card-image img,
+.app-layout .showcase-card-open {
+  transition: none;
+}
+
+:root[data-theme] .app-layout .trending-template-card:hover,
+.app-layout .trending-template-card:hover {
+  transform: none;
+  box-shadow: 0 5px 14px #1d36230a;
+}
+
+.app-layout .trending-template-card:hover .trending-template-image img,
+.app-layout .trending-template-card:hover .trending-template-open svg {
+  transform: none;
+}
+
+:root[data-theme] .app-layout .prompt-tile:hover,
+.app-layout .prompt-tile:hover {
+  transform: none;
+  border-color: var(--line, #e8eaed);
+  box-shadow: none;
+}
+
+.app-layout .prompt-tile:hover .tile-image img,
+.app-layout .prompt-tile:hover .tile-video-poster {
+  transform: none;
+}
+
+.app-layout .prompt-tile:hover .tile-open {
+  opacity: 0;
+  transform: translateY(3px);
+}
+
+.app-layout .prompt-tile:hover .tile-image-download {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+:root[data-theme] .app-layout .tile-title:hover,
+.app-layout .tile-title:hover {
+  color: var(--ink, #292d34);
+}
+
+.app-layout .showcase-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.app-layout .showcase-card:hover .showcase-card-image img {
+  transform: none;
+}
+
+.app-layout .showcase-card:hover .showcase-card-open {
+  opacity: 0;
+}
+
 
 
 
