@@ -42,7 +42,11 @@ export function parsePromptPlaceholders(promptText: string): PromptPlaceholder[]
     const { defaultValue, options } = parsePlaceholderOptions(match[2])
     const canonicalKey = rawKey.toUpperCase()
 
-    if (!seen.has(canonicalKey)) {
+    const existing = seen.get(canonicalKey)
+    const nextOptionCount = options?.length ?? 0
+    const existingOptionCount = existing?.options?.length ?? 0
+
+    if (!existing) {
       let label = rawKey.replace(/[_-]+/g, ' ').trim()
       if (/^no$/i.test(label)) {
         label = 'Number'
@@ -61,6 +65,12 @@ export function parsePromptPlaceholders(promptText: string): PromptPlaceholder[]
         defaultValue,
         ...(options ? { options } : {}),
       })
+    } else if (nextOptionCount > existingOptionCount || (!existing.defaultValue && defaultValue)) {
+      seen.set(canonicalKey, {
+        ...existing,
+        defaultValue: defaultValue || existing.defaultValue,
+        ...(options ? { options } : {}),
+      })
     }
   }
 
@@ -72,6 +82,12 @@ export function applyPromptCustomizations(
   values: Record<string, string>,
 ): string {
   if (!promptText) return ''
+  const bestDefaults = new Map<string, string>()
+  for (const placeholder of parsePromptPlaceholders(promptText)) {
+    if (placeholder.defaultValue) {
+      bestDefaults.set(placeholder.canonicalKey, placeholder.defaultValue)
+    }
+  }
   const regex = new RegExp(PLACEHOLDER_REGEX.source, 'g')
   return promptText.replace(regex, (match, rawKey: string, rawDefault: string | undefined) => {
     const canonicalKey = rawKey.trim().toUpperCase()
@@ -80,7 +96,7 @@ export function applyPromptCustomizations(
       return userVal
     }
     const { defaultValue } = parsePlaceholderOptions(rawDefault)
-    return defaultValue || match
+    return bestDefaults.get(canonicalKey) || defaultValue || match
   })
 }
 
