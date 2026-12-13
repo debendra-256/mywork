@@ -3236,6 +3236,17 @@
   white-space: nowrap;
 }
 
+.prompt-customizer-combo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prompt-customizer-combo-select {
+  height: 38px;
+  font-size: 12px;
+}
+
 .prompt-customizer-input-wrapper {
   position: relative;
   display: flex;

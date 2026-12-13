@@ -60,6 +60,12 @@ import { MultiPromptBlogView } from './MultiPromptBlogView'
 import { FormattedPromptBox } from './FormattedPromptBox'
 import { BloggerCommonText } from './BloggerCommonText'
 import {
+  applyPromptCustomizations,
+  parsePromptPlaceholders,
+  PromptVariableField,
+  type PromptPlaceholder,
+} from './PromptVariableField'
+import {
   DynamicPromptsLandingPage,
   PoliticalTemplatesLandingPage,
   PromptsLandingPage,
@@ -2460,66 +2466,7 @@ function ToolPage({ tool, prompts = [] }: { tool: ToolDefinition; prompts?: Prom
   )
 }
 
-export interface PromptPlaceholder {
-  raw: string
-  key: string
-  canonicalKey: string
-  label: string
-  defaultValue: string
-}
-
-export function parsePromptPlaceholders(promptText: string): PromptPlaceholder[] {
-  if (!promptText) return []
-  const regex = /\{\{\s*([^}|]+?)\s*(?:\|\s*([^}]*?)\s*)?\}\}/g
-  const seen = new Map<string, PromptPlaceholder>()
-  let match: RegExpExecArray | null
-
-  while ((match = regex.exec(promptText)) !== null) {
-    const raw = match[0]
-    const rawKey = match[1].trim()
-    const defaultValue = (match[2] ?? '').trim()
-    const canonicalKey = rawKey.toUpperCase()
-
-    if (!seen.has(canonicalKey)) {
-      let label = rawKey.replace(/[_-]+/g, ' ').trim()
-      if (/^no$/i.test(label)) {
-        label = 'Number'
-      } else {
-        label = label
-          .split(' ')
-          .map((w) => (w.length > 0 ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''))
-          .join(' ')
-      }
-
-      seen.set(canonicalKey, {
-        raw,
-        key: rawKey,
-        canonicalKey,
-        label,
-        defaultValue,
-      })
-    }
-  }
-
-  return Array.from(seen.values())
-}
-
-export function applyPromptCustomizations(
-  promptText: string,
-  values: Record<string, string>
-): string {
-  if (!promptText) return ''
-  const regex = /\{\{\s*([^}|]+?)\s*(?:\|\s*([^}]*?)\s*)?\}\}/g
-  return promptText.replace(regex, (match, rawKey: string, rawDefault: string | undefined) => {
-    const canonicalKey = rawKey.trim().toUpperCase()
-    const userVal = values[canonicalKey] ?? values[rawKey.trim()]
-    if (userVal !== undefined && userVal.trim() !== '') {
-      return userVal
-    }
-    const def = (rawDefault ?? '').trim()
-    return def || match
-  })
-}
+export { applyPromptCustomizations, parsePromptPlaceholders, type PromptPlaceholder }
 
 export interface PartyLogo {
   id: string
@@ -4414,38 +4361,14 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
                     </div>
                     <div className="prompt-customizer-inputs">
                       {placeholders.map((p, idx) => (
-                        <div key={p.canonicalKey} className="prompt-customizer-field">
-                          <label htmlFor={`field-${p.canonicalKey}`} className="prompt-customizer-label">
-                            <span className="field-name">{p.label}</span>
-                            {p.defaultValue && (
-                              <span className="field-default-tag" title={`Default: ${p.defaultValue}`}>
-                                Default: {p.defaultValue}
-                              </span>
-                            )}
-                          </label>
-                          <div className="prompt-customizer-input-wrapper">
-                            <input
-                              id={`field-${p.canonicalKey}`}
-                              ref={idx === 0 ? firstInputRef : undefined}
-                              type="text"
-                              className="prompt-customizer-text-input"
-                              value={customValues[p.canonicalKey] ?? p.defaultValue}
-                              placeholder={p.defaultValue || `Enter ${p.label}...`}
-                              onChange={(e) => handleValueChange(p.canonicalKey, e.target.value)}
-                            />
-                            {customValues[p.canonicalKey] && (
-                              <button
-                                type="button"
-                                className="prompt-customizer-clear-btn"
-                                onClick={() => handleValueChange(p.canonicalKey, '')}
-                                title="Clear"
-                                aria-label={`Clear ${p.label}`}
-                              >
-                                <X size={12} />
-                              </button>
-                            )}
-                          </div>
-                        </div>
+                        <PromptVariableField
+                          key={p.canonicalKey}
+                          placeholder={p}
+                          inputId={`field-${p.canonicalKey}`}
+                          value={customValues[p.canonicalKey] ?? p.defaultValue}
+                          inputRef={idx === 0 ? firstInputRef : undefined}
+                          onChange={(next) => handleValueChange(p.canonicalKey, next)}
+                        />
                       ))}
                     </div>
                   </div>

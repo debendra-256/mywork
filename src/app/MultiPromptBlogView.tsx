@@ -25,15 +25,10 @@ import { hasPromptLibraryHashtag } from '../data/prompt-library'
 import type { Prompt, PromptSection } from '../domain/prompt'
 import { BloggerCommonText } from './BloggerCommonText'
 import { FormattedPromptBox } from './FormattedPromptBox'
+import { PromptVariableField, type PromptPlaceholder } from './PromptVariableField'
 import './MultiPromptBlogView.css'
 
-export interface MultiPromptPlaceholder {
-  raw: string
-  key: string
-  canonicalKey: string
-  label: string
-  defaultValue: string
-}
+export type MultiPromptPlaceholder = PromptPlaceholder
 
 export interface MultiPromptPosterSize {
   id: string
@@ -784,41 +779,14 @@ function PromptSectionCard({
                   </div>
                   <div className="prompt-customizer-inputs">
                     {placeholders.map((p, idx) => (
-                      <div key={p.canonicalKey} className="prompt-customizer-field">
-                        <label
-                          htmlFor={`field-${section.id}-${p.canonicalKey}`}
-                          className="prompt-customizer-label"
-                        >
-                          <span className="field-name">{p.label}</span>
-                          {p.defaultValue && (
-                            <span className="field-default-tag" title={`Default: ${p.defaultValue}`}>
-                              Default: {p.defaultValue}
-                            </span>
-                          )}
-                        </label>
-                        <div className="prompt-customizer-input-wrapper">
-                          <input
-                            id={`field-${section.id}-${p.canonicalKey}`}
-                            ref={idx === 0 ? firstInputRef : undefined}
-                            type="text"
-                            className="prompt-customizer-text-input"
-                            value={customValues[p.canonicalKey] ?? p.defaultValue}
-                            placeholder={p.defaultValue || `Enter ${p.label}...`}
-                            onChange={(e) => handleValueChange(p.canonicalKey, e.target.value)}
-                          />
-                          {customValues[p.canonicalKey] && (
-                            <button
-                              type="button"
-                              className="prompt-customizer-clear-btn"
-                              onClick={() => handleValueChange(p.canonicalKey, '')}
-                              title="Clear"
-                              aria-label={`Clear ${p.label}`}
-                            >
-                              <X size={12} />
-                            </button>
-                          )}
-                        </div>
-                      </div>
+                      <PromptVariableField
+                        key={p.canonicalKey}
+                        placeholder={p}
+                        inputId={`field-${section.id}-${p.canonicalKey}`}
+                        value={customValues[p.canonicalKey] ?? p.defaultValue}
+                        inputRef={idx === 0 ? firstInputRef : undefined}
+                        onChange={(next) => handleValueChange(p.canonicalKey, next)}
+                      />
                     ))}
                   </div>
                 </div>
