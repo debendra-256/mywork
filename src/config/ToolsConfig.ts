@@ -99,6 +99,7 @@ export const toolLoaders: Partial<Record<string, () => Promise<{ default: Compon
   mindcloud: () => import('../tools/mindcloud/MindCloud'),
   'prompt-generator': () => import('../tools/prompt-generator/PromptGenerator'),
   'passport-photo': () => import('../tools/passport-photo/PassportPhotoMaker'),
+  'cricket-scorecard': () => import('../tools/Cricket/CricketScorecard'),
   'element-scanner': () => import('../tools/poster/ElementScanner'),
   'poster-splitter': () => import('../tools/poster/PosterSplitter'),
   'site-theme': () => import('../tools/site-theme/ThemeManager'),

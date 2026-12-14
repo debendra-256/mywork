@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, DatabaseBackup, Download, Facebook, FileText, Video, Flame, Headphones, Heart, Home, ImagePlus, Images, Instagram, KeyRound, Layers, LayoutDashboard, LayoutGrid, Linkedin, Lock, LockOpen, LogOut, Mail, Maximize2, Menu, MessageCircle, Move, Play, Plus, RotateCcw, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Store, Sun, Trash2, Twitter, Upload, X, Zap, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BadgeCheck, Bookmark, Building, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, DatabaseBackup, Download, Facebook, FileText, Video, Flame, Headphones, Heart, Home, IdCard, ImagePlus, Images, Instagram, KeyRound, Layers, LayoutDashboard, LayoutGrid, Linkedin, Lock, LockOpen, LogOut, Mail, Maximize2, Menu, MessageCircle, Move, Play, Plus, RotateCcw, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Store, Sun, Trash2, Twitter, Upload, X, Zap, ZoomIn, ZoomOut } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { appConfig } from '../config/app.config'
 import { toolLoaders, type ToolDefinition } from '../config/ToolsConfig'
@@ -27,12 +27,13 @@ import { WATERMARK_BENEFIT, productPrice, type StoreFeature, type StoreProduct, 
 import { createMenuItemId, defaultSideMenus, type SideMenuSection } from '../data/side-menus'
 import { TRENDING_TODAY_CONFIG_PATH, useTrendingTodaySettings } from '../data/trending-today'
 import {
-  buildPromptLibraryMenuItems,
+  buildPromptLibraryCategories,
   hasPromptLibraryHashtag,
   PROMPT_LIBRARY_CONFIG_PATH,
   savePromptLibraryVisible,
   usePromptLibrarySettingsStatus,
   usePromptLibraryVisible,
+  type PromptLibraryCategoryId,
 } from '../data/prompt-library'
 import { expandPromptSections, hasHashTag, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
 import {
@@ -209,6 +210,13 @@ const TOOL_MEGA_GROUPS = [
   },
 ]
 
+const PROMPT_LIBRARY_CATEGORY_ICONS: Record<PromptLibraryCategoryId, typeof Sparkles> = {
+  general: Sparkles,
+  cricket: Award,
+  political: Building,
+  passport: IdCard,
+}
+
 /** Category dropdowns in the top bar, styled after classic AI tool menus. */
 function TopMenu({
   onJump,
@@ -228,7 +236,7 @@ function TopMenu({
   const navigate = useNavigate()
   const location = useLocation()
   const { utility, libraryMenu, feature } = useTools()
-  const promptLibraryItems = useMemo(() => buildPromptLibraryMenuItems(prompts), [prompts])
+  const promptLibraryCategories = useMemo(() => buildPromptLibraryCategories(prompts), [prompts])
 
   useEffect(() => {
     setOpen(null)
@@ -266,9 +274,13 @@ function TopMenu({
       return
     }
     const rect = button.getBoundingClientRect()
-    const width = Math.min(272, Math.max(220, window.innerWidth - 24))
-    const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))
-    setMenuPos({ top: rect.bottom + 7, left, width })
+    const isPromptLibraryMega = sectionId === 'prompt-library'
+    const width = isPromptLibraryMega
+      ? Math.min(960, Math.max(300, window.innerWidth - 32))
+      : Math.min(272, Math.max(220, window.innerWidth - 24))
+    const preferredLeft = isPromptLibraryMega ? rect.left - 80 : rect.left
+    const left = Math.max(16, Math.min(preferredLeft, window.innerWidth - width - 16))
+    setMenuPos({ top: rect.bottom + 9, left, width })
     setOpen(sectionId)
   }
   const pick = (item: NavItem) => {
@@ -311,49 +323,48 @@ function TopMenu({
         {isOpen && menuPos && typeof document !== 'undefined' && createPortal(
           <div
             ref={portalMenuRef}
-            className="top-cat-menu prompt-library-menu"
+            className="top-cat-menu prompt-library-mega-menu"
             role="menu"
-            aria-label="PromptLibrary"
+            aria-label="PromptLibrary Categories"
             style={{ position: 'fixed', top: menuPos.top, left: menuPos.left, width: menuPos.width, zIndex: 140 }}
           >
-            {promptLibraryItems.map((libItem) => (
-              <button
-                type="button"
-                role="menuitem"
-                className="top-cat-item"
-                key={libItem.slug}
-                onClick={() => {
-                  setOpen(null)
-                  navigate(libItem.href)
-                }}
-              >
-                <span className="top-cat-item-icon">
-                  {libItem.image ? (
-                    <img
-                      src={imageAtWidth(libItem.image, 96) || libItem.image}
-                      alt=""
-                      className="top-cat-item-thumb"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <Sparkles size={14} />
-                  )}
-                </span>
-                <span className="top-cat-item-label">{libItem.label}</span>
-              </button>
-            ))}
-            <button
-              type="button"
-              role="menuitem"
-              className="top-cat-menu-footer"
-              onClick={() => {
-                setOpen(null)
-                navigate(section.href ?? '/Globalsearch?filter=PromptLibrary')
-              }}
-            >
-              <span>View all PromptLibrary</span>
-              <ArrowRight size={13} />
-            </button>
+            <div className="pl-mega-grid">
+              {promptLibraryCategories.map((cat) => {
+                const CatIcon = PROMPT_LIBRARY_CATEGORY_ICONS[cat.id]
+                return (
+                  <div className={`pl-mega-card pl-mega-card-${cat.id}`} key={cat.id}>
+                    <div className="pl-mega-card-head">
+                      <span className="pl-mega-card-icon" aria-hidden="true">
+                        <CatIcon size={17} />
+                      </span>
+                      <span className="pl-mega-card-title">{cat.title}</span>
+                    </div>
+                    <div className="pl-mega-card-list">
+                      {cat.items.map((libItem) => (
+                        <Link
+                          role="menuitem"
+                          className="pl-mega-link"
+                          key={`${cat.id}-${libItem.slug}`}
+                          to={libItem.href}
+                          onClick={() => setOpen(null)}
+                        >
+                          {libItem.label}
+                        </Link>
+                      ))}
+                    </div>
+                    <Link
+                      role="menuitem"
+                      className="pl-mega-view-all"
+                      to={cat.viewAllHref}
+                      onClick={() => setOpen(null)}
+                    >
+                      <span>{cat.viewAllLabel}</span>
+                      <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                )
+              })}
+            </div>
           </div>,
           document.body
         )}
@@ -1869,24 +1880,42 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
   const filteredPrompts = useMemo(() => {
     let items = allPrompts
     if (cleanFilter && cleanFilter !== 'all') {
-      items = items.filter((item) => {
-        if (cleanFilter === 'non-political' || cleanFilter === 'daily-viral' || cleanFilter === 'exclude-politics') {
+      const multiFilters = cleanFilter
+        .split(',')
+        .map((part) => part.trim().replace(/^#+/, ''))
+        .filter(Boolean)
+
+      const matchesSingleFilter = (item: Prompt, filterKey: string): boolean => {
+        if (filterKey === 'non-political' || filterKey === 'daily-viral' || filterKey === 'exclude-politics') {
           return !isPoliticalBlog(item) && !hasPromptLibraryHashtag(item)
         }
-        const politicalCat = parsePoliticalCategoryFilter(cleanFilter)
-        if (politicalCat === 'all' || cleanFilter === 'political' || cleanFilter === 'politics') {
+        const politicalCat = parsePoliticalCategoryFilter(filterKey)
+        if (politicalCat === 'all' || filterKey === 'political' || filterKey === 'politics') {
           return isPoliticalBlog(item)
         }
         if (politicalCat) {
           return isPoliticalBlog(item) && classifyPoliticalPoster(item).key === politicalCat
         }
-        if (cleanFilter === 'promptlibrary') {
+        if (filterKey === 'promptlibrary') {
           return hasPromptLibraryHashtag(item)
         }
         const itemTags = promptTags(item).map((t) => t.replace(/^#+/, ''))
         const cat = (item.category || '').toLowerCase().replace(/^#+/, '')
-        return itemTags.includes(cleanFilter) || cat === cleanFilter
-      })
+        if (filterKey === 'birthday') {
+          return (
+            itemTags.some((t) => t.includes('birthday')) ||
+            cat.includes('birthday') ||
+            /\bbirthday\b/i.test(item.title || '')
+          )
+        }
+        return itemTags.includes(filterKey) || cat === filterKey
+      }
+
+      items = items.filter((item) =>
+        multiFilters.length > 1
+          ? multiFilters.some((f) => matchesSingleFilter(item, f))
+          : matchesSingleFilter(item, cleanFilter)
+      )
     }
     if (!cleanQuery) return items
 
@@ -1933,18 +1962,29 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
     setActiveIndex(-1)
   }
 
+  const multiFilterLabel = cleanFilter.includes(',')
+    ? cleanFilter
+        .split(',')
+        .map((part) => part.trim().replace(/^#+/, ''))
+        .filter(Boolean)
+        .map((part) => `#${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+        .join(' & ')
+    : ''
+
   const searchSeoHeading =
     cleanFilter === 'non-political' || cleanFilter === 'daily-viral' || cleanFilter === 'exclude-politics'
       ? 'Daily Viral Prompts'
-      : parsePoliticalCategoryFilter(cleanFilter)
-        ? getPoliticalCategoryLabel(parsePoliticalCategoryFilter(cleanFilter)!)
-        : cleanFilter === 'political' || cleanFilter === 'politics'
-          ? 'Political Posters'
-          : trimmed
-            ? `${trimmed} Prompts`
-            : activeFilter
-              ? `${activeFilter} Prompts`
-              : 'Search Prompts'
+      : multiFilterLabel
+        ? `${multiFilterLabel} Prompts`
+        : parsePoliticalCategoryFilter(cleanFilter)
+          ? getPoliticalCategoryLabel(parsePoliticalCategoryFilter(cleanFilter)!)
+          : cleanFilter === 'political' || cleanFilter === 'politics'
+            ? 'Political Posters'
+            : trimmed
+              ? `${trimmed} Prompts`
+              : activeFilter
+                ? `${activeFilter} Prompts`
+                : 'Search Prompts'
 
   const searchSeoTitle = `${searchSeoHeading} | ${BRAND_SEO_TITLE}`
 
@@ -2018,13 +2058,15 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
               <span>
                 {cleanFilter === 'non-political' || cleanFilter === 'daily-viral' || cleanFilter === 'exclude-politics'
                   ? 'Daily Viral Prompts'
-                  : parsePoliticalCategoryFilter(cleanFilter)
-                    ? `Political · ${getPoliticalCategoryLabel(parsePoliticalCategoryFilter(cleanFilter)!)}`
-                    : cleanFilter === 'political' || cleanFilter === 'politics'
-                      ? '#Political'
-                      : cleanFilter === 'promptlibrary'
-                        ? '#PromptLibrary'
-                        : activeFilter}
+                  : multiFilterLabel
+                    ? multiFilterLabel
+                    : parsePoliticalCategoryFilter(cleanFilter)
+                      ? `Political · ${getPoliticalCategoryLabel(parsePoliticalCategoryFilter(cleanFilter)!)}`
+                      : cleanFilter === 'political' || cleanFilter === 'politics'
+                        ? '#Political'
+                        : cleanFilter === 'promptlibrary'
+                          ? '#PromptLibrary'
+                          : activeFilter}
               </span>
               <X size={13} />
             </button>

@@ -20,6 +20,15 @@
       "enabled": false
     },
     {
+      "id": "cricket-scorecard",
+      "title": "Cricket Clash – Premium Scorecard",
+      "placement": "library",
+      "path": "/cricket-scorecard",
+      "href": "/cricket-scorecard",
+      "icon": "award",
+      "enabled": true
+    },
+    {
       "id": "unlock-pdf",
       "title": "Unlock PDF",
       "placement": "library",
