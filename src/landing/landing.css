@@ -1498,10 +1498,10 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   a.support-bmc-btn {
     order: 4;
     height: 34px;
-    padding: 0 12px;
+    padding: 0 10px;
     gap: 5px;
     font-size: 12px;
-    border-radius: 999px;
+    border-radius: 9px;
   }
   .creator-link {
     order: 5;
@@ -1608,10 +1608,9 @@ html[data-scheme="dark"] .theme-menu-note.is-error {
   }
   a.support-bmc-btn {
     height: 32px;
-    padding: 0 10px;
+    padding: 0 8px;
     gap: 4px;
     font-size: 11px;
-    border-radius: 999px;
   }
 }
 

@@ -96,6 +96,29 @@ export function TelegramIcon({ size = 18, className = '' }: { size?: number; cla
   )
 }
 
+function CoffeeSupportIcon({ size = 18, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M7 4v2.2" />
+      <path d="M10.5 4v2.2" />
+      <path d="M14 4v2.2" />
+      <path d="M4.5 9.5h12.2v5.8a4.2 4.2 0 0 1-4.2 4.2H8.7a4.2 4.2 0 0 1-4.2-4.2V9.5z" />
+      <path d="M16.7 10.5h1.5a2.6 2.6 0 0 1 0 5.2h-1.5" />
+    </svg>
+  )
+}
+
 const navGlyphs = { library: Images, trending: Flame, latest: Clock3, saved: Bookmark, categories: LayoutGrid, store: Store, how: Play, dashboard: LayoutDashboard }
 
 interface NavItem {
@@ -821,11 +844,11 @@ function Header({
         <Link
           className="support-bmc-btn"
           to="/support"
-          title="Support our Work – Support ImgMojo"
-          aria-label="Support our Work"
+          title="Support me – Support ImgMojo"
+          aria-label="Support me"
         >
-          <Heart size={16} strokeWidth={2.2} className="support-bmc-icon" aria-hidden="true" />
-          <span>Support our Work</span>
+          <CoffeeSupportIcon size={18} className="support-bmc-icon" />
+          <span>Support me</span>
         </Link>
         <Link className="creator-link" to={signedIn ? '/admin' : '/login'}>
           <LayoutDashboard size={15} />
@@ -2254,8 +2277,8 @@ function SiteFooter() {
               to="/support"
               className="support-bmc-btn footer-bmc-btn"
             >
-              <Heart size={15} strokeWidth={2.2} className="support-bmc-icon" aria-hidden="true" />
-              <span>Support our Work</span>
+              <CoffeeSupportIcon size={16} className="support-bmc-icon" />
+              <span>Support me</span>
             </Link>
             <Link to="/contact">Contact Us</Link>
             <Link to="/report-bug">Report a Bug</Link>
