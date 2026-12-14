@@ -19,6 +19,10 @@ export interface Prompt {
   commonTextHtml?: string
   /** Plain-text version of the leading <text>...</text> block for summaries and SEO descriptions. */
   commonText?: string
+  /** Sanitized rich HTML extracted from <blog>...</blog> blocks in Blogger posts, rendered below the prompt section. */
+  blogHtml?: string
+  /** Plain-text version of the extracted <blog>...</blog> article for reading time and SEO metadata. */
+  blogText?: string
   /** Structured image + prompt cards when a single blog post contains multiple prompts. */
   sections?: PromptSection[]
   /** When expanded into an individual card from a multi-prompt post, points back to the parent post ID. */

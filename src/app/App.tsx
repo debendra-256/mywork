@@ -62,6 +62,7 @@ import { PromptLibraryGuide } from './PromptLibraryGuide'
 import { MultiPromptBlogView } from './MultiPromptBlogView'
 import { FormattedPromptBox } from './FormattedPromptBox'
 import { BloggerCommonText } from './BloggerCommonText'
+import { BloggerArticleSection } from './BloggerArticleSection'
 import {
   applyPromptCustomizations,
   parsePromptPlaceholders,
@@ -4119,6 +4120,7 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
           image: promptImage,
           mainEntityOfPage: pageUrl,
           author: { '@type': 'Organization', name: 'ImgMojo' },
+          ...(prompt.blogText ? { articleBody: prompt.blogText } : {}),
         }}
       />
       <Header onMenu={() => navigate('/')} />
@@ -4816,8 +4818,14 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
         </>
         )}
 
-        {/* Step-by-Step Procedure to Create Customized Post (Stacked Down by Down) */}
-        {hasPromptLibraryHashtag(prompt) ? (
+        {/* Rich HTML Blog extracted from <blog>...</blog> in Blogger, or fallback guide */}
+        {prompt.blogHtml ? (
+          <BloggerArticleSection
+            html={prompt.blogHtml}
+            plainText={prompt.blogText}
+            jumpTargetId="prompt-sections-start"
+          />
+        ) : hasPromptLibraryHashtag(prompt) ? (
           <PromptLibraryGuide slug={prompt.slug} />
         ) : (
           <CustomizedPosterGuide />

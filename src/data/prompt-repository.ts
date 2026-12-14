@@ -1,4 +1,5 @@
 import { promptTags, type Prompt, type PromptQuery, type PromptRepository, type PromptSection } from '../domain/prompt'
+import { extractBlogHtmlSection } from './blog-html'
 import { posterPhotoUrl } from './blogger-poster-split'
 import { getBloggerAccessTokenIfAvailable } from './blogger-auth'
 import { demoPrompts } from './demo-prompts'
@@ -327,15 +328,22 @@ export function parseBloggerContent(html: string): {
   introText?: string
   commonTextHtml?: string
   commonText?: string
+  blogHtml?: string
+  blogText?: string
+  promptSourceHtml: string
   sections?: PromptSection[]
 } {
-  const { commonTextHtml, commonText, remainingHtml } = extractLeadingCommonText(html || '')
+  const { blogHtml, blogText, remainingHtml: htmlWithoutBlog } = extractBlogHtmlSection(html || '')
+  const { commonTextHtml, commonText, remainingHtml } = extractLeadingCommonText(htmlWithoutBlog)
 
   if (!remainingHtml || typeof DOMParser === 'undefined') {
     return {
       promptText: stripHtml(remainingHtml || ''),
       commonTextHtml,
       commonText,
+      blogHtml,
+      blogText,
+      promptSourceHtml: htmlWithoutBlog,
     }
   }
   const doc = new DOMParser().parseFromString(remainingHtml, 'text/html')
@@ -477,6 +485,9 @@ export function parseBloggerContent(html: string): {
       introText,
       commonTextHtml,
       commonText,
+      blogHtml,
+      blogText,
+      promptSourceHtml: htmlWithoutBlog,
       sections: validSections,
     }
   }
@@ -488,6 +499,9 @@ export function parseBloggerContent(html: string): {
       promptText: enteredPre,
       commonTextHtml,
       commonText,
+      blogHtml,
+      blogText,
+      promptSourceHtml: htmlWithoutBlog,
     }
   }
   const singleLines = [
@@ -500,21 +514,24 @@ export function parseBloggerContent(html: string): {
     promptText: formattedSingle || stripHtml(remainingHtml),
     commonTextHtml,
     commonText,
+    blogHtml,
+    blogText,
+    promptSourceHtml: htmlWithoutBlog,
   }
 }
 
 function mapBloggerPost(post: BloggerPost): Prompt {
-  const content = stripHtml(post.content)
   const parsed = parseBloggerContent(post.content)
+  const content = stripHtml(parsed.promptSourceHtml)
   const pathParts = new URL(post.url).pathname.split('/').filter(Boolean)
-  const video = post.video || extractVideoUrl(post.content)
+  const video = post.video || extractVideoUrl(parsed.promptSourceHtml)
   const image =
     parsed.sections?.[0]?.image ||
-    posterPhotoUrl(post.content, post.images?.[0]?.url ?? '') ||
+    posterPhotoUrl(parsed.promptSourceHtml, post.images?.[0]?.url ?? '') ||
     extractVideoThumbnail(video)
   const rawTitle = stripHtml(post.title).trim()
   const derivedTitle = rawTitle || post.labels?.find((l) => !l.startsWith('#')) || post.labels?.[0]?.replace(/^#/, '') || (video ? 'AI Video' : 'Creative Photo')
-  const summarySource = parsed.commonText || parsed.introText || content
+  const summarySource = parsed.commonText || parsed.introText || parsed.blogText || content
   return {
     id: post.id,
     slug: pathParts.at(-1) || post.id,
@@ -524,6 +541,8 @@ function mapBloggerPost(post: BloggerPost): Prompt {
     introText: parsed.introText,
     commonTextHtml: parsed.commonTextHtml,
     commonText: parsed.commonText,
+    blogHtml: parsed.blogHtml,
+    blogText: parsed.blogText,
     sections: parsed.sections,
     category: post.labels?.find((l) => !l.startsWith('#')) ?? post.labels?.[0]?.replace(/^#/, '') ?? (video ? 'AI Video' : 'Articles'),
     tool: video ? 'Video AI' : 'Blogger',
