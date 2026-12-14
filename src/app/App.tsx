@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, DatabaseBackup, Download, Facebook, FileText, Video, Flame, Headphones, Heart, Home, ImagePlus, Images, Instagram, KeyRound, Layers, LayoutDashboard, LayoutGrid, Linkedin, Lock, LockOpen, LogOut, Mail, Maximize2, Menu, MessageCircle, Move, Play, Plus, RotateCcw, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Store, Sun, Trash2, Twitter, Upload, X, Zap, ZoomIn, ZoomOut } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { appConfig } from '../config/app.config'
@@ -26,6 +27,7 @@ import { WATERMARK_BENEFIT, productPrice, type StoreFeature, type StoreProduct, 
 import { createMenuItemId, defaultSideMenus, type SideMenuSection } from '../data/side-menus'
 import { TRENDING_TODAY_CONFIG_PATH, useTrendingTodaySettings } from '../data/trending-today'
 import {
+  buildPromptLibraryMenuItems,
   hasPromptLibraryHashtag,
   PROMPT_LIBRARY_CONFIG_PATH,
   savePromptLibraryVisible,
@@ -94,29 +96,6 @@ export function TelegramIcon({ size = 18, className = '' }: { size?: number; cla
   )
 }
 
-function CoffeeSupportIcon({ size = 18, className = '' }: { size?: number; className?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M7 4v2.2" />
-      <path d="M10.5 4v2.2" />
-      <path d="M14 4v2.2" />
-      <path d="M4.5 9.5h12.2v5.8a4.2 4.2 0 0 1-4.2 4.2H8.7a4.2 4.2 0 0 1-4.2-4.2V9.5z" />
-      <path d="M16.7 10.5h1.5a2.6 2.6 0 0 1 0 5.2h-1.5" />
-    </svg>
-  )
-}
-
 const navGlyphs = { library: Images, trending: Flame, latest: Clock3, saved: Bookmark, categories: LayoutGrid, store: Store, how: Play, dashboard: LayoutDashboard }
 
 interface NavItem {
@@ -131,10 +110,10 @@ interface NavItem {
   glyph?: keyof typeof navGlyphs
 }
 
-/** The top-bar navigation: Home, Events, Resume Builder, GetEmoji, About Us, Contact Us. */
-const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string; items?: NavItem[] }[] = [
+/** The top-bar navigation: Home, PromptLibrary, Resume Builder, GetEmoji, About Us, Contact Us. */
+const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string; items?: NavItem[]; isPromptLibrary?: boolean }[] = [
   { id: 'home', label: 'Home', href: '/' },
-  { id: 'events', label: 'Events', href: '/events' },
+  { id: 'prompt-library', label: 'PromptLibrary', href: '/Globalsearch?filter=PromptLibrary', isPromptLibrary: true },
   { id: 'resume-builder', label: 'Resume Builder', href: '/resume-builder', toolId: 'resume-builder' },
   { id: 'get-emoji', label: 'GetEmoji', href: '/get-emoji', toolId: 'get-emoji' },
   { id: 'about', label: 'About Us', href: '/about' },
@@ -207,27 +186,67 @@ const TOOL_MEGA_GROUPS = [
 ]
 
 /** Category dropdowns in the top bar, styled after classic AI tool menus. */
-function TopMenu({ onJump, onFilter, signedIn }: { onJump?: (id: string) => void; onFilter?: (filter: string) => void; signedIn: boolean }) {
+function TopMenu({
+  onJump,
+  onFilter,
+  signedIn,
+  prompts = [],
+}: {
+  onJump?: (id: string) => void
+  onFilter?: (filter: string) => void
+  signedIn: boolean
+  prompts?: Prompt[]
+}) {
   const [open, setOpen] = useState<string | null>(null)
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number; width: number } | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+  const portalMenuRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
+  const location = useLocation()
   const { utility, libraryMenu, feature } = useTools()
+  const promptLibraryItems = useMemo(() => buildPromptLibraryMenuItems(prompts), [prompts])
+
+  useEffect(() => {
+    setOpen(null)
+  }, [location.pathname, location.search])
+
   useEffect(() => {
     if (!open) return
     const onPointerDown = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(null)
+      const target = event.target as Node
+      if (ref.current?.contains(target) || portalMenuRef.current?.contains(target)) return
+      setOpen(null)
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(null)
     }
+    const onScrollOrResize = (event: Event) => {
+      if (event.type === 'scroll' && portalMenuRef.current?.contains(event.target as Node)) return
+      setOpen(null)
+    }
     document.addEventListener('mousedown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
+    window.addEventListener('resize', onScrollOrResize)
+    window.addEventListener('scroll', onScrollOrResize, true)
     return () => {
       document.removeEventListener('mousedown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('resize', onScrollOrResize)
+      window.removeEventListener('scroll', onScrollOrResize, true)
     }
   }, [open])
   const tools = new Map([...utility, ...libraryMenu, ...feature].map((tool) => [tool.id, tool]))
+  const toggleSection = (sectionId: string, button: HTMLButtonElement) => {
+    if (open === sectionId) {
+      setOpen(null)
+      return
+    }
+    const rect = button.getBoundingClientRect()
+    const width = Math.min(272, Math.max(220, window.innerWidth - 24))
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))
+    setMenuPos({ top: rect.bottom + 7, left, width })
+    setOpen(sectionId)
+  }
   const pick = (item: NavItem) => {
     setOpen(null)
     const tool = item.toolId ? tools.get(item.toolId) : undefined
@@ -252,6 +271,70 @@ function TopMenu({ onJump, onFilter, signedIn }: { onJump?: (id: string) => void
     if (target) navigate(target)
   }
   return <div className="top-cats" ref={ref}>{NAV_SECTIONS.map((section) => {
+    if (section.isPromptLibrary) {
+      const isOpen = open === section.id
+      return <div className="top-cat" key={section.id}>
+        <button
+          type="button"
+          className={`top-cat-btn ${isOpen ? 'is-open' : ''}`}
+          aria-expanded={isOpen}
+          aria-haspopup="menu"
+          onClick={(event) => toggleSection(section.id, event.currentTarget)}
+        >
+          {section.label}
+          <ChevronDown size={14} />
+        </button>
+        {isOpen && menuPos && typeof document !== 'undefined' && createPortal(
+          <div
+            ref={portalMenuRef}
+            className="top-cat-menu prompt-library-menu"
+            role="menu"
+            aria-label="PromptLibrary"
+            style={{ position: 'fixed', top: menuPos.top, left: menuPos.left, width: menuPos.width, zIndex: 140 }}
+          >
+            {promptLibraryItems.map((libItem) => (
+              <button
+                type="button"
+                role="menuitem"
+                className="top-cat-item"
+                key={libItem.slug}
+                onClick={() => {
+                  setOpen(null)
+                  navigate(libItem.href)
+                }}
+              >
+                <span className="top-cat-item-icon">
+                  {libItem.image ? (
+                    <img
+                      src={imageAtWidth(libItem.image, 96) || libItem.image}
+                      alt=""
+                      className="top-cat-item-thumb"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <Sparkles size={14} />
+                  )}
+                </span>
+                <span className="top-cat-item-label">{libItem.label}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              role="menuitem"
+              className="top-cat-menu-footer"
+              onClick={() => {
+                setOpen(null)
+                navigate(section.href ?? '/Globalsearch?filter=PromptLibrary')
+              }}
+            >
+              <span>View all PromptLibrary</span>
+              <ArrowRight size={13} />
+            </button>
+          </div>,
+          document.body
+        )}
+      </div>
+    }
     if (!section.items) {
       if (section.toolId && !tools.has(section.toolId)) return null
       return <Link key={section.id} className="top-nav-link" to={section.href ?? '/'} onClick={() => setOpen(null)}>{section.label}</Link>
@@ -540,7 +623,7 @@ function Header({
       <Link to="/" className="brand" aria-label="ImgMojo">
         <img className="brand-header-logo" src="/images/imgmojo-logo.png" alt="ImgMojo" />
       </Link>
-      <TopMenu onJump={onJump} onFilter={onFilter} signedIn={signedIn} />
+      <TopMenu onJump={onJump} onFilter={onFilter} signedIn={signedIn} prompts={allPrompts} />
       <div className="top-actions">
         <form
           ref={searchFormRef}
@@ -738,11 +821,11 @@ function Header({
         <Link
           className="support-bmc-btn"
           to="/support"
-          title="Support me – Support ImgMojo"
-          aria-label="Support me"
+          title="Support our Work – Support ImgMojo"
+          aria-label="Support our Work"
         >
-          <CoffeeSupportIcon size={18} className="support-bmc-icon" />
-          <span>Support me</span>
+          <Heart size={16} strokeWidth={2.2} className="support-bmc-icon" aria-hidden="true" />
+          <span>Support our Work</span>
         </Link>
         <Link className="creator-link" to={signedIn ? '/admin' : '/login'}>
           <LayoutDashboard size={15} />
@@ -1411,20 +1494,27 @@ function isPoliticsPrompt(p: Prompt): boolean {
   return isPoliticalBlog(p)
 }
 
+const BRIDAL_ALLOWED_HASHTAGS = new Set(['bridal', 'marriage'])
+
 function isBridalPrompt(p: Prompt): boolean {
   if (!p) return false
-  const title = (p.title || '').toLowerCase()
-  const cat = (p.category || '').toLowerCase()
-  const labels = (p.labels || []).map((l) => l.toLowerCase())
-  const hashtags = (p.hashtags || []).map((h) => h.toLowerCase())
-
-  const bridalKeywords = /bridal|wedding|bride|dulhan|shaadi|shadi|vivah|matrimon/i
-  return (
-    bridalKeywords.test(title) ||
-    bridalKeywords.test(cat) ||
-    labels.some((l) => bridalKeywords.test(l)) ||
-    hashtags.some((h) => bridalKeywords.test(h))
-  )
+  for (const raw of p.hashtags ?? []) {
+    const parts = /[,\s]#/.test(raw) ? raw.split(/[\s,]+/) : [raw]
+    for (const part of parts) {
+      const clean = part.replace(/^#+/, '').trim().toLowerCase()
+      if (BRIDAL_ALLOWED_HASHTAGS.has(clean)) return true
+    }
+  }
+  for (const raw of p.labels ?? []) {
+    const parts = /[,\s]#/.test(raw) ? raw.split(/[\s,]+/) : [raw]
+    for (const part of parts) {
+      const trimmed = part.trim()
+      if (trimmed.startsWith('#') && BRIDAL_ALLOWED_HASHTAGS.has(trimmed.slice(1).trim().toLowerCase())) {
+        return true
+      }
+    }
+  }
+  return false
 }
 
 function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminLoggedIn = false }: { prompts: Prompt[]; blogStatus: 'idle' | 'loading' | 'connected' | 'error'; menuSections?: SideMenuSection[]; adminLoggedIn?: boolean }) {
@@ -2164,8 +2254,8 @@ function SiteFooter() {
               to="/support"
               className="support-bmc-btn footer-bmc-btn"
             >
-              <CoffeeSupportIcon size={16} className="support-bmc-icon" />
-              <span>Support me</span>
+              <Heart size={15} strokeWidth={2.2} className="support-bmc-icon" aria-hidden="true" />
+              <span>Support our Work</span>
             </Link>
             <Link to="/contact">Contact Us</Link>
             <Link to="/report-bug">Report a Bug</Link>
