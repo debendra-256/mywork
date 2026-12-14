@@ -134,11 +134,13 @@ export function calcInningsSummary(innings: InningsData): ComputedInningsSummary
     Number.isFinite(Number(innings.wicketsOverride))
   const rawWickets = hasWicketsOverride
     ? Math.max(0, Math.floor(Number(innings.wicketsOverride)))
-    : sumBowlerWickets(innings.bowlers)
+    : innings.showBowling === false
+      ? 0
+      : sumBowlerWickets(innings.bowlers)
   const wickets = Math.min(10, rawWickets)
 
   const overrideBalls = innings.oversOverride.trim() ? oversToBalls(innings.oversOverride) : 0
-  const bowlerBalls = sumBowlerBalls(innings.bowlers)
+  const bowlerBalls = innings.showBowling === false ? 0 : sumBowlerBalls(innings.bowlers)
   const effectiveBalls = overrideBalls > 0 ? overrideBalls : bowlerBalls
   const oversDecimal = effectiveBalls / 6
 
@@ -215,11 +217,15 @@ export function buildWhatsAppSummary(state: ScorecardState): string {
     '',
     `🔵 *${state.teamA.name}: ${sumA.totalRuns}-${sumA.wickets}* (${sumA.oversHeaderDisplay} ov, RR: ${sumA.runRate})`,
     topBatters(state.inningsA.batters) ? `   Bat: ${topBatters(state.inningsA.batters)}` : '',
-    topBowlers(state.inningsA.bowlers) ? `   Bowl: ${topBowlers(state.inningsA.bowlers)}` : '',
+    state.inningsA.showBowling !== false && topBowlers(state.inningsA.bowlers)
+      ? `   Bowl: ${topBowlers(state.inningsA.bowlers)}`
+      : '',
     '',
     `🟣 *${state.teamB.name}: ${sumB.totalRuns}-${sumB.wickets}* (${sumB.oversHeaderDisplay} ov, RR: ${sumB.runRate})`,
     topBatters(state.inningsB.batters) ? `   Bat: ${topBatters(state.inningsB.batters)}` : '',
-    topBowlers(state.inningsB.bowlers) ? `   Bowl: ${topBowlers(state.inningsB.bowlers)}` : '',
+    state.inningsB.showBowling !== false && topBowlers(state.inningsB.bowlers)
+      ? `   Bowl: ${topBowlers(state.inningsB.bowlers)}`
+      : '',
     '',
     result ? `🏆 *Result:* ${result}` : '',
     'Created with ImgMojo Cricket Clash Scorecard',
@@ -278,6 +284,7 @@ export function createSampleScorecard(): ScorecardState {
         { id: 'bwl_b6', name: 'Player B6', overs: '2', maidens: 0, runs: 20, wickets: 0, noBalls: 0, wides: 0 },
       ],
       extras: { byes: 2, legByes: 1, wides: 9, noBalls: 0, penalties: 0 },
+      showBowling: true,
       wicketsOverride: '',
       oversOverride: '20.0',
       yetToBatOverride: '—',
@@ -304,6 +311,7 @@ export function createSampleScorecard(): ScorecardState {
         { id: 'bwl_a10', name: 'Player A10', overs: '2', maidens: 0, runs: 28, wickets: 1, noBalls: 0, wides: 0 },
       ],
       extras: { byes: 1, legByes: 2, wides: 7, noBalls: 0, penalties: 0 },
+      showBowling: true,
       wicketsOverride: '',
       oversOverride: '19.4',
       yetToBatOverride: '—',
@@ -336,6 +344,7 @@ export function createBlankScorecard(): ScorecardState {
         wides: 0,
       })),
       extras: { byes: 0, legByes: 0, wides: 0, noBalls: 0, penalties: 0 },
+      showBowling: true,
       wicketsOverride: '',
       oversOverride: '',
       yetToBatOverride: '—',
@@ -361,6 +370,7 @@ export function createBlankScorecard(): ScorecardState {
         wides: 0,
       })),
       extras: { byes: 0, legByes: 0, wides: 0, noBalls: 0, penalties: 0 },
+      showBowling: true,
       wicketsOverride: '',
       oversOverride: '',
       yetToBatOverride: '—',

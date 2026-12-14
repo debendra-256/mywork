@@ -58,7 +58,7 @@
       ]
     },
     {
-      "source": "/(prompts|dynamic-prompts|political-templates|about)",
+      "source": "/(prompts|dynamic-prompts|political-templates|about|cricket-scorecard)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
@@ -115,6 +115,7 @@
     { "source": "/dynamic-prompts", "destination": "/_seo/dynamic-prompts.html" },
     { "source": "/political-templates", "destination": "/_seo/political-templates.html" },
     { "source": "/about", "destination": "/_seo/about.html" },
+    { "source": "/cricket-scorecard", "destination": "/_seo/cricket-scorecard.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

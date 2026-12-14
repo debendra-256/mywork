@@ -285,7 +285,7 @@ function InningsPreviewCard({
         </div>
       </header>
 
-      <div className="cc-innings-body">
+      <div className={`cc-innings-body ${innings.showBowling === false ? 'is-no-bowling' : ''}`}>
         {/* Batting Table — Direct Inline Editable (No Dismissal Column) */}
         <div className="cc-table-card cc-bat-card">
           <table className="cc-table cc-bat-table">
@@ -376,146 +376,170 @@ function InningsPreviewCard({
             </tbody>
           </table>
           <div className="cc-table-add-bar">
-            <button type="button" className="cc-inline-add-btn" onClick={addBatter}>
-              <Plus size={13} /> Add Batter
-            </button>
+            <div className="cc-table-add-actions">
+              <button type="button" className="cc-inline-add-btn" onClick={addBatter}>
+                <Plus size={13} /> Add Batter
+              </button>
+              {innings.showBowling === false && (
+                <button
+                  type="button"
+                  className="cc-inline-add-btn cc-inline-restore-bowl"
+                  onClick={() => onChange({ ...innings, showBowling: true })}
+                >
+                  <Plus size={13} /> Add Bowling
+                </button>
+              )}
+            </div>
             <span className="cc-inline-tip">Edit R &amp; B directly — SR, Total &amp; RR auto-calculate</span>
           </div>
         </div>
 
-        {/* Bowling Sub-Card — Direct Inline Editable */}
-        <div className="cc-table-card cc-bowl-card">
-          <div
-            className="cc-bowl-banner"
-            style={{
-              background: `linear-gradient(90deg, ${bowlingTeam.secondaryColor} 0%, ${bowlingTeam.primaryColor} 100%)`,
-            }}
-          >
-            {bowlingTeam.logoUrl && (
-              <img
-                src={bowlingTeam.logoUrl}
-                alt=""
-                className={`cc-bowl-logo ${isCustomUploadedLogo(bowlingTeam.logoUrl) ? 'is-round-logo' : ''}`}
-              />
-            )}
-            <span>{bowlingTeam.name} Bowling</span>
-          </div>
-          <table className="cc-table cc-bowl-table">
-            <thead>
-              <tr style={{ background: bowlingTeam.secondaryColor }}>
-                <th className="col-bowler">Bowler</th>
-                <th className="col-num">O</th>
-                <th className="col-num">M</th>
-                <th className="col-num">R</th>
-                <th className="col-num">W</th>
-                <th className="col-num">NB</th>
-                <th className="col-num">WD</th>
-                <th className="col-sr">ECO</th>
-                <th className="col-act" aria-label="Actions" />
-              </tr>
-            </thead>
-            <tbody>
-              {innings.bowlers.map((bowler, idx) => (
-                <tr key={bowler.id}>
-                  <td className="col-bowler">
-                    <input
-                      type="text"
-                      className="cc-inline-input cc-inline-name"
-                      value={bowler.name}
-                      aria-label={`Bowler ${idx + 1} name`}
-                      onChange={(e) => updateBowler(bowler.id, { name: e.target.value })}
-                    />
-                  </td>
-                  <td className="col-num">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="0"
-                      className="cc-inline-input cc-inline-num-sm"
-                      value={bowler.overs === '0' ? '' : bowler.overs}
-                      aria-label={`Bowler ${idx + 1} overs`}
-                      onChange={(e) => updateBowler(bowler.id, { overs: sanitizeOversInput(e.target.value) })}
-                    />
-                  </td>
-                  <td className="col-num">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-inline-input cc-inline-num-xs"
-                      value={displayNum(bowler.maidens)}
-                      aria-label={`Bowler ${idx + 1} maidens`}
-                      onChange={(e) => updateBowler(bowler.id, { maidens: parseCleanInt(e.target.value) })}
-                    />
-                  </td>
-                  <td className="col-num">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-inline-input cc-inline-num-sm"
-                      value={displayNum(bowler.runs)}
-                      aria-label={`Bowler ${idx + 1} runs`}
-                      onChange={(e) => updateBowler(bowler.id, { runs: parseCleanInt(e.target.value) })}
-                    />
-                  </td>
-                  <td className="col-num col-wkts">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-inline-input cc-inline-num-xs cc-inline-bold"
-                      value={displayNum(bowler.wickets)}
-                      aria-label={`Bowler ${idx + 1} wickets`}
-                      onChange={(e) => updateBowler(bowler.id, { wickets: parseCleanInt(e.target.value) })}
-                    />
-                  </td>
-                  <td className="col-num">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-inline-input cc-inline-num-xs"
-                      value={displayNum(bowler.noBalls)}
-                      aria-label={`Bowler ${idx + 1} no balls`}
-                      onChange={(e) => updateBowler(bowler.id, { noBalls: parseCleanInt(e.target.value) })}
-                    />
-                  </td>
-                  <td className="col-num">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-inline-input cc-inline-num-xs"
-                      value={displayNum(bowler.wides)}
-                      aria-label={`Bowler ${idx + 1} wides`}
-                      onChange={(e) => updateBowler(bowler.id, { wides: parseCleanInt(e.target.value) })}
-                    />
-                  </td>
-                  <td className="col-sr">{calcEconomy(bowler.runs, bowler.overs)}</td>
-                  <td className="col-act">
-                    <button
-                      type="button"
-                      className="cc-inline-del"
-                      onClick={() => removeBowler(bowler.id)}
-                      disabled={innings.bowlers.length <= 1}
-                      title="Remove bowler"
-                      aria-label={`Remove ${bowler.name || 'bowler'}`}
-                    >
-                      <Trash2 size={12} />
-                    </button>
-                  </td>
+        {/* Bowling Sub-Card — Optional, Direct Inline Editable */}
+        {innings.showBowling !== false && (
+          <div className="cc-table-card cc-bowl-card">
+            <div
+              className="cc-bowl-banner"
+              style={{
+                background: `linear-gradient(90deg, ${bowlingTeam.secondaryColor} 0%, ${bowlingTeam.primaryColor} 100%)`,
+              }}
+            >
+              <div className="cc-bowl-banner-left">
+                {bowlingTeam.logoUrl && (
+                  <img
+                    src={bowlingTeam.logoUrl}
+                    alt=""
+                    className={`cc-bowl-logo ${isCustomUploadedLogo(bowlingTeam.logoUrl) ? 'is-round-logo' : ''}`}
+                  />
+                )}
+                <span>{bowlingTeam.name} Bowling</span>
+              </div>
+              <button
+                type="button"
+                className="cc-bowl-hide-btn"
+                onClick={() => onChange({ ...innings, showBowling: false })}
+                title="Remove bowling section from this innings"
+              >
+                <X size={13} />
+                <span>Remove</span>
+              </button>
+            </div>
+            <table className="cc-table cc-bowl-table">
+              <thead>
+                <tr style={{ background: bowlingTeam.secondaryColor }}>
+                  <th className="col-bowler">Bowler</th>
+                  <th className="col-num">O</th>
+                  <th className="col-num">M</th>
+                  <th className="col-num">R</th>
+                  <th className="col-num">W</th>
+                  <th className="col-num">NB</th>
+                  <th className="col-num">WD</th>
+                  <th className="col-sr">ECO</th>
+                  <th className="col-act" aria-label="Actions" />
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="cc-table-add-bar">
-            <button type="button" className="cc-inline-add-btn" onClick={addBowler}>
-              <Plus size={13} /> Add Bowler
-            </button>
-            <span className="cc-inline-tip">ECO &amp; Wickets auto-update</span>
+              </thead>
+              <tbody>
+                {innings.bowlers.map((bowler, idx) => (
+                  <tr key={bowler.id}>
+                    <td className="col-bowler">
+                      <input
+                        type="text"
+                        className="cc-inline-input cc-inline-name"
+                        value={bowler.name}
+                        aria-label={`Bowler ${idx + 1} name`}
+                        onChange={(e) => updateBowler(bowler.id, { name: e.target.value })}
+                      />
+                    </td>
+                    <td className="col-num">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="0"
+                        className="cc-inline-input cc-inline-num-sm"
+                        value={bowler.overs === '0' ? '' : bowler.overs}
+                        aria-label={`Bowler ${idx + 1} overs`}
+                        onChange={(e) => updateBowler(bowler.id, { overs: sanitizeOversInput(e.target.value) })}
+                      />
+                    </td>
+                    <td className="col-num">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-inline-input cc-inline-num-xs"
+                        value={displayNum(bowler.maidens)}
+                        aria-label={`Bowler ${idx + 1} maidens`}
+                        onChange={(e) => updateBowler(bowler.id, { maidens: parseCleanInt(e.target.value) })}
+                      />
+                    </td>
+                    <td className="col-num">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-inline-input cc-inline-num-sm"
+                        value={displayNum(bowler.runs)}
+                        aria-label={`Bowler ${idx + 1} runs`}
+                        onChange={(e) => updateBowler(bowler.id, { runs: parseCleanInt(e.target.value) })}
+                      />
+                    </td>
+                    <td className="col-num col-wkts">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-inline-input cc-inline-num-xs cc-inline-bold"
+                        value={displayNum(bowler.wickets)}
+                        aria-label={`Bowler ${idx + 1} wickets`}
+                        onChange={(e) => updateBowler(bowler.id, { wickets: parseCleanInt(e.target.value) })}
+                      />
+                    </td>
+                    <td className="col-num">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-inline-input cc-inline-num-xs"
+                        value={displayNum(bowler.noBalls)}
+                        aria-label={`Bowler ${idx + 1} no balls`}
+                        onChange={(e) => updateBowler(bowler.id, { noBalls: parseCleanInt(e.target.value) })}
+                      />
+                    </td>
+                    <td className="col-num">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-inline-input cc-inline-num-xs"
+                        value={displayNum(bowler.wides)}
+                        aria-label={`Bowler ${idx + 1} wides`}
+                        onChange={(e) => updateBowler(bowler.id, { wides: parseCleanInt(e.target.value) })}
+                      />
+                    </td>
+                    <td className="col-sr">{calcEconomy(bowler.runs, bowler.overs)}</td>
+                    <td className="col-act">
+                      <button
+                        type="button"
+                        className="cc-inline-del"
+                        onClick={() => removeBowler(bowler.id)}
+                        disabled={innings.bowlers.length <= 1}
+                        title="Remove bowler"
+                        aria-label={`Remove ${bowler.name || 'bowler'}`}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="cc-table-add-bar">
+              <button type="button" className="cc-inline-add-btn" onClick={addBowler}>
+                <Plus size={13} /> Add Bowler
+              </button>
+              <span className="cc-inline-tip">ECO &amp; Wickets auto-update</span>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Footer Summary Strip — Inline Editable Extras, Overs & Yet to Bat */}
@@ -960,119 +984,140 @@ function InningsEditorPanel({
         </div>
       </div>
 
-      {/* Bowling Rows Editor */}
+      {/* Bowling Rows Editor (Optional) */}
       <div className="cc-editor-box">
         <div className="cc-editor-box-head">
-          <h4>{bowlingTeamName} Bowling ({innings.bowlers.length})</h4>
-          <button type="button" className="cc-add-row-btn" onClick={addBowler}>
-            <Plus size={14} /> Add Bowler
-          </button>
+          <h4>
+            {bowlingTeamName} Bowling {innings.showBowling !== false ? `(${innings.bowlers.length})` : '(Hidden)'}
+          </h4>
+          <div className="cc-editor-head-actions">
+            <label className="cc-toggle-inline">
+              <input
+                type="checkbox"
+                checked={innings.showBowling !== false}
+                onChange={(e) => onChange({ ...innings, showBowling: e.target.checked })}
+              />
+              <span>Show Bowling Section</span>
+            </label>
+            {innings.showBowling !== false && (
+              <button type="button" className="cc-add-row-btn" onClick={addBowler}>
+                <Plus size={14} /> Add Bowler
+              </button>
+            )}
+          </div>
         </div>
-        <div className="cc-editor-table-wrap">
-          <table className="cc-editor-table">
-            <thead>
-              <tr>
-                <th>Bowler Name</th>
-                <th>O</th>
-                <th>M</th>
-                <th>R</th>
-                <th>W</th>
-                <th>NB</th>
-                <th>WD</th>
-                <th>ECO (Auto)</th>
-                <th>AVG (Auto)</th>
-                <th aria-label="Remove" />
-              </tr>
-            </thead>
-            <tbody>
-              {innings.bowlers.map((bw) => (
-                <tr key={bw.id}>
-                  <td>
-                    <input
-                      type="text"
-                      className="cc-in-name"
-                      value={bw.name}
-                      onChange={(e) => updateBowler(bw.id, { name: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      className="cc-in-num"
-                      value={bw.overs === '0' ? '' : bw.overs}
-                      placeholder="0"
-                      onChange={(e) => updateBowler(bw.id, { overs: sanitizeOversInput(e.target.value) })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-in-num"
-                      value={displayNum(bw.maidens)}
-                      onChange={(e) => updateBowler(bw.id, { maidens: toNum(e.target.value) })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-in-num"
-                      value={displayNum(bw.runs)}
-                      onChange={(e) => updateBowler(bw.id, { runs: toNum(e.target.value) })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-in-num"
-                      value={displayNum(bw.wickets)}
-                      onChange={(e) => updateBowler(bw.id, { wickets: toNum(e.target.value) })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-in-num"
-                      value={displayNum(bw.noBalls)}
-                      onChange={(e) => updateBowler(bw.id, { noBalls: toNum(e.target.value) })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="cc-in-num"
-                      value={displayNum(bw.wides)}
-                      onChange={(e) => updateBowler(bw.id, { wides: toNum(e.target.value) })}
-                    />
-                  </td>
-                  <td className="cc-ed-calc">{calcEconomy(bw.runs, bw.overs)}</td>
-                  <td className="cc-ed-calc">{calcBowlingAverage(bw.runs, bw.wickets)}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="cc-del-btn"
-                      onClick={() => removeBowler(bw.id)}
-                      disabled={innings.bowlers.length <= 1}
-                      title="Remove bowler"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </td>
+        {innings.showBowling !== false ? (
+          <div className="cc-editor-table-wrap">
+            <table className="cc-editor-table">
+              <thead>
+                <tr>
+                  <th>Bowler Name</th>
+                  <th>O</th>
+                  <th>M</th>
+                  <th>R</th>
+                  <th>W</th>
+                  <th>NB</th>
+                  <th>WD</th>
+                  <th>ECO (Auto)</th>
+                  <th>AVG (Auto)</th>
+                  <th aria-label="Remove" />
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {innings.bowlers.map((bw) => (
+                  <tr key={bw.id}>
+                    <td>
+                      <input
+                        type="text"
+                        className="cc-in-name"
+                        value={bw.name}
+                        onChange={(e) => updateBowler(bw.id, { name: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className="cc-in-num"
+                        value={bw.overs === '0' ? '' : bw.overs}
+                        placeholder="0"
+                        onChange={(e) => updateBowler(bw.id, { overs: sanitizeOversInput(e.target.value) })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-in-num"
+                        value={displayNum(bw.maidens)}
+                        onChange={(e) => updateBowler(bw.id, { maidens: toNum(e.target.value) })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-in-num"
+                        value={displayNum(bw.runs)}
+                        onChange={(e) => updateBowler(bw.id, { runs: toNum(e.target.value) })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-in-num"
+                        value={displayNum(bw.wickets)}
+                        onChange={(e) => updateBowler(bw.id, { wickets: toNum(e.target.value) })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-in-num"
+                        value={displayNum(bw.noBalls)}
+                        onChange={(e) => updateBowler(bw.id, { noBalls: toNum(e.target.value) })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        className="cc-in-num"
+                        value={displayNum(bw.wides)}
+                        onChange={(e) => updateBowler(bw.id, { wides: toNum(e.target.value) })}
+                      />
+                    </td>
+                    <td className="cc-ed-calc">{calcEconomy(bw.runs, bw.overs)}</td>
+                    <td className="cc-ed-calc">{calcBowlingAverage(bw.runs, bw.wickets)}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="cc-del-btn"
+                        onClick={() => removeBowler(bw.id)}
+                        disabled={innings.bowlers.length <= 1}
+                        title="Remove bowler"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="cc-bowling-hidden-note">
+            Bowling section is hidden for this innings. The batting table will render full width on the
+            scorecard and in downloaded images.
+          </p>
+        )}
       </div>
     </div>
   )
@@ -1230,52 +1275,55 @@ export default function CricketScorecard() {
 
       {/* Top Studio Header & Export Action Bar */}
       <header className="cc-studio-bar">
-        <div className="cc-studio-title-wrap">
+        <div className="cc-studio-bar-top">
           <span className="cc-studio-kicker">
-            <Award size={14} /> CRICKET CLASH STUDIO
+            <Award size={14} /> CRICKET CLASH – PREMIUM SCORECARD
           </span>
-          <h1>Cricket Clash – Premium Scorecard</h1>
-          <p>
-            Customize every team, captain photo, logo, batter, and bowler. Strike Rate (SR),
-            Economy (ECO), Average, Total &amp; Run Rate calculate automatically.
-          </p>
+
+          <div className="cc-studio-actions">
+            <button
+              type="button"
+              className="cc-btn cc-btn-primary"
+              onClick={() => void handleDownload('png')}
+              disabled={Boolean(exporting)}
+            >
+              <Download size={16} />
+              <span>{exporting === 'png' ? 'Generating PNG…' : 'Download HD PNG'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="cc-btn cc-btn-secondary"
+              onClick={() => void handleDownload('jpeg')}
+              disabled={Boolean(exporting)}
+            >
+              <Download size={15} />
+              <span>{exporting === 'jpeg' ? 'Saving JPG…' : 'JPG'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="cc-btn cc-btn-whatsapp"
+              onClick={() => void handleShareWhatsApp()}
+              disabled={Boolean(exporting)}
+            >
+              <MessageCircle size={16} />
+              <span>{exporting === 'whatsapp' ? 'Preparing…' : 'Share to WhatsApp'}</span>
+            </button>
+
+            <button type="button" className="cc-btn cc-btn-ghost" onClick={() => void handleCopyText()}>
+              {copiedText ? <Check size={15} /> : <Copy size={15} />}
+              <span>{copiedText ? 'Copied!' : 'Copy Summary'}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="cc-studio-actions">
-          <button
-            type="button"
-            className="cc-btn cc-btn-primary"
-            onClick={() => void handleDownload('png')}
-            disabled={Boolean(exporting)}
-          >
-            <Download size={16} />
-            <span>{exporting === 'png' ? 'Generating PNG…' : 'Download HD PNG'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="cc-btn cc-btn-secondary"
-            onClick={() => void handleDownload('jpeg')}
-            disabled={Boolean(exporting)}
-          >
-            <Download size={15} />
-            <span>{exporting === 'jpeg' ? 'Saving JPG…' : 'JPG'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="cc-btn cc-btn-whatsapp"
-            onClick={() => void handleShareWhatsApp()}
-            disabled={Boolean(exporting)}
-          >
-            <MessageCircle size={16} />
-            <span>{exporting === 'whatsapp' ? 'Preparing…' : 'Share to WhatsApp'}</span>
-          </button>
-
-          <button type="button" className="cc-btn cc-btn-ghost" onClick={() => void handleCopyText()}>
-            {copiedText ? <Check size={15} /> : <Copy size={15} />}
-            <span>{copiedText ? 'Copied!' : 'Copy Summary'}</span>
-          </button>
+        <div className="cc-studio-title-wrap">
+          <h1>Free Online Cricket Scorecard Generator</h1>
+          <p>
+            Create pro cricket scorecards with logos, captain photos, batting &amp; bowling stats,
+            and auto SR, ECO, Total &amp; Run Rate.
+          </p>
         </div>
       </header>
 
@@ -1943,6 +1991,75 @@ export default function CricketScorecard() {
           </div>
         </div>
       </section>
+
+      {/* SEO & User Guide Section */}
+      <article className="cc-seo-guide" aria-labelledby="cc-guide-heading">
+        <h2 id="cc-guide-heading">
+          How to Create a Professional Cricket Match Scorecard Online with ImgMojo
+        </h2>
+        <p>
+          Whether you are organizing a local T20 tournament, corporate box cricket league, college
+          match, or weekend gully cricket clash, the ImgMojo{' '}
+          <strong>Free Online Cricket Scorecard Generator</strong> helps you design TV
+          broadcast-style match summaries in seconds—complete with team logos, captain photos,
+          batting cards, and optional bowling tables.
+        </p>
+
+        <div className="cc-seo-grid">
+          <div className="cc-seo-card">
+            <h3>1. Customize Teams, Captains &amp; Logos</h3>
+            <p>
+              Click directly on Team A or Team B on the top banner to rename teams, update captain
+              names, match date, stadium venue, and format. Upload custom captain photos and round
+              team logos, or remove logos cleanly when you prefer a minimal layout.
+            </p>
+          </div>
+          <div className="cc-seo-card">
+            <h3>2. Live Auto-Calculation (SR, ECO &amp; RR)</h3>
+            <p>
+              Type runs, balls, 4s, and 6s directly inside the scorecard—batter Strike Rate (SR),
+              extras, team Total, Wickets, Overs, and Run Rate calculate automatically. For bowlers,
+              enter cricket overs (such as <code>3.4</code>) to compute Economy Rate (ECO) and
+              Bowling Average instantly.
+            </p>
+          </div>
+          <div className="cc-seo-card">
+            <h3>3. Flexible Layout &amp; 1-Click WhatsApp Share</h3>
+            <p>
+              Add or remove any batter or bowler row, or hide the bowling section when you only want
+              a batting scorecard. Export a crisp high-resolution PNG or JPG poster and share it
+              straight to WhatsApp groups and Instagram Stories.
+            </p>
+          </div>
+        </div>
+
+        <div className="cc-seo-faqs">
+          <h3>Frequently Asked Questions</h3>
+          <details open>
+            <summary>Is the ImgMojo Cricket Scorecard Generator free to use?</summary>
+            <p>
+              Yes. Creating, customizing, downloading HD PNG/JPG cricket scorecards, and sharing
+              them to WhatsApp is 100% free with no sign-up required.
+            </p>
+          </details>
+          <details>
+            <summary>How are Strike Rate (SR) and Economy Rate (ECO) calculated?</summary>
+            <p>
+              Batter Strike Rate is calculated automatically as <code>(Runs / Balls) × 100</code>.
+              Bowler Economy Rate accurately converts cricket over notation (for example,{' '}
+              <code>3.4</code> overs = 3 overs and 4 balls) to compute runs conceded per over.
+            </p>
+          </details>
+          <details>
+            <summary>Can I hide the bowling section or remove team logos?</summary>
+            <p>
+              Yes. Click <strong>Remove</strong> on the bowling banner to switch to a full-width
+              batting scorecard, and use the <strong>Remove</strong> option on either team logo
+              whenever you want a logo-free design.
+            </p>
+          </details>
+        </div>
+      </article>
     </div>
   )
 }

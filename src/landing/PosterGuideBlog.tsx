@@ -95,7 +95,9 @@ export function PosterGuideBlog() {
             New poster, dynamic prompt, and political templates are added regularly. Explore{' '}
             <Link to="/prompts">Free AI Prompts</Link>, customize{' '}
             <Link to="/dynamic-prompts">Dynamic Prompts</Link>,{' '}
-            <Link to="/political-templates">Create Political Templates Free</Link>, or search the{' '}
+            <Link to="/political-templates">Create Political Templates Free</Link>, design match
+            cards with our{' '}
+            <Link to="/cricket-scorecard">Free Cricket Scorecard Generator</Link>, or search the{' '}
             <Link to="/Globalsearch">full catalog</Link>.
           </p>
         </footer>

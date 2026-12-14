@@ -31,6 +31,7 @@ const STATIC_ROUTES = [
   { path: '/prompts', title: 'Free AI Prompts Library – Poster, Photo & Video Prompts' },
   { path: '/dynamic-prompts', title: 'Dynamic Prompts – Interactive AI Prompt Customizer Free' },
   { path: '/political-templates', title: 'Create Political Templates Free – Political Poster Maker & Prompts' },
+  { path: '/cricket-scorecard', title: 'Free Cricket Scorecard Generator Online | ImgMojo' },
   { path: '/events', title: 'Generate Poster for Events – Free Event Poster Templates & Prompts' },
   { path: '/store', title: 'Digital Store – Poster Packs & Creative Guides' },
   { path: '/Globalsearch', title: 'Search AI Poster, Dynamic & Political Prompts' },

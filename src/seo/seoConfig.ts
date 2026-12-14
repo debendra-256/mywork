@@ -377,6 +377,102 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
+  // CRICKET SCORECARD GENERATOR
+  'cricket-scorecard': {
+    title: 'Free Cricket Scorecard Generator Online | ImgMojo',
+    description:
+      'Create professional cricket scorecards online with team logos, captain photos, batting and bowling statistics. Design attractive cricket match scorecards with ImgMojo.',
+    keywords:
+      'free cricket scorecard generator, online cricket scorecard maker, cricket match scorecard template, T20 cricket scorecard creator, cricket batting bowling stats maker, custom cricket scoreboard poster, WhatsApp cricket scorecard maker, cricket strike rate economy calculator, ImgMojo cricket scorecard',
+    canonical: `${BASE_URL}/cricket-scorecard`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: 'Free Cricket Scorecard Generator Online | ImgMojo',
+    ogDescription:
+      'Create professional cricket scorecards online with team logos, captain photos, batting and bowling statistics. Design attractive cricket match scorecards with ImgMojo.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageWidth: '1200',
+    ogImageHeight: '630',
+    ogImageAlt: 'Free Online Cricket Scorecard Generator – ImgMojo',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Free Cricket Scorecard Generator Online | ImgMojo',
+    twitterDescription:
+      'Design broadcast-style cricket match scorecards online with auto SR, ECO, Run Rate, team logos & captain photos. Download HD PNG or share to WhatsApp free.',
+    twitterImage: DEFAULT_OG_IMAGE,
+    schema: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebApplication',
+          '@id': `${BASE_URL}/cricket-scorecard#webapp`,
+          name: 'Free Online Cricket Scorecard Generator',
+          alternateName: 'Cricket Clash – Premium Scorecard',
+          url: `${BASE_URL}/cricket-scorecard`,
+          description:
+            'Create professional cricket scorecards online with team logos, captain photos, batting and bowling statistics. Design attractive cricket match scorecards with ImgMojo.',
+          applicationCategory: 'DesignApplication',
+          operatingSystem: 'Any (Web Browser)',
+          isAccessibleForFree: true,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+          },
+          featureList: [
+            'Broadcast-style T20, ODI, and local tournament cricket scorecard template',
+            'Upload round team logos and captain portraits with custom team colors',
+            'Automatic Strike Rate (SR), Economy (ECO), Bowling Average, Extras, Total & Run Rate calculations',
+            'Add or remove batters, bowlers, or hide the bowling section for batting-only scorecards',
+            'Export high-resolution PNG/JPG scorecards and share directly to WhatsApp',
+          ],
+          publisher: { '@type': 'Organization', name: 'ImgMojo', url: `${BASE_URL}/` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Free Online Cricket Scorecard Generator',
+              item: `${BASE_URL}/cricket-scorecard`,
+            },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Is the ImgMojo Cricket Scorecard Generator free to use?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. You can design, customize, download HD PNG/JPG scorecards, and share them to WhatsApp 100% free with no account sign-up.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Does it automatically calculate Strike Rate (SR), Economy (ECO), and Run Rate?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. Enter runs and balls for each batter to calculate Strike Rate automatically, and enter overs (such as 3.4) and runs conceded for bowlers to compute Economy Rate, Bowling Average, Total Score, Wickets, and Innings Run Rate live.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Can I upload my own team logo and captain photo?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. Upload custom captain portraits and team logos for both teams. Uploaded logos are automatically framed as crisp circular badges, and you can also remove logos or hide the bowling section whenever not needed.',
+              },
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // GENERATE POSTER FOR EVENTS
   events: {
     title: `Generate Poster for Events – Free Event Poster Templates & Prompts | ${BRAND_SEO_TITLE}`,

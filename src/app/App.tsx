@@ -57,7 +57,7 @@ import SupportMe from './Pages/SupportMe'
 import EventsPosterPage from './Pages/EventsPosterPage'
 import { SocialFollowPopup } from './SocialFollowPopup'
 import { SeoHead } from '../seo/SeoHead'
-import { BRAND_SEO_TITLE } from '../seo/seoConfig'
+import { BRAND_SEO_TITLE, SEO_CONFIG } from '../seo/seoConfig'
 import { CustomizedPosterGuide } from './CustomizedPosterGuide'
 import { PromptLibraryGuide } from './PromptLibraryGuide'
 import { MultiPromptBlogView } from './MultiPromptBlogView'
@@ -2300,6 +2300,7 @@ function SiteFooter() {
             <Link to="/prompts">Free AI Prompts</Link>
             <Link to="/dynamic-prompts">Dynamic Prompts</Link>
             <Link to="/political-templates">Free Political Templates</Link>
+            <Link to="/cricket-scorecard">Cricket Scorecard Generator</Link>
             <Link to="/events">Generate Poster for Events</Link>
             <Link to="/Globalsearch?filter=daily-viral">Daily Viral Prompts</Link>
             <Link to="/Globalsearch?q=festival">Festival Prompts</Link>
@@ -2531,13 +2532,19 @@ function ToolPage({ tool, prompts = [] }: { tool: ToolDefinition; prompts?: Prom
     return deduplicatePrompts(prompts).slice(0, 8)
   }, [prompts])
 
+  const hasDedicatedSeo = Boolean(SEO_CONFIG[tool.id])
+
   return (
     <div className="detail-shell tool-page">
       <SeoHead
         toolId={tool.id}
-        title={`${tool.title} | ${BRAND_SEO_TITLE}`}
-        ogTitle={`${tool.title} | ${BRAND_SEO_TITLE}`}
-        twitterTitle={`${tool.title} | ${BRAND_SEO_TITLE}`}
+        {...(!hasDedicatedSeo
+          ? {
+              title: `${tool.title} | ${BRAND_SEO_TITLE}`,
+              ogTitle: `${tool.title} | ${BRAND_SEO_TITLE}`,
+              twitterTitle: `${tool.title} | ${BRAND_SEO_TITLE}`,
+            }
+          : {})}
       />
       <Header onMenu={() => {}} />
       <ToolSurface tool={tool} />

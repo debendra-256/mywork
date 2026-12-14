@@ -248,9 +248,9 @@ function drawCenterCrest(
 function measureInningsCardHeight(innings: InningsData): number {
   const rowH = 38
   const batRows = Math.max(1, innings.batters.length)
-  const bowlRows = Math.max(1, innings.bowlers.length)
   const batTableH = 38 + batRows * rowH
-  const bowlCardH = 54 + 34 + bowlRows * 42 + 16
+  const bowlRows = Math.max(1, innings.bowlers.length)
+  const bowlCardH = innings.showBowling === false ? 0 : 54 + 34 + bowlRows * 42 + 16
   const bodyH = Math.max(batTableH, bowlCardH)
   // Header (64) + top pad (14) + body + bottom pad (14) + footer (58)
   return 64 + 14 + bodyH + 14 + 58
@@ -330,12 +330,13 @@ function drawInningsCard(
   ctx.fillStyle = '#ffffff'
   ctx.fillText(scoreMain, padX + cardW - 26 - metaW, y + headerH / 2 + 1)
 
-  // Inner 2-column grid (balanced cleanly without Dismissal column)
+  // Inner layout: 2-column with bowling, or full-width batting when bowling is hidden
+  const hasBowling = innings.showBowling !== false
   const innerY = y + headerH + 14
   const innerX = padX + 16
   const innerW = cardW - 32
   const gap = 14
-  const batW = Math.round(innerW * 0.56)
+  const batW = hasBowling ? Math.round(innerW * 0.56) : innerW
   const bowlX = innerX + batW + gap
   const bowlW = innerW - batW - gap
 
@@ -427,106 +428,108 @@ function drawInningsCard(
   })
   ctx.restore()
 
-  // --- RIGHT: BOWLING SUB-CARD ---
-  const bowlRows = Math.max(1, innings.bowlers.length)
-  const bowlRowH = 42
-  const bowlCardH = 54 + 34 + bowlRows * bowlRowH + 14
+  // --- RIGHT: BOWLING SUB-CARD (Optional) ---
+  if (hasBowling) {
+    const bowlRows = Math.max(1, innings.bowlers.length)
+    const bowlRowH = 42
+    const bowlCardH = 54 + 34 + bowlRows * bowlRowH + 14
 
-  ctx.save()
-  roundRectPath(ctx, bowlX, innerY, bowlW, bowlCardH, 14)
-  ctx.fillStyle = '#ffffff'
-  ctx.fill()
-  ctx.strokeStyle = '#cbd5e1'
-  ctx.lineWidth = 1.2
-  ctx.stroke()
-  ctx.clip()
-
-  // Bowling sub-card colored header
-  const bHeadGrad = ctx.createLinearGradient(bowlX, innerY, bowlX + bowlW, innerY)
-  bHeadGrad.addColorStop(0, bowlingTeam.secondaryColor)
-  bHeadGrad.addColorStop(1, bowlingTeam.primaryColor)
-  ctx.fillStyle = bHeadGrad
-  ctx.fillRect(bowlX, innerY, bowlW, 54)
-
-  if (bowlingLogo) {
-    drawCircularLogo(ctx, bowlingLogo, bowlingTeam.logoUrl, bowlX + 34, innerY + 27, 40)
-  }
-  const bowlTitleX = bowlingLogo ? bowlX + 64 : bowlX + 16
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#ffffff'
-  ctx.font = `800 22px ${FONT_FAMILY}`
-  ctx.fillText(fitText(ctx, `${bowlingTeam.name} Bowling`, bowlW - (bowlingLogo ? 76 : 32)), bowlTitleX, innerY + 28)
-
-  // Bowling column sub-header
-  const subY = innerY + 54
-  ctx.fillStyle = bowlingTeam.secondaryColor
-  ctx.fillRect(bowlX, subY, bowlW, 34)
-
-  const bwName = bowlX + 14
-  const bwO = bowlX + bowlW - 282
-  const bwM = bowlX + bowlW - 242
-  const bwR = bowlX + bowlW - 202
-  const bwW = bowlX + bowlW - 158
-  const bwNB = bowlX + bowlW - 116
-  const bwWD = bowlX + bowlW - 76
-  const bwECO = bowlX + bowlW - 14
-
-  ctx.fillStyle = '#ffffff'
-  ctx.font = `700 14.5px ${FONT_FAMILY}`
-  ctx.textAlign = 'left'
-  ctx.fillText('Bowler', bwName, subY + 17)
-  ctx.textAlign = 'center'
-  ctx.fillText('O', bwO, subY + 17)
-  ctx.fillText('M', bwM, subY + 17)
-  ctx.fillText('R', bwR, subY + 17)
-  ctx.fillText('W', bwW, subY + 17)
-  ctx.fillText('NB', bwNB, subY + 17)
-  ctx.fillText('WD', bwWD, subY + 17)
-  ctx.textAlign = 'right'
-  ctx.fillText('ECO', bwECO, subY + 17)
-
-  innings.bowlers.forEach((bw, idx) => {
-    const ry = subY + 34 + idx * bowlRowH
-    if (idx % 2 === 1) {
-      ctx.fillStyle = '#f8fafc'
-      ctx.fillRect(bowlX, ry, bowlW, bowlRowH)
-    }
-    ctx.strokeStyle = '#e2e8f0'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(bowlX, ry + bowlRowH)
-    ctx.lineTo(bowlX + bowlW, ry + bowlRowH)
+    ctx.save()
+    roundRectPath(ctx, bowlX, innerY, bowlW, bowlCardH, 14)
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
+    ctx.strokeStyle = '#cbd5e1'
+    ctx.lineWidth = 1.2
     ctx.stroke()
+    ctx.clip()
 
-    const midY = ry + bowlRowH / 2
+    // Bowling sub-card colored header
+    const bHeadGrad = ctx.createLinearGradient(bowlX, innerY, bowlX + bowlW, innerY)
+    bHeadGrad.addColorStop(0, bowlingTeam.secondaryColor)
+    bHeadGrad.addColorStop(1, bowlingTeam.primaryColor)
+    ctx.fillStyle = bHeadGrad
+    ctx.fillRect(bowlX, innerY, bowlW, 54)
+
+    if (bowlingLogo) {
+      drawCircularLogo(ctx, bowlingLogo, bowlingTeam.logoUrl, bowlX + 34, innerY + 27, 40)
+    }
+    const bowlTitleX = bowlingLogo ? bowlX + 64 : bowlX + 16
     ctx.textAlign = 'left'
-    ctx.fillStyle = '#0f172a'
-    ctx.font = `700 15.5px ${FONT_FAMILY}`
-    ctx.fillText(fitText(ctx, bw.name || `Bowler ${idx + 1}`, bwO - bwName - 24), bwName, midY)
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `800 22px ${FONT_FAMILY}`
+    ctx.fillText(fitText(ctx, `${bowlingTeam.name} Bowling`, bowlW - (bowlingLogo ? 76 : 32)), bowlTitleX, innerY + 28)
 
+    // Bowling column sub-header
+    const subY = innerY + 54
+    ctx.fillStyle = bowlingTeam.secondaryColor
+    ctx.fillRect(bowlX, subY, bowlW, 34)
+
+    const bwName = bowlX + 14
+    const bwO = bowlX + bowlW - 282
+    const bwM = bowlX + bowlW - 242
+    const bwR = bowlX + bowlW - 202
+    const bwW = bowlX + bowlW - 158
+    const bwNB = bowlX + bowlW - 116
+    const bwWD = bowlX + bowlW - 76
+    const bwECO = bowlX + bowlW - 14
+
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `700 14.5px ${FONT_FAMILY}`
+    ctx.textAlign = 'left'
+    ctx.fillText('Bowler', bwName, subY + 17)
     ctx.textAlign = 'center'
-    ctx.fillStyle = '#1e293b'
-    ctx.font = `600 15px ${FONT_FAMILY}`
-    ctx.fillText(String(bw.overs || '0'), bwO, midY)
-    ctx.fillText(String(Number(bw.maidens) || 0), bwM, midY)
-    ctx.fillText(String(Number(bw.runs) || 0), bwR, midY)
-
-    ctx.fillStyle = '#0f172a'
-    ctx.font = `800 16px ${FONT_FAMILY}`
-    ctx.fillText(String(Number(bw.wickets) || 0), bwW, midY)
-
-    ctx.fillStyle = '#334155'
-    ctx.font = `600 15px ${FONT_FAMILY}`
-    ctx.fillText(String(Number(bw.noBalls) || 0), bwNB, midY)
-    ctx.fillText(String(Number(bw.wides) || 0), bwWD, midY)
-
+    ctx.fillText('O', bwO, subY + 17)
+    ctx.fillText('M', bwM, subY + 17)
+    ctx.fillText('R', bwR, subY + 17)
+    ctx.fillText('W', bwW, subY + 17)
+    ctx.fillText('NB', bwNB, subY + 17)
+    ctx.fillText('WD', bwWD, subY + 17)
     ctx.textAlign = 'right'
-    ctx.fillStyle = '#0f172a'
-    ctx.font = `700 15px ${FONT_FAMILY}`
-    ctx.fillText(calcEconomy(bw.runs, bw.overs), bwECO, midY)
-  })
-  ctx.restore()
+    ctx.fillText('ECO', bwECO, subY + 17)
+
+    innings.bowlers.forEach((bw, idx) => {
+      const ry = subY + 34 + idx * bowlRowH
+      if (idx % 2 === 1) {
+        ctx.fillStyle = '#f8fafc'
+        ctx.fillRect(bowlX, ry, bowlW, bowlRowH)
+      }
+      ctx.strokeStyle = '#e2e8f0'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(bowlX, ry + bowlRowH)
+      ctx.lineTo(bowlX + bowlW, ry + bowlRowH)
+      ctx.stroke()
+
+      const midY = ry + bowlRowH / 2
+      ctx.textAlign = 'left'
+      ctx.fillStyle = '#0f172a'
+      ctx.font = `700 15.5px ${FONT_FAMILY}`
+      ctx.fillText(fitText(ctx, bw.name || `Bowler ${idx + 1}`, bwO - bwName - 24), bwName, midY)
+
+      ctx.textAlign = 'center'
+      ctx.fillStyle = '#1e293b'
+      ctx.font = `600 15px ${FONT_FAMILY}`
+      ctx.fillText(String(bw.overs || '0'), bwO, midY)
+      ctx.fillText(String(Number(bw.maidens) || 0), bwM, midY)
+      ctx.fillText(String(Number(bw.runs) || 0), bwR, midY)
+
+      ctx.fillStyle = '#0f172a'
+      ctx.font = `800 16px ${FONT_FAMILY}`
+      ctx.fillText(String(Number(bw.wickets) || 0), bwW, midY)
+
+      ctx.fillStyle = '#334155'
+      ctx.font = `600 15px ${FONT_FAMILY}`
+      ctx.fillText(String(Number(bw.noBalls) || 0), bwNB, midY)
+      ctx.fillText(String(Number(bw.wides) || 0), bwWD, midY)
+
+      ctx.textAlign = 'right'
+      ctx.fillStyle = '#0f172a'
+      ctx.font = `700 15px ${FONT_FAMILY}`
+      ctx.fillText(calcEconomy(bw.runs, bw.overs), bwECO, midY)
+    })
+    ctx.restore()
+  }
 
   // --- CARD FOOTER BAR ---
   const footY = y + cardH - 58

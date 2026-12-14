@@ -32,6 +32,8 @@ export interface InningsData {
   batters: BatterRow[]
   bowlers: BowlerRow[]
   extras: ExtrasData
+  /** When false, hides the bowling table in preview, editor, and exported PNG/JPG. */
+  showBowling: boolean
   /** Optional wickets override (e.g. when run-outs add to bowler wickets). Empty string = auto-sum bowler wickets. */
   wicketsOverride: string
   /** Overs string e.g. "20.0" or "19.4". Empty string means auto-sum from bowlers. */
