@@ -64,6 +64,12 @@
       ]
     },
     {
+      "source": "/prompt/guru-blessings-premanand-maharaj-ji.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },
@@ -116,6 +122,7 @@
     { "source": "/political-templates", "destination": "/_seo/political-templates.html" },
     { "source": "/about", "destination": "/_seo/about.html" },
     { "source": "/cricket-scorecard", "destination": "/_seo/cricket-scorecard.html" },
+    { "source": "/prompt/guru-blessings-premanand-maharaj-ji.html", "destination": "/_seo/prompt-guru-blessings-premanand-maharaj-ji.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

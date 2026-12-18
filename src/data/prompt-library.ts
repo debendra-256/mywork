@@ -279,12 +279,6 @@ const PASSPORT_FALLBACK_ITEMS: PromptLibraryMenuItem[] = [
     label: 'Passport-Style Photo Prompt',
     href: '/prompt/passport-style-photo-prompt-for-gemini.html',
   },
-  {
-    id: 'fallback-passport-maker-tool',
-    slug: 'passport-photo-maker-tool',
-    label: 'Passport Photo Maker Tool',
-    href: '/passport-photo',
-  },
 ]
 
 function normalizePromptLibrarySlug(slug: string): string {
@@ -426,21 +420,12 @@ export function buildPromptLibraryCategories(prompts: Prompt[]): PromptLibraryCa
   ]
   const politicalItems = POLITICAL_MENU_ITEMS
 
-  const livePassportItems = collectCategoryMenuItems(prompts, isPassportMenuPrompt, [], 6)
-  const passportItems: PromptLibraryMenuItem[] =
-    livePassportItems.length >= 2
-      ? livePassportItems
-      : livePassportItems.length === 1
-        ? [
-            ...livePassportItems,
-            {
-              id: 'tool-passport-photo-maker',
-              slug: 'passport-photo-maker-tool',
-              label: 'Passport Photo Maker Tool',
-              href: '/passport-photo',
-            },
-          ]
-        : PASSPORT_FALLBACK_ITEMS
+  const passportItems = collectCategoryMenuItems(
+    prompts,
+    isPassportMenuPrompt,
+    PASSPORT_FALLBACK_ITEMS,
+    6,
+  )
 
   return [
     {

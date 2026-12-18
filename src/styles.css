@@ -5621,6 +5621,7 @@ html[data-scheme="dark"] .globalsearch-pill-bar {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -5647,6 +5648,104 @@ html[data-scheme="dark"] .globalsearch-pill-bar {
   color: var(--muted, #64748b);
   font-size: 13.5px;
   line-height: 1.5;
+}
+
+.detail-other-blogs .prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 300px));
+  gap: 16px;
+  justify-content: start;
+}
+
+.detail-other-blogs .prompt-tile {
+  width: 100%;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-other-blogs .tile-image,
+.detail-other-blogs .tile-video-frame {
+  width: 100%;
+  aspect-ratio: 3 / 2 !important;
+  max-height: 200px;
+}
+
+.detail-other-blogs .tile-image img,
+.detail-other-blogs .tile-video-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.detail-other-blogs .tile-play-button {
+  width: 42px;
+  height: 42px;
+}
+
+.detail-other-blogs .tile-content {
+  padding: 10px 12px 12px;
+}
+
+.detail-other-blogs .tile-title {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.detail-other-blogs .tile-content > p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  max-height: 32px;
+}
+
+@media (max-width: 900px) {
+  .detail-other-blogs .prompt-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 14px;
+  }
+  .detail-other-blogs .prompt-tile {
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 650px) {
+  .detail-other-blogs {
+    margin-top: 40px;
+    padding-top: 28px;
+  }
+  .detail-other-blogs-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .detail-other-blogs .prompt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .detail-other-blogs .prompt-tile {
+    max-width: 100%;
+  }
+  .detail-other-blogs .tile-content {
+    padding: 8px 9px 10px;
+  }
+  .detail-other-blogs .tile-title {
+    font-size: 11px;
+  }
+  .detail-other-blogs .tile-content > p {
+    font-size: 9.5px;
+    max-height: 28px;
+  }
+}
+
+@media (max-width: 360px) {
+  .detail-other-blogs .prompt-grid {
+    grid-template-columns: minmax(0, 300px);
+    justify-content: center;
+    gap: 12px;
+  }
 }
 
 [data-scheme="dark"] .detail-other-blogs {

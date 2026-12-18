@@ -57,7 +57,7 @@ import SupportMe from './Pages/SupportMe'
 import EventsPosterPage from './Pages/EventsPosterPage'
 import { SocialFollowPopup } from './SocialFollowPopup'
 import { SeoHead } from '../seo/SeoHead'
-import { BRAND_SEO_TITLE, SEO_CONFIG } from '../seo/seoConfig'
+import { BRAND_SEO_TITLE, SEO_CONFIG, getPromptSeoOverride } from '../seo/seoConfig'
 import { CustomizedPosterGuide } from './CustomizedPosterGuide'
 import { PromptLibraryGuide } from './PromptLibraryGuide'
 import { MultiPromptBlogView } from './MultiPromptBlogView'
@@ -161,7 +161,6 @@ const TOOL_MEGA_GROUPS = [
       { toolId: 'image-cropper', label: 'Image Cropper' },
       { toolId: 'remove-object', label: 'Remove Object' },
       { toolId: 'watermark-remover', label: 'Watermark Remover' },
-      { toolId: 'passport-photo', label: 'Passport Photo Maker' },
     ],
   },
   {
@@ -2297,8 +2296,6 @@ function SiteFooter() {
 
           <nav className="footer-col" aria-label="Prompt Collections">
             <strong>Prompts &amp; Templates</strong>
-            <Link to="/prompts">Free AI Prompts</Link>
-            <Link to="/dynamic-prompts">Dynamic Prompts</Link>
             <Link to="/political-templates">Free Political Templates</Link>
             <Link to="/cricket-scorecard">Cricket Scorecard Generator</Link>
             <Link to="/events">Generate Poster for Events</Link>
@@ -4050,12 +4047,32 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
     }
   }, [showCustomModal, modalCopied, effectivePrompt])
 
+  const promptSeoOverride = getPromptSeoOverride(prompt?.slug || slug)
+  const shareOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(window.location.origin)
+    ? (appConfig.siteUrl || 'https://www.imgmojo.com')
+    : window.location.origin
+
   if (!prompt) {
+    const loadingCanonical = slug
+      ? `${shareOrigin.replace(/\/+$/, '')}/prompt/${encodeURIComponent(slug)}`
+      : undefined
     if (blogStatus === 'loading') {
       return (
         <main className="not-found">
+          {promptSeoOverride && (
+            <SeoHead
+              title={promptSeoOverride.title}
+              description={promptSeoOverride.description}
+              keywords={promptSeoOverride.keywords.join(', ')}
+              canonical={loadingCanonical}
+              ogTitle={promptSeoOverride.title}
+              ogDescription={promptSeoOverride.description}
+              twitterTitle={promptSeoOverride.title}
+              twitterDescription={promptSeoOverride.description}
+            />
+          )}
           <Sparkles size={25} />
-          <h1>Loading prompt…</h1>
+          <h1>{promptSeoOverride?.h1 || 'Loading prompt…'}</h1>
           <p>Fetching the exact prompt details for you.</p>
         </main>
       )
@@ -4072,35 +4089,37 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
   }
 
   const hashtags = (prompt.hashtags ?? []).map((tag) => tag.replace(/^#/, '')).filter(Boolean)
-  const shareOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(window.location.origin)
-    ? (appConfig.siteUrl || 'https://www.imgmojo.com')
-    : window.location.origin
   const pageUrl = `${shareOrigin.replace(/\/+$/, '')}/prompt/${encodeURIComponent(prompt.slug)}`
+  const activePromptOverride = !activeSection ? promptSeoOverride : undefined
   const seoTitle = activeSection?.title || prompt.title
-  const seoKeywords = Array.from(
-    new Set(
-      [
-        ...hashtags,
-        seoTitle,
-        prompt.category,
-        prompt.tool,
-        prompt.style,
-        ...placeholders.map((p) => p.label),
-        'ImgMojo',
-        'AI prompt',
-        'dynamic prompt',
-        'Gemini photo prompt',
-        'ChatGPT prompt',
-      ]
-        .map((s) => (s || '').trim())
-        .filter(Boolean)
-    )
-  ).join(', ')
+  const fullSeoTitle = activePromptOverride?.title || `${seoTitle} | ${BRAND_SEO_TITLE}`
+  const pageHeading = activePromptOverride?.h1 || prompt.title
+  const seoKeywords = activePromptOverride?.keywords?.length
+    ? activePromptOverride.keywords.join(', ')
+    : Array.from(
+        new Set(
+          [
+            ...hashtags,
+            seoTitle,
+            prompt.category,
+            prompt.tool,
+            prompt.style,
+            ...placeholders.map((p) => p.label),
+            'ImgMojo',
+            'AI prompt',
+            'dynamic prompt',
+            'Gemini photo prompt',
+            'ChatGPT prompt',
+          ]
+            .map((s) => (s || '').trim())
+            .filter(Boolean)
+        )
+      ).join(', ')
   const seoDescription = activeSection?.promptText
     ? activeSection.promptText.length > 180
       ? `${activeSection.promptText.slice(0, 177)}…`
       : activeSection.promptText
-    : prompt.description
+    : activePromptOverride?.description || prompt.description
   const activeImageSrc = activeSection?.image || prompt.image
   const promptImage = activeImageSrc ? (imageAtWidth(activeImageSrc, 1200) ?? undefined) : undefined
   const copy = async () => {
@@ -4150,22 +4169,23 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
   return (
     <div className="detail-shell">
       <SeoHead
-        title={`${seoTitle} | ${BRAND_SEO_TITLE}`}
+        title={fullSeoTitle}
         description={seoDescription}
         keywords={seoKeywords}
         canonical={pageUrl}
-        ogTitle={`${seoTitle} | ${BRAND_SEO_TITLE}`}
+        ogTitle={fullSeoTitle}
         ogDescription={seoDescription}
         ogImage={promptImage}
-        twitterTitle={`${seoTitle} | ${BRAND_SEO_TITLE}`}
+        twitterTitle={fullSeoTitle}
         twitterDescription={seoDescription}
         twitterImage={promptImage}
         robots="index, follow, max-image-preview:large"
         schema={{
           '@context': 'https://schema.org',
           '@type': 'Article',
-          headline: seoTitle,
+          headline: pageHeading,
           description: seoDescription,
+          keywords: seoKeywords,
           image: promptImage,
           mainEntityOfPage: pageUrl,
           author: { '@type': 'Organization', name: 'ImgMojo' },
@@ -4178,7 +4198,7 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
           <button className="detail-back" onClick={() => navigate(-1)}>
             <ArrowLeft size={16} /> Back to prompts
           </button>
-          <h1 className="detail-page-title">{prompt.title}</h1>
+          <h1 className="detail-page-title">{pageHeading}</h1>
         </div>
         {prompt.sections && prompt.sections.length >= 2 ? (
           <MultiPromptBlogView

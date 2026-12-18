@@ -500,21 +500,21 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
   support: {
     title: `Support me | ${BRAND_SEO_TITLE}`,
     description:
-      'Support ImgMojo to help us improve and maintain the platform, develop new AI-powered creative tools, create high-quality prompts and templates, and cover hosting costs.',
-    keywords: 'support ImgMojo, support me, donate ImgMojo, PhonePe QR ImgMojo',
+      'Support ImgMojo via Buy Me a Coffee or PhonePe UPI QR scanner to help us improve the platform, develop new AI-powered creative tools, and keep prompts and templates free.',
+    keywords: 'support ImgMojo, support me, Buy Me a Coffee ImgMojo, donate ImgMojo, PhonePe QR ImgMojo',
     canonical: `${BASE_URL}/support`,
     author: DEFAULT_AUTHOR,
     robots: DEFAULT_ROBOTS,
     ogType: 'website',
     ogTitle: `Support Imgmojo | ${BRAND_SEO_TITLE}`,
     ogDescription:
-      'Support ImgMojo via PhonePe QR to help us keep AI prompts, dynamic prompts, and political templates free for everyone.',
+      'Support ImgMojo via Buy Me a Coffee or PhonePe UPI QR to help us keep AI prompts, dynamic prompts, and political templates free for everyone.',
     ogImage: DEFAULT_OG_IMAGE,
     ogImageAlt: 'Support ImgMojo',
     twitterCard: 'summary_large_image',
     twitterTitle: `Support Imgmojo | ${BRAND_SEO_TITLE}`,
     twitterDescription:
-      'Support ImgMojo to help build free AI prompts, dynamic prompts, and creative tools.',
+      'Support ImgMojo via Buy Me a Coffee or PhonePe QR to help build free AI prompts, dynamic prompts, and creative tools.',
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
@@ -541,4 +541,38 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     ogTitle: `Request a Prompt or Template | ${BRAND_SEO_TITLE}`,
     twitterTitle: `Request a Prompt or Template | ${BRAND_SEO_TITLE}`,
   },
+}
+
+export interface PromptSeoOverride {
+  title: string
+  description: string
+  keywords: string[]
+  h1: string
+}
+
+/**
+ * Per-prompt SEO overrides keyed by normalized prompt slug (without `.html`).
+ */
+export const PROMPT_SEO_OVERRIDES: Record<string, PromptSeoOverride> = {
+  'guru-blessings-premanand-maharaj-ji': {
+    title: 'Guru Blessings AI Photo with Premanand Maharaj Ji | ImgMojo',
+    description:
+      'Create a beautiful Guru Blessings AI photo with Premanand Maharaj Ji. Upload your picture, customize your saree colour and generate a realistic spiritual portrait using ChatGPT or Gemini.',
+    keywords: [
+      'Premanand Maharaj Ji AI photo',
+      'Guru blessings AI photo',
+      'Premanand Maharaj Ji with me',
+      'AI spiritual photo generator',
+      'Premanand Maharaj Ji photo prompt',
+      'Guru blessings photo prompt',
+      'AI devotional photo generator',
+    ],
+    h1: 'Guru Blessings – Premanand Maharaj Ji With Me AI Photo Prompt',
+  },
+}
+
+export function getPromptSeoOverride(slug?: string): PromptSeoOverride | undefined {
+  if (!slug) return undefined
+  const normalized = slug.replace(/\.html$/i, '').trim().toLowerCase()
+  return PROMPT_SEO_OVERRIDES[normalized]
 }

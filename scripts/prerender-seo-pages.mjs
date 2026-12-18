@@ -43,6 +43,7 @@ function loadPromptsFromSitemap() {
     if (!slugMatch) continue
     const slug = slugMatch[1]
     const titleMatch = block.match(/<image:title>([\s\S]*?)<\/image:title>/)
+    const imageMatch = block.match(/<image:loc>([\s\S]*?)<\/image:loc>/)
     const fallbackTitle = slug
       .replace(/\.html$/i, '')
       .replace(/[_-]+/g, ' ')
@@ -50,11 +51,13 @@ function loadPromptsFromSitemap() {
     const title = decodeXmlEntities(titleMatch ? titleMatch[1] : fallbackTitle)
       .replace(/\s+/g, ' ')
       .trim()
+    const image = imageMatch ? decodeXmlEntities(imageMatch[1]).trim() : undefined
     entries.push({
       slug,
       url,
       href: `/prompt/${slug}`,
       title: title || fallbackTitle,
+      image,
     })
   }
   return entries
@@ -217,6 +220,26 @@ function buildPrerenderedHtml(baseHtml, page) {
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`
   )
+  if (page.ogType) {
+    html = html.replace(
+      /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:type" content="${escapeHtml(page.ogType)}" />`
+    )
+  }
+  if (page.ogImage) {
+    html = html.replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image" content="${escapeHtml(page.ogImage)}" />`
+    )
+    html = html.replace(
+      /<meta\s+property="og:image:secure_url"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image:secure_url" content="${escapeHtml(page.ogImage)}" />`
+    )
+    html = html.replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:image" content="${escapeHtml(page.ogImage)}" />`
+    )
+  }
 
   const schemaJson = JSON.stringify(page.schema, null, 2).replace(/<\/script/gi, '<\\/script')
   html = html.replace(
@@ -252,6 +275,12 @@ export function prerenderSeoPages() {
   const baseHtml = fs.readFileSync(distIndexPath, 'utf8')
   const allPrompts = loadPromptsFromSitemap()
   const politicalPrompts = filterPoliticalEntries(allPrompts)
+  const guruBlessingsEntry = allPrompts.find(
+    (entry) => entry.slug.replace(/\.html$/i, '').toLowerCase() === 'guru-blessings-premanand-maharaj-ji'
+  )
+  const guruBlessingsOgImage = guruBlessingsEntry?.image
+    ? guruBlessingsEntry.image.replace(/\/s\d+(?:-[a-z0-9-]+)?\//i, '/s1200/')
+    : undefined
   const outDir = path.join(DIST_DIR, '_seo')
   fs.mkdirSync(outDir, { recursive: true })
 
@@ -522,37 +551,126 @@ export function prerenderSeoPages() {
         },
       ],
     },
+    {
+      filename: 'prompt-guru-blessings-premanand-maharaj-ji.html',
+      canonical: `${BASE_URL}/prompt/guru-blessings-premanand-maharaj-ji.html`,
+      ogType: 'article',
+      ogImage: guruBlessingsOgImage,
+      schemaType: 'Article',
+      title: 'Guru Blessings AI Photo with Premanand Maharaj Ji | ImgMojo',
+      description:
+        'Create a beautiful Guru Blessings AI photo with Premanand Maharaj Ji. Upload your picture, customize your saree colour and generate a realistic spiritual portrait using ChatGPT or Gemini.',
+      keywords:
+        'Premanand Maharaj Ji AI photo, Guru blessings AI photo, Premanand Maharaj Ji with me, AI spiritual photo generator, Premanand Maharaj Ji photo prompt, Guru blessings photo prompt, AI devotional photo generator',
+      h1: 'Guru Blessings – Premanand Maharaj Ji With Me AI Photo Prompt',
+      lead:
+        'Create a beautiful Guru Blessings AI photo with Premanand Maharaj Ji. Upload your picture, customize your saree colour and generate a realistic spiritual portrait using ChatGPT or Gemini.',
+      promptListHeading: 'More Spiritual & AI Portrait Prompts',
+      promptEntries: allPrompts.slice(0, 12),
+      highlights: [
+        {
+          title: 'Premanand Maharaj Ji With Me AI Photo',
+          body: 'Generate a realistic, respectful devotional portrait receiving Guru blessings with Premanand Maharaj Ji while preserving your real facial identity.',
+          href: '/prompt/guru-blessings-premanand-maharaj-ji.html',
+          cta: 'Customize Prompt',
+        },
+        {
+          title: 'Customize Saree Colour & Personal Details',
+          body: 'Use ImgMojo dynamic prompt controls to pick your preferred saree colour and outfit styling live before copying the prompt.',
+          href: '/dynamic-prompts',
+          cta: 'Explore Dynamic Prompts',
+        },
+        {
+          title: 'Works in ChatGPT & Google Gemini',
+          body: 'Copy the customized Guru blessings photo prompt, upload a clear daylight portrait photo, and generate high-detail spiritual photos in seconds.',
+          href: '/prompts',
+          cta: 'Browse AI Prompts',
+        },
+      ],
+      steps: [
+        {
+          title: 'Customize Saree Colour & Prompt Fields',
+          body: 'Choose your saree colour and personal preferences directly on this page to update the Guru blessings prompt automatically.',
+        },
+        {
+          title: 'Copy the Prompt & Open ChatGPT or Gemini',
+          body: 'Copy the ready-to-use Premanand Maharaj Ji photo prompt and open ChatGPT (GPT Image) or Google Gemini.',
+        },
+        {
+          title: 'Upload Your Picture & Generate',
+          body: 'Attach a clear front-facing photo of yourself and paste the prompt to create a realistic spiritual Guru blessings portrait.',
+        },
+      ],
+      faqs: [
+        {
+          q: 'How do I create a Guru Blessings AI photo with Premanand Maharaj Ji?',
+          a: 'Customize your saree colour in the prompt on ImgMojo, copy the prompt, open ChatGPT or Google Gemini, upload your clear portrait photo, and paste the prompt to generate your spiritual portrait.',
+        },
+        {
+          q: 'Can I customize the saree colour in this Premanand Maharaj Ji photo prompt?',
+          a: 'Yes. ImgMojo dynamic fields let you change the saree colour and other outfit details live before copying the prompt.',
+        },
+        {
+          q: 'Which AI tools work best for this Guru blessings photo prompt?',
+          a: 'This AI devotional photo prompt works smoothly with ChatGPT (GPT Image) and Google Gemini image generation tools.',
+        },
+      ],
+    },
   ]
 
   for (const page of pages) {
+    const isArticle = page.schemaType === 'Article'
     const schema = {
       '@context': 'https://schema.org',
       '@graph': [
-        {
-          '@type': 'CollectionPage',
-          '@id': `${page.canonical}#webpage`,
-          url: page.canonical,
-          name: page.title,
-          description: page.description,
-          isPartOf: { '@id': `${BASE_URL}/#website` },
-        },
-        {
-          '@type': 'WebApplication',
-          name: page.title,
-          url: page.canonical,
-          applicationCategory: 'DesignApplication',
-          operatingSystem: 'Any (Web Browser)',
-          isAccessibleForFree: true,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        },
+        isArticle
+          ? {
+              '@type': 'Article',
+              '@id': `${page.canonical}#article`,
+              url: page.canonical,
+              headline: page.h1,
+              name: page.title,
+              description: page.description,
+              keywords: page.keywords,
+              ...(page.ogImage ? { image: page.ogImage } : {}),
+              mainEntityOfPage: page.canonical,
+              author: { '@type': 'Organization', name: 'ImgMojo' },
+              publisher: { '@type': 'Organization', name: 'ImgMojo', url: `${BASE_URL}/` },
+            }
+          : {
+              '@type': 'CollectionPage',
+              '@id': `${page.canonical}#webpage`,
+              url: page.canonical,
+              name: page.title,
+              description: page.description,
+              isPartOf: { '@id': `${BASE_URL}/#website` },
+            },
+        ...(!isArticle
+          ? [
+              {
+                '@type': 'WebApplication',
+                name: page.title,
+                url: page.canonical,
+                applicationCategory: 'DesignApplication',
+                operatingSystem: 'Any (Web Browser)',
+                isAccessibleForFree: true,
+                offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+              },
+            ]
+          : []),
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: page.h1, item: page.canonical },
+            ...(isArticle
+              ? [
+                  { '@type': 'ListItem', position: 2, name: 'AI Prompts', item: `${BASE_URL}/prompts` },
+                  { '@type': 'ListItem', position: 3, name: page.h1, item: page.canonical },
+                ]
+              : [{ '@type': 'ListItem', position: 2, name: page.h1, item: page.canonical }]),
           ],
         },
-        ...(page.promptEntries.length > 0
+        ...(!isArticle && page.promptEntries.length > 0
           ? [
               {
                 '@type': 'ItemList',

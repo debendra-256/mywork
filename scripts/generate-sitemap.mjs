@@ -63,6 +63,10 @@ const PROMPT_LIBRARY_FALLBACKS = [
     slug: 'political-leader-portrait.html',
     title: 'Political Leader Portrait Prompt',
   },
+  {
+    slug: 'guru-blessings-premanand-maharaj-ji.html',
+    title: 'Guru Blessings – Premanand Maharaj Ji With Me AI Photo Prompt',
+  },
 ]
 
 // 2. Extract Catalog Prompts from local files
