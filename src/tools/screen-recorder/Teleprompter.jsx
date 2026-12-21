@@ -32,6 +32,30 @@ const TAB_ID =
     ? crypto.randomUUID()
     : `tab_${Date.now()}_${Math.random().toString(36).slice(2)}`
 
+const SPEED_PRESETS = [
+  { label: 'Slow', value: 15 },
+  { label: 'Normal', value: 30 },
+  { label: 'Medium', value: 45 },
+  { label: 'Fast', value: 65 },
+  { label: 'Turbo', value: 85 },
+]
+
+const DEFAULT_PERSISTED = {
+  enabled: false,
+  text: '',
+  fontSize: 24,
+  speed: 28,
+  opacity: 0.94,
+  mirror: false,
+  autoScrollOnRecord: true,
+  visibleOnPage: true,
+  collapsed: false,
+  posX: null,
+  posY: null,
+  boxWidth: 740,
+  stageHeight: 176,
+}
+
 function getRuntime() {
   if (typeof window === 'undefined') {
     return {
@@ -78,30 +102,6 @@ function hasAnyOpenFloatingWindow() {
   if (getActivePiPWindow()) return true
   if (runtime.externalFloatingTabId && runtime.externalFloatingTabId !== TAB_ID) return true
   return false
-}
-
-const SPEED_PRESETS = [
-  { label: 'Slow', value: 15 },
-  { label: 'Normal', value: 30 },
-  { label: 'Medium', value: 45 },
-  { label: 'Fast', value: 65 },
-  { label: 'Turbo', value: 85 },
-]
-
-const DEFAULT_PERSISTED = {
-  enabled: false,
-  text: '',
-  fontSize: 24,
-  speed: 28,
-  opacity: 0.94,
-  mirror: false,
-  autoScrollOnRecord: true,
-  visibleOnPage: true,
-  collapsed: false,
-  posX: null,
-  posY: null,
-  boxWidth: 740,
-  stageHeight: 172,
 }
 
 function clampNumber(value, min, max, fallback) {
@@ -168,7 +168,6 @@ const syncChannel =
     ? new window.BroadcastChannel(SYNC_CHANNEL_NAME)
     : null
 
-// Debounced persistence avoids synchronous localStorage disk I/O & JSON.stringify on every keystroke/slider tick
 let persistTimer = 0
 let pendingBroadcast = false
 
@@ -201,7 +200,7 @@ function schedulePersist(broadcast = true) {
   persistTimer = window.setTimeout(flushPersistedState, 220)
 }
 
-// Preserved outside storeState so 60fps scroll tracking never triggers React re-renders
+// Preserved outside React state so 60/120fps scrolling causes ZERO React re-renders
 let sharedScrollRatio = 0
 
 let storeState = {
@@ -211,20 +210,46 @@ let storeState = {
   floatingMode: 'none', // 'none' | 'pip' | 'popup'
   floatingError: '',
   suppressedForCapture: false,
-  recorderStatus: {
-    recording: false,
-    paused: false,
-    countdown: null,
-    timeLabel: '00:00',
-    cameraOnly: false,
-    displaySurface: null, // 'browser' | 'window' | 'monitor' | null
-  },
+}
+
+// Separate lightweight store for 1-second recording ticks so TeleprompterDisplay NEVER re-renders on ticks
+let recorderStatusState = {
+  recording: false,
+  paused: false,
+  countdown: null,
+  timeLabel: '00:00',
+  cameraOnly: false,
+  displaySurface: null, // 'browser' | 'window' | 'monitor' | null
 }
 
 const listeners = new Set()
+const recorderStatusListeners = new Set()
 
 function notifyListeners() {
   listeners.forEach((listener) => listener())
+}
+
+function notifyRecorderStatusListeners() {
+  recorderStatusListeners.forEach((listener) => listener())
+}
+
+function setRecorderStatusState(updater) {
+  const nextPartial =
+    typeof updater === 'function' ? updater(recorderStatusState) : updater
+  if (!nextPartial || typeof nextPartial !== 'object') return
+  recorderStatusState = { ...recorderStatusState, ...nextPartial }
+  notifyRecorderStatusListeners()
+}
+
+function useRecorderStatus() {
+  return useSyncExternalStore(
+    (listener) => {
+      recorderStatusListeners.add(listener)
+      return () => recorderStatusListeners.delete(listener)
+    },
+    () => recorderStatusState,
+    () => recorderStatusState
+  )
 }
 
 function broadcastFloatingOwner(ownerTabId) {
@@ -344,14 +369,10 @@ export function syncRecorderToTeleprompter(event, payload = {}) {
   if (event === 'capture-ready') {
     const cameraOnly = Boolean(payload.cameraOnly)
     const displaySurface = payload.displaySurface || null
+    setRecorderStatusState({ cameraOnly, displaySurface })
     setStoreState(
       (prev) => ({
         suppressedForCapture: !cameraOnly && prev.floatingMode === 'none',
-        recorderStatus: {
-          ...prev.recorderStatus,
-          cameraOnly,
-          displaySurface,
-        },
       }),
       { persist: false }
     )
@@ -359,122 +380,99 @@ export function syncRecorderToTeleprompter(event, payload = {}) {
     const cameraOnly =
       typeof payload.cameraOnly === 'boolean'
         ? payload.cameraOnly
-        : storeState.recorderStatus.cameraOnly
+        : recorderStatusState.cameraOnly
     const shouldResetAtEnd = payload.count === 5 && sharedScrollRatio >= 0.98
     if (shouldResetAtEnd) sharedScrollRatio = 0
+    setRecorderStatusState((prev) => ({
+      recording: false,
+      paused: false,
+      countdown: payload.count ?? null,
+      timeLabel: '00:00',
+      cameraOnly,
+      displaySurface: payload.displaySurface ?? prev.displaySurface,
+    }))
     setStoreState(
       (prev) => ({
         scrolling: false,
         suppressedForCapture: !cameraOnly && prev.floatingMode === 'none',
         resetToken: shouldResetAtEnd ? prev.resetToken + 1 : prev.resetToken,
-        recorderStatus: {
-          ...prev.recorderStatus,
-          recording: false,
-          paused: false,
-          countdown: payload.count ?? null,
-          timeLabel: '00:00',
-          cameraOnly,
-          displaySurface: payload.displaySurface ?? prev.recorderStatus.displaySurface,
-        },
       }),
       { persist: false }
     )
   } else if (event === 'start') {
+    setRecorderStatusState({
+      recording: true,
+      paused: false,
+      countdown: null,
+      timeLabel: payload.timeLabel || '00:00',
+    })
     setStoreState(
       (prev) => ({
         scrolling: prev.enabled && prev.autoScrollOnRecord && prev.speed > 0,
-        suppressedForCapture: !prev.recorderStatus.cameraOnly && prev.floatingMode === 'none',
-        recorderStatus: {
-          ...prev.recorderStatus,
-          recording: true,
-          paused: false,
-          countdown: null,
-          timeLabel: payload.timeLabel || '00:00',
-        },
+        suppressedForCapture: !recorderStatusState.cameraOnly && prev.floatingMode === 'none',
       }),
       { persist: false }
     )
   } else if (event === 'tick') {
-    // Only notify subscribers when teleprompter is actually enabled (zero wasted renders when off)
     if (!storeState.enabled) return
-    setStoreState(
-      (prev) => ({
-        recorderStatus: {
-          ...prev.recorderStatus,
-          recording: true,
-          paused: false,
-          countdown: null,
-          timeLabel: payload.timeLabel || prev.recorderStatus.timeLabel,
-        },
-      }),
-      { persist: false }
-    )
+    setRecorderStatusState((prev) => ({
+      recording: true,
+      paused: false,
+      countdown: null,
+      timeLabel: payload.timeLabel || prev.timeLabel,
+    }))
   } else if (event === 'pause') {
-    setStoreState(
-      (prev) => ({
-        scrolling: false,
-        recorderStatus: {
-          ...prev.recorderStatus,
-          recording: true,
-          paused: true,
-          timeLabel: payload.timeLabel || prev.recorderStatus.timeLabel,
-        },
-      }),
-      { persist: false }
-    )
+    setRecorderStatusState((prev) => ({
+      recording: true,
+      paused: true,
+      timeLabel: payload.timeLabel || prev.timeLabel,
+    }))
+    setStoreState({ scrolling: false }, { persist: false })
   } else if (event === 'resume') {
+    setRecorderStatusState((prev) => ({
+      recording: true,
+      paused: false,
+      timeLabel: payload.timeLabel || prev.timeLabel,
+    }))
     setStoreState(
       (prev) => ({
         scrolling: prev.enabled && prev.autoScrollOnRecord && prev.speed > 0,
-        recorderStatus: {
-          ...prev.recorderStatus,
-          recording: true,
-          paused: false,
-          timeLabel: payload.timeLabel || prev.recorderStatus.timeLabel,
-        },
       }),
       { persist: false }
     )
   } else if (event === 'stop') {
-    setStoreState(
-      {
-        scrolling: false,
-        suppressedForCapture: false,
-        recorderStatus: {
-          recording: false,
-          paused: false,
-          countdown: null,
-          timeLabel: '00:00',
-          cameraOnly: false,
-          displaySurface: null,
-        },
-      },
-      { persist: false }
-    )
+    setRecorderStatusState({
+      recording: false,
+      paused: false,
+      countdown: null,
+      timeLabel: '00:00',
+      cameraOnly: false,
+      displaySurface: null,
+    })
+    setStoreState({ scrolling: false, suppressedForCapture: false }, { persist: false })
   } else if (event === 'idle') {
+    const wasActiveRecording =
+      recorderStatusState.recording || recorderStatusState.countdown !== null
+    setRecorderStatusState({
+      recording: false,
+      paused: false,
+      countdown: null,
+      timeLabel: '00:00',
+      cameraOnly: false,
+      displaySurface: null,
+    })
     setStoreState(
       (prev) => ({
-        scrolling:
-          prev.recorderStatus.recording || prev.recorderStatus.countdown !== null
-            ? false
-            : prev.scrolling,
+        scrolling: wasActiveRecording ? false : prev.scrolling,
         suppressedForCapture: false,
-        recorderStatus: {
-          recording: false,
-          paused: false,
-          countdown: null,
-          timeLabel: '00:00',
-          cameraOnly: false,
-          displaySurface: null,
-        },
       }),
       { persist: false }
     )
   }
 }
 
-// Optimized CSS: NO expensive backdrop-filter blur over 60fps video, NO permanent will-change VRAM bloat,
-// and CSS containment (`contain: layout style`) to isolate teleprompter repaints from the rest of the page.
+// GPU-accelerated translate3d engine styles: zero backdrop-filter blur overhead,
+// zero scrollTop pixel-stepping, isolated paint containment.
 const TELEPROMPTER_OVERLAY_CSS = `
 .imgmojo-tp-shell {
   position: fixed;
@@ -839,7 +837,7 @@ const TELEPROMPTER_OVERLAY_CSS = `
 
 .imgmojo-tp-stage {
   position: relative;
-  height: 172px;
+  height: 176px;
   overflow: hidden;
   contain: strict;
 }
@@ -850,11 +848,48 @@ const TELEPROMPTER_OVERLAY_CSS = `
   min-height: 0;
 }
 
+.imgmojo-tp-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.imgmojo-tp-track {
+  padding: 28px 30px 0 26px;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.imgmojo-tp-rail {
+  position: absolute;
+  top: 8px;
+  right: 5px;
+  bottom: 8px;
+  width: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.imgmojo-tp-thumb {
+  width: 100%;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(167, 139, 250, 0.65);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
 .imgmojo-tp-hover-pill {
   position: absolute;
   top: 8px;
-  right: 12px;
-  z-index: 4;
+  right: 16px;
+  z-index: 5;
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(30, 24, 12, 0.92);
@@ -916,39 +951,12 @@ const TELEPROMPTER_OVERLAY_CSS = `
 
 .imgmojo-tp-fade-top {
   top: 0;
-  background: linear-gradient(180deg, rgba(13, 16, 29, 0.92), transparent);
+  background: linear-gradient(180deg, rgba(13, 16, 29, 0.94), transparent);
 }
 
 .imgmojo-tp-fade-bottom {
   bottom: 0;
-  background: linear-gradient(0deg, rgba(13, 16, 29, 0.92), transparent);
-}
-
-.imgmojo-tp-scroll {
-  height: 100%;
-  overflow-y: auto;
-  padding: 28px 26px 0;
-  scroll-behavior: auto !important;
-  outline: none;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(167, 139, 250, 0.55) rgba(255, 255, 255, 0.04);
-}
-
-.imgmojo-tp-scroll::-webkit-scrollbar {
-  width: 7px;
-}
-
-.imgmojo-tp-scroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.imgmojo-tp-scroll::-webkit-scrollbar-thumb {
-  background: rgba(167, 139, 250, 0.55);
-  border-radius: 999px;
-}
-
-.imgmojo-tp-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(196, 181, 253, 0.8);
+  background: linear-gradient(0deg, rgba(13, 16, 29, 0.94), transparent);
 }
 
 .imgmojo-tp-text {
@@ -968,8 +976,7 @@ const TELEPROMPTER_OVERLAY_CSS = `
 }
 
 .imgmojo-tp-spacer {
-  height: 80%;
-  min-height: 120px;
+  height: 140px;
   pointer-events: none;
 }
 
@@ -1051,30 +1058,64 @@ function ensureDocumentStyles(targetDoc) {
   }
 }
 
-// Memoized script body so toolbar/timer updates never re-diff large text blocks
+// Isolated status badge so 1-second recording ticks NEVER re-render TeleprompterDisplay
+const TeleprompterStatusBadge = memo(function TeleprompterStatusBadge({
+  mode,
+  isHoverPaused,
+  pausedMidScript,
+}) {
+  const recorderStatus = useRecorderStatus()
+  let className = ''
+  let label = mode === 'pip' ? 'All Tabs' : mode === 'popup' ? 'Floating' : 'Teleprompter'
+
+  if (recorderStatus.countdown !== null) {
+    className = 'countdown'
+    label = `Starting ${recorderStatus.countdown}s`
+  } else if (recorderStatus.recording && recorderStatus.paused) {
+    className = 'paused'
+    label = `Paused · ${recorderStatus.timeLabel}`
+  } else if (recorderStatus.recording) {
+    className = 'rec'
+    label = `REC · ${recorderStatus.timeLabel}`
+  } else if (isHoverPaused) {
+    className = 'hover-hold'
+    label = 'Hover Hold'
+  } else if (pausedMidScript) {
+    className = 'paused'
+    label = 'Paused'
+  }
+
+  return (
+    <span className={`imgmojo-tp-badge ${className}`}>
+      <span className="imgmojo-tp-dot" />
+      {label}
+    </span>
+  )
+})
+
 const TeleprompterScriptBody = memo(function TeleprompterScriptBody({
   text,
   fontSize,
   mirror,
-  contentRef,
+  spacerHeight,
 }) {
   if (!text.trim()) {
     return (
-      <p className="imgmojo-tp-empty" ref={contentRef}>
+      <p className="imgmojo-tp-empty">
         Add your topic script in the Recorder Teleprompter settings (or click Edit above) to display it here.
       </p>
     )
   }
   return (
-    <div ref={contentRef}>
+    <>
       <p
         className={`imgmojo-tp-text ${mirror ? 'mirrored' : ''}`}
         style={{ fontSize: `${fontSize}px` }}
       >
         {text}
       </p>
-      <div className="imgmojo-tp-spacer" aria-hidden="true" />
-    </div>
+      <div className="imgmojo-tp-spacer" style={{ height: `${spacerHeight}px` }} aria-hidden="true" />
+    </>
   )
 })
 
@@ -1090,22 +1131,26 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
   )
 
   const shellRef = useRef(null)
-  const scrollRef = useRef(null)
-  const contentRef = useRef(null)
+  const viewportRef = useRef(null)
+  const trackRef = useRef(null)
   const stageElRef = useRef(null)
   const scrubberRef = useRef(null)
   const pctLabelRef = useRef(null)
+  const railRef = useRef(null)
+  const thumbRef = useRef(null)
 
-  // Hot-loop refs: zero layout reads and zero React state updates per frame
-  const maxScrollRef = useRef(0)
-  const floatPosRef = useRef(0)
-  const lastWrittenPosRef = useRef(0)
-  const lastAutoScrollTsRef = useRef(0)
-  const lastDisplayedPctRef = useRef(Math.round(sharedScrollRatio * 100))
+  // Hot-loop refs: true GPU translate3d sub-pixel positioning (0 reflows, 0 scroll events, 0 React re-renders)
+  const posRef = useRef(0)
+  const maxOffsetRef = useRef(0)
+  const railTravelRef = useRef(0)
+  const lastDisplayedPctRef = useRef(-1)
   const hoveringTextRef = useRef(false)
   const activePointerCleanupRef = useRef(null)
+  const touchStartYRef = useRef(null)
   const speedRef = useRef(state.speed)
   speedRef.current = state.speed
+  const scrollingRef = useRef(state.scrolling)
+  scrollingRef.current = state.scrolling
 
   const {
     text,
@@ -1116,7 +1161,6 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     scrolling,
     collapsed,
     resetToken,
-    recorderStatus,
     posX,
     posY,
     boxWidth,
@@ -1125,7 +1169,56 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
 
   const isWindowMode = mode === 'pip' || mode === 'popup'
 
-  // Cleanup any in-flight drag/resize listeners if unmounted mid-interaction
+  // Apply GPU translate3d position & sync scrubber/rail thumb directly via DOM refs
+  const applyPositionDOM = (nextPos, maxOffset) => {
+    const clamped = maxOffset > 0 ? clampNumber(nextPos, 0, maxOffset, 0) : 0
+    posRef.current = clamped
+
+    if (trackRef.current) {
+      trackRef.current.style.transform = `translate3d(0, ${(-clamped).toFixed(2)}px, 0)`
+    }
+
+    const ratio = maxOffset > 0 ? clamped / maxOffset : 0
+    sharedScrollRatio = ratio
+
+    if (thumbRef.current && railTravelRef.current > 0) {
+      const thumbY = ratio * railTravelRef.current
+      thumbRef.current.style.transform = `translate3d(0, ${thumbY.toFixed(1)}px, 0)`
+    }
+
+    const pct = Math.round(ratio * 100)
+    if (pct !== lastDisplayedPctRef.current) {
+      lastDisplayedPctRef.current = pct
+      if (scrubberRef.current) scrubberRef.current.value = String(pct)
+      if (pctLabelRef.current) pctLabelRef.current.textContent = `${pct}%`
+    }
+  }
+
+  const measureGeometry = () => {
+    const viewport = viewportRef.current
+    const track = trackRef.current
+    if (!viewport || !track) {
+      maxOffsetRef.current = 0
+      railTravelRef.current = 0
+      return 0
+    }
+    const viewportH = viewport.clientHeight
+    const trackH = track.scrollHeight
+    const nextMax = Math.max(0, trackH - viewportH)
+    maxOffsetRef.current = nextMax
+
+    if (railRef.current && thumbRef.current) {
+      const railH = railRef.current.clientHeight
+      const thumbH =
+        trackH > 0 ? clampNumber(Math.round((viewportH / trackH) * railH), 22, Math.max(22, railH)) : railH
+      thumbRef.current.style.height = `${thumbH}px`
+      railTravelRef.current = Math.max(0, railH - thumbH)
+    }
+
+    return nextMax
+  }
+
+  // Cleanup any in-flight drag/resize listeners on unmount
   useEffect(() => {
     return () => {
       if (activePointerCleanupRef.current) {
@@ -1135,7 +1228,7 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     }
   }, [])
 
-  // Keep editable speed input synced with store speed
+  // Keep editable speed box synced with store speed
   useEffect(() => {
     setSpeedDraft(String(speed))
   }, [speed])
@@ -1151,58 +1244,97 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     updateTeleprompter({ speed: nextSpeed })
   }
 
-  // Update scrubber & percentage directly on DOM refs (0 React re-renders during 60fps scrolling!)
-  const updateProgressDOM = (scrollTopVal, maxScrollVal) => {
-    const ratio = maxScrollVal > 0 ? clampNumber(scrollTopVal / maxScrollVal, 0, 1, 0) : 0
-    sharedScrollRatio = ratio
-    const pct = Math.round(ratio * 100)
-    if (pct !== lastDisplayedPctRef.current) {
-      lastDisplayedPctRef.current = pct
-      if (scrubberRef.current) scrubberRef.current.value = String(pct)
-      if (pctLabelRef.current) pctLabelRef.current.textContent = `${pct}%`
-    }
-  }
-
-  const measureMaxScroll = () => {
-    const el = scrollRef.current
-    if (!el) {
-      maxScrollRef.current = 0
-      return 0
-    }
-    const nextMax = Math.max(0, el.scrollHeight - el.clientHeight)
-    maxScrollRef.current = nextMax
-    return nextMax
-  }
-
-  // Observe layout size changes (text edits, font size, container resize) so the 60fps loop never reads layout
+  // Measure geometry synchronously & via ResizeObserver whenever content/size changes
   useLayoutEffect(() => {
     if (editing || (!isWindowMode && collapsed)) return
-    const el = scrollRef.current
-    if (!el) return
+    const viewport = viewportRef.current
+    const track = trackRef.current
+    if (!viewport || !track) return
 
-    const maxScroll = measureMaxScroll()
-    const target = clampNumber(sharedScrollRatio * maxScroll, 0, maxScroll, 0)
-    el.scrollTop = target
-    floatPosRef.current = target
-    lastWrittenPosRef.current = target
-    lastAutoScrollTsRef.current = Date.now()
-    lastDisplayedPctRef.current = -1
-    updateProgressDOM(target, maxScroll)
+    const syncLayout = () => {
+      const nextMax = measureGeometry()
+      const target = clampNumber(sharedScrollRatio * nextMax, 0, nextMax, 0)
+      lastDisplayedPctRef.current = -1
+      applyPositionDOM(target, nextMax)
+    }
+
+    syncLayout()
 
     const win = hostWindow || window
     const RO = win.ResizeObserver || window.ResizeObserver
-    if (typeof RO !== 'function') return
+    let observer = null
+    if (typeof RO === 'function') {
+      observer = new RO(() => {
+        const prevMax = maxOffsetRef.current
+        const nextMax = measureGeometry()
+        if (nextMax !== prevMax) {
+          const target = scrollingRef.current
+            ? clampNumber(posRef.current, 0, nextMax, 0)
+            : clampNumber(sharedScrollRatio * nextMax, 0, nextMax, 0)
+          applyPositionDOM(target, nextMax)
+        }
+      })
+      observer.observe(viewport)
+      observer.observe(track)
+    }
 
-    const observer = new RO(() => {
-      measureMaxScroll()
-    })
-    observer.observe(el)
-    if (contentRef.current) observer.observe(contentRef.current)
+    let cancelled = false
+    if (win.document?.fonts?.ready) {
+      void win.document.fonts.ready.then(() => {
+        if (!cancelled) syncLayout()
+      })
+    }
 
-    return () => observer.disconnect()
+    return () => {
+      cancelled = true
+      if (observer) observer.disconnect()
+    }
   }, [mode, editing, collapsed, text, fontSize, stageHeight, boxWidth, hostWindow, isWindowMode])
 
-  // Sync Resume vs Play label when scrolling state transitions
+  // Bulletproof hover-leave safety: clear hover-hold if pointer leaves document or window blurs
+  useEffect(() => {
+    const win = hostWindow || window
+    const doc = win.document
+    const clearHover = () => {
+      if (hoveringTextRef.current) {
+        hoveringTextRef.current = false
+        setHoveringText(false)
+      }
+    }
+    win.addEventListener('blur', clearHover)
+    doc?.addEventListener('mouseleave', clearHover)
+    doc?.addEventListener('visibilitychange', clearHover)
+    return () => {
+      win.removeEventListener('blur', clearHover)
+      doc?.removeEventListener('mouseleave', clearHover)
+      doc?.removeEventListener('visibilitychange', clearHover)
+    }
+  }, [hostWindow])
+
+  // Non-passive wheel listener on viewport for silky manual scrolling without scrolling background page
+  useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport || editing || (!isWindowMode && collapsed)) return
+    const onWheel = (event) => {
+      event.preventDefault()
+      const maxOffset = maxOffsetRef.current || measureGeometry()
+      if (maxOffset <= 0) return
+      const delta =
+        event.deltaMode === 1
+          ? event.deltaY * 28
+          : event.deltaMode === 2
+          ? event.deltaY * viewport.clientHeight
+          : event.deltaY
+      applyPositionDOM(posRef.current + delta, maxOffset)
+      if (!scrollingRef.current) {
+        setPausedMidScript(sharedScrollRatio > 0.005 && sharedScrollRatio < 0.995)
+      }
+    }
+    viewport.addEventListener('wheel', onWheel, { passive: false })
+    return () => viewport.removeEventListener('wheel', onWheel)
+  }, [editing, collapsed, isWindowMode])
+
+  // Sync Play / Resume state cleanly
   useEffect(() => {
     if (scrolling) {
       setPausedMidScript(false)
@@ -1215,16 +1347,10 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
 
   // Explicit Reset to Top
   useEffect(() => {
-    const el = scrollRef.current
     sharedScrollRatio = 0
     setPausedMidScript(false)
-    if (!el) return
-    el.scrollTop = 0
-    floatPosRef.current = 0
-    lastWrittenPosRef.current = 0
-    lastAutoScrollTsRef.current = Date.now()
     lastDisplayedPctRef.current = -1
-    updateProgressDOM(0, measureMaxScroll())
+    applyPositionDOM(0, measureGeometry())
   }, [resetToken])
 
   // Keep dragged overlay inside viewport bounds on resize
@@ -1246,88 +1372,68 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     return () => window.removeEventListener('resize', handleViewportResize)
   }, [isWindowMode, posX, posY])
 
-  // Zero-reflow, zero-re-render auto-scroll engine
+  // Silky 60/120/144fps GPU translate3d playback engine with microsecond win.performance clock
   useEffect(() => {
     if (!scrolling || editing || (!isWindowMode && collapsed)) return
-    const el = scrollRef.current
-    if (!el) return
 
-    const initialMax = measureMaxScroll()
-    if (initialMax > 2 && el.scrollTop >= initialMax - 3) {
-      el.scrollTop = 0
-      floatPosRef.current = 0
-      lastWrittenPosRef.current = 0
+    const initialMax = measureGeometry()
+    if (initialMax > 2 && posRef.current >= initialMax - 2) {
       sharedScrollRatio = 0
       lastDisplayedPctRef.current = -1
-      updateProgressDOM(0, initialMax)
-    } else {
-      floatPosRef.current = el.scrollTop
-      lastWrittenPosRef.current = el.scrollTop
+      applyPositionDOM(0, initialMax)
     }
 
     const win = hostWindow || window
+    const getNow = () =>
+      typeof win.performance?.now === 'function' ? win.performance.now() : Date.now()
+
     let rafId = 0
     let watchdogId = 0
     let active = true
-    let lastTs = Date.now()
+    let lastTs = getNow()
     let lastRafTs = lastTs
-    let wasHovered = hoveringTextRef.current
 
-    const advance = () => {
+    const step = (now) => {
       if (!active) return
-      const node = scrollRef.current
-      if (!node) return
-      const now = Date.now()
 
       if (hoveringTextRef.current) {
-        wasHovered = true
-        lastTs = now
-        return
-      }
-      if (wasHovered) {
-        wasHovered = false
-        const currentPos = node.scrollTop
-        floatPosRef.current = currentPos
-        lastWrittenPosRef.current = currentPos
         lastTs = now
         return
       }
 
-      const dt = Math.min(0.1, Math.max(0, (now - lastTs) / 1000))
+      // Clamp dt to 50ms max so brief GC/focus pauses never cause a sudden jump
+      const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000))
       lastTs = now
       if (dt <= 0) return
 
       const currentSpeed = speedRef.current
       if (currentSpeed <= 0) return
 
-      const maxScroll = maxScrollRef.current
-      if (maxScroll <= 2) return
+      const maxOffset = maxOffsetRef.current
+      if (maxOffset <= 1) return
 
       const pxPerSec = 6 + currentSpeed * 2.14
-      const nextPos = Math.min(maxScroll, floatPosRef.current + pxPerSec * dt)
-      floatPosRef.current = nextPos
-      lastWrittenPosRef.current = nextPos
-      lastAutoScrollTsRef.current = now
+      const nextPos = posRef.current + pxPerSec * dt
 
-      // Single write-only DOM operation (no forced synchronous layout read!)
-      node.scrollTop = nextPos
-      updateProgressDOM(nextPos, maxScroll)
-
-      if (nextPos >= maxScroll - 0.5) {
-        // Re-check actual maxScroll once at end before halting
-        const confirmedMax = measureMaxScroll()
-        if (nextPos >= confirmedMax - 0.5) {
-          sharedScrollRatio = 1
-          updateProgressDOM(confirmedMax, confirmedMax)
+      if (nextPos >= maxOffset - 0.25) {
+        const confirmedMax = measureGeometry()
+        if (nextPos >= confirmedMax - 0.25) {
+          applyPositionDOM(confirmedMax, confirmedMax)
           updateTeleprompter({ scrolling: false }, { persist: false })
+          return
         }
+        applyPositionDOM(nextPos, confirmedMax)
+        return
       }
+
+      applyPositionDOM(nextPos, maxOffset)
     }
 
-    const loop = () => {
+    const loop = (rafTs) => {
       if (!active) return
-      lastRafTs = Date.now()
-      advance()
+      const now = typeof rafTs === 'number' && Number.isFinite(rafTs) ? rafTs : getNow()
+      lastRafTs = now
+      step(now)
       if (active && typeof win.requestAnimationFrame === 'function') {
         rafId = win.requestAnimationFrame(loop)
       }
@@ -1337,14 +1443,15 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
       rafId = win.requestAnimationFrame(loop)
     }
 
-    // Lightweight background fallback only ticks if rAF is suspended (> 120ms gap)
+    // Background fallback only runs if rAF has stalled > 100ms (e.g. minimized/occluded tab)
     if (typeof win.setInterval === 'function') {
       watchdogId = win.setInterval(() => {
         if (!active) return
-        if (Date.now() - lastRafTs >= 120) {
-          advance()
+        const now = getNow()
+        if (now - lastRafTs >= 100) {
+          step(now)
         }
-      }, 100)
+      }, 64)
     }
 
     return () => {
@@ -1358,35 +1465,10 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     }
   }, [scrolling, editing, collapsed, isWindowMode, hostWindow])
 
-  const handleManualScroll = () => {
-    const el = scrollRef.current
-    if (!el) return
-    const current = el.scrollTop
-    // Ignore our own recent programmatic writes; only sync genuine user wheel/scrollbar moves
-    if (
-      Date.now() - lastAutoScrollTsRef.current < 50 &&
-      Math.abs(current - lastWrittenPosRef.current) <= 4
-    ) {
-      return
-    }
-    floatPosRef.current = current
-    lastWrittenPosRef.current = current
-    updateProgressDOM(current, maxScrollRef.current || measureMaxScroll())
-    if (!scrolling) {
-      setPausedMidScript(sharedScrollRatio > 0.005 && sharedScrollRatio < 0.995)
-    }
-  }
-
   const jumpScrollBy = (deltaPx) => {
-    const el = scrollRef.current
-    if (!el) return
-    const maxScroll = measureMaxScroll()
-    const nextPos = clampNumber(el.scrollTop + deltaPx, 0, maxScroll, 0)
-    floatPosRef.current = nextPos
-    lastWrittenPosRef.current = nextPos
-    lastAutoScrollTsRef.current = Date.now()
-    el.scrollTop = nextPos
-    updateProgressDOM(nextPos, maxScroll)
+    const maxOffset = measureGeometry()
+    if (maxOffset <= 0) return
+    applyPositionDOM(posRef.current + deltaPx, maxOffset)
     if (!scrolling) {
       setPausedMidScript(sharedScrollRatio > 0.005 && sharedScrollRatio < 0.995)
     }
@@ -1394,17 +1476,10 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
 
   const handleScrub = (event) => {
     const pct = clampNumber(Number(event.target.value), 0, 100, 0)
-    sharedScrollRatio = pct / 100
+    const maxOffset = measureGeometry()
     lastDisplayedPctRef.current = pct
     if (pctLabelRef.current) pctLabelRef.current.textContent = `${pct}%`
-    const el = scrollRef.current
-    if (!el) return
-    const maxScroll = measureMaxScroll()
-    const nextPos = (pct / 100) * maxScroll
-    floatPosRef.current = nextPos
-    lastWrittenPosRef.current = nextPos
-    lastAutoScrollTsRef.current = Date.now()
-    el.scrollTop = nextPos
+    applyPositionDOM((pct / 100) * maxOffset, maxOffset)
     if (!scrolling) {
       setPausedMidScript(pct > 0 && pct < 100)
     }
@@ -1415,6 +1490,8 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     if (tag === 'TEXTAREA' || tag === 'INPUT') return
     if (event.code === 'Space') {
       event.preventDefault()
+      hoveringTextRef.current = false
+      setHoveringText(false)
       toggleTeleprompterScroll()
     } else if (event.key === 'r' || event.key === 'R') {
       resetTeleprompterScroll()
@@ -1546,7 +1623,7 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     let latestHeight = startHeight
 
     const onMove = (moveEvent) => {
-      latestHeight = clampNumber(startHeight + (moveEvent.clientY - startY), 96, 480, 172)
+      latestHeight = clampNumber(startHeight + (moveEvent.clientY - startY), 96, 480, 176)
       if (stageElRef.current) {
         stageElRef.current.style.height = `${latestHeight}px`
       }
@@ -1607,29 +1684,6 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
   }
 
   const isHoverPaused = scrolling && hoveringText && !editing
-
-  const statusBadge = (() => {
-    if (recorderStatus.countdown !== null) {
-      return { className: 'countdown', label: `Starting ${recorderStatus.countdown}s` }
-    }
-    if (recorderStatus.recording && recorderStatus.paused) {
-      return { className: 'paused', label: `Paused · ${recorderStatus.timeLabel}` }
-    }
-    if (recorderStatus.recording) {
-      return { className: 'rec', label: `REC · ${recorderStatus.timeLabel}` }
-    }
-    if (isHoverPaused) {
-      return { className: 'hover-hold', label: 'Hover Hold' }
-    }
-    if (pausedMidScript) {
-      return { className: 'paused', label: 'Paused' }
-    }
-    return {
-      className: '',
-      label: mode === 'pip' ? 'All Tabs' : mode === 'popup' ? 'Floating' : 'Teleprompter',
-    }
-  })()
-
   const shellStyle = isWindowMode
     ? { '--tp-opacity': opacity }
     : {
@@ -1643,6 +1697,7 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
   const stepPixels = Math.max(60, Math.round(fontSize * 3))
   const playButtonLabel = scrolling ? 'Pause' : pausedMidScript ? 'Resume' : 'Play'
   const initialPct = Math.round(sharedScrollRatio * 100)
+  const spacerHeight = Math.max(120, Math.round(stageHeight * 0.78))
 
   return (
     <div
@@ -1673,10 +1728,11 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
           <span className="imgmojo-tp-grip" aria-hidden="true">
             <GripVertical size={14} />
           </span>
-          <span className={`imgmojo-tp-badge ${statusBadge.className}`}>
-            <span className="imgmojo-tp-dot" />
-            {statusBadge.label}
-          </span>
+          <TeleprompterStatusBadge
+            mode={mode}
+            isHoverPaused={isHoverPaused}
+            pausedMidScript={pausedMidScript}
+          />
         </div>
 
         <div className="imgmojo-tp-controls">
@@ -1685,6 +1741,8 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
             className={`imgmojo-tp-btn ${scrolling ? 'active' : 'primary'}`}
             onClick={() => {
               setEditing(false)
+              hoveringTextRef.current = false
+              setHoveringText(false)
               toggleTeleprompterScroll()
             }}
             title={
@@ -1985,16 +2043,38 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
                 <div className="imgmojo-tp-eyeline" aria-hidden="true" />
                 <div className="imgmojo-tp-fade-top" aria-hidden="true" />
                 <div
-                  className="imgmojo-tp-scroll"
-                  ref={scrollRef}
-                  onScroll={handleManualScroll}
+                  className="imgmojo-tp-viewport"
+                  ref={viewportRef}
+                  onTouchStart={(event) => {
+                    if (event.touches.length === 1) {
+                      touchStartYRef.current = event.touches[0].clientY
+                    }
+                  }}
+                  onTouchMove={(event) => {
+                    if (event.touches.length !== 1 || touchStartYRef.current === null) return
+                    const currentY = event.touches[0].clientY
+                    const deltaY = touchStartYRef.current - currentY
+                    touchStartYRef.current = currentY
+                    const maxOffset = maxOffsetRef.current || measureGeometry()
+                    if (maxOffset > 0) {
+                      applyPositionDOM(posRef.current + deltaY, maxOffset)
+                    }
+                  }}
+                  onTouchEnd={() => {
+                    touchStartYRef.current = null
+                  }}
                 >
-                  <TeleprompterScriptBody
-                    text={text}
-                    fontSize={fontSize}
-                    mirror={mirror}
-                    contentRef={contentRef}
-                  />
+                  <div className="imgmojo-tp-track" ref={trackRef}>
+                    <TeleprompterScriptBody
+                      text={text}
+                      fontSize={fontSize}
+                      mirror={mirror}
+                      spacerHeight={spacerHeight}
+                    />
+                  </div>
+                </div>
+                <div className="imgmojo-tp-rail" ref={railRef} aria-hidden="true">
+                  <div className="imgmojo-tp-thumb" ref={thumbRef} />
                 </div>
                 <div className="imgmojo-tp-fade-bottom" aria-hidden="true" />
               </>
@@ -2042,8 +2122,6 @@ function syncOverlayHost() {
   if (typeof document === 'undefined') return
   const runtime = getRuntime()
 
-  // Strict single-instance guarantee: NEVER render an in-page overlay if any floating window
-  // (PiP, popup, pending PiP open, or another tab's Always-on-Top PiP) is active.
   const shouldShowOverlay =
     storeState.enabled &&
     storeState.visibleOnPage &&
@@ -2062,7 +2140,6 @@ function syncOverlayHost() {
     ) {
       return
     }
-    // Remove any stale/duplicate host nodes (e.g. from HMR) before mounting a clean single instance
     unmountOverlayHost()
     ensureDocumentStyles(document)
     const hostEl = document.createElement('div')
@@ -2118,8 +2195,8 @@ function cleanupFloatingWindow({ disableTeleprompter = false } = {}) {
   broadcastFloatingOwner(null)
 
   const isCapturingNonCamera =
-    (storeState.recorderStatus.recording || storeState.recorderStatus.countdown !== null) &&
-    !storeState.recorderStatus.cameraOnly
+    (recorderStatusState.recording || recorderStatusState.countdown !== null) &&
+    !recorderStatusState.cameraOnly
 
   setStoreState(
     {
@@ -2153,7 +2230,6 @@ function requestPiPWithTimeout(options, timeoutMs = 600) {
           settled = true
           resolve(win || null)
         } else if (win && !win.closed) {
-          // Timed out and already fell back to in-page overlay -> close late PiP window so only 1 exists!
           try {
             win.close()
           } catch {
@@ -2175,10 +2251,8 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
   if (typeof window === 'undefined') return false
   const runtime = getRuntime()
 
-  // Prevent concurrent double-open race
   if (runtime.openingFloating) return false
 
-  // Reuse existing floating window if already open
   const existingWin =
     (runtime.floatingWindow && !runtime.floatingWindow.closed && runtime.floatingWindow) ||
     getActivePiPWindow()
@@ -2198,7 +2272,6 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
     return true
   }
 
-  // Close any stale/orphaned floating window & remove in-page overlay BEFORE opening new floating window
   runtime.generation += 1
   const myGeneration = runtime.generation
   runtime.openingFloating = true
@@ -2223,7 +2296,7 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
   setStoreState({ floatingError: '', enabled: true })
 
   const width = Math.min(780, Math.max(520, Math.round((window.screen?.availWidth || 1280) * 0.56)))
-  const height = 236
+  const height = 240
   const left = Math.max(
     0,
     Math.round((window.screen?.availLeft || 0) + ((window.screen?.availWidth || 1280) - width) / 2)
@@ -2263,8 +2336,6 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
     }
   }
 
-  // If user toggled Teleprompter OFF or started another action while requestWindow was awaiting,
-  // immediately close the late window so no orphan or duplicate teleprompter ever appears.
   if (myGeneration !== runtime.generation || !storeState.enabled) {
     if (targetWin && !targetWin.closed) {
       try {
@@ -2333,8 +2404,8 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
       runtime.floatingWindow = null
       broadcastFloatingOwner(null)
       const isCapturingNonCamera =
-        (storeState.recorderStatus.recording || storeState.recorderStatus.countdown !== null) &&
-        !storeState.recorderStatus.cameraOnly
+        (recorderStatusState.recording || recorderStatusState.countdown !== null) &&
+        !recorderStatusState.cameraOnly
       setStoreState(
         {
           floatingMode: 'none',
@@ -2359,7 +2430,6 @@ if (typeof window !== 'undefined') {
   window.setTimeout(() => {
     const activePip = getActivePiPWindow()
     if (activePip) {
-      // Re-sync state if a PiP window already survived an HMR reload
       unmountOverlayHost()
       setStoreState({ floatingMode: 'pip' }, { persist: false })
     } else {
@@ -2376,6 +2446,7 @@ if (import.meta.hot) {
 
 export function TeleprompterSettingsPanel({ cameraOnly, recording }) {
   const tp = useTeleprompterState()
+  const recorderStatus = useRecorderStatus()
   const [speedInput, setSpeedInput] = useState(String(tp.speed))
 
   useEffect(() => {
@@ -2404,8 +2475,8 @@ export function TeleprompterSettingsPanel({ cameraOnly, recording }) {
   const pipAvailable = supportsDocumentPiP()
   const isMonitorCapture =
     !cameraOnly &&
-    (tp.recorderStatus.recording || tp.recorderStatus.countdown !== null) &&
-    tp.recorderStatus.displaySurface === 'monitor'
+    (recorderStatus.recording || recorderStatus.countdown !== null) &&
+    recorderStatus.displaySurface === 'monitor'
 
   return (
     <div className={`sr-tp-card ${tp.enabled ? 'is-enabled' : ''}`}>
@@ -2426,9 +2497,6 @@ export function TeleprompterSettingsPanel({ cameraOnly, recording }) {
           onChange={(event) => {
             const nextEnabled = event.target.checked
             if (nextEnabled) {
-              // Always open ONLY ONE teleprompter:
-              // Open the draggable on-page teleprompter immediately (users can pop it out into
-              // the single Always-on-Top PiP window anytime with 1 click on "All Tabs" / "Float Over All Tabs").
               const runtime = getRuntime()
               runtime.generation += 1
               runtime.openingFloating = false

@@ -44,26 +44,41 @@ function videoReady(video) {
   })
 }
 
-function paintWatermark(context, canvas, text) {
-  const bar = Math.max(30, Math.round(canvas.height / 16))
-  const pad = Math.max(12, Math.round(canvas.height / 34))
-  const mark = (label, y) => {
-    context.save()
-    context.font = `700 ${Math.max(14, Math.round(canvas.height / 24))}px system-ui, -apple-system, Segoe UI, sans-serif`
-    context.textBaseline = 'middle'
-    const labelWidth = context.measureText(label).width
-    context.globalAlpha = 0.4
-    context.fillStyle = '#0b0f0d'
-    context.beginPath()
-    context.roundRect((canvas.width - labelWidth - bar * 1.5) / 2, y, labelWidth + bar * 1.5, bar, bar * 0.45)
-    context.fill()
-    context.globalAlpha = 0.92
-    context.fillStyle = '#ffffff'
-    context.fillText(label, (canvas.width - labelWidth) / 2, y + bar / 2)
-    context.restore()
+function createWatermarkStamps(width, height, text) {
+  const bar = Math.max(30, Math.round(height / 16))
+  const pad = Math.max(12, Math.round(height / 34))
+  const fontSize = Math.max(14, Math.round(height / 24))
+  const font = `700 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`
+
+  const buildPill = (label, y) => {
+    const stamp = document.createElement('canvas')
+    const measureCtx = stamp.getContext('2d')
+    if (!measureCtx) return null
+    measureCtx.font = font
+    const labelWidth = measureCtx.measureText(label).width
+    const pillW = Math.ceil(labelWidth + bar * 1.5)
+    const pillH = Math.ceil(bar)
+    stamp.width = pillW
+    stamp.height = pillH
+    const ctx = stamp.getContext('2d')
+    if (!ctx) return null
+    ctx.font = font
+    ctx.textBaseline = 'middle'
+    ctx.globalAlpha = 0.4
+    ctx.fillStyle = '#0b0f0d'
+    ctx.beginPath()
+    ctx.roundRect(0, 0, pillW, pillH, bar * 0.45)
+    ctx.fill()
+    ctx.globalAlpha = 0.92
+    ctx.fillStyle = '#ffffff'
+    ctx.fillText(label, (pillW - labelWidth) / 2, pillH / 2)
+    return { canvas: stamp, x: Math.round((width - pillW) / 2), y }
   }
-  mark(text, pad)
-  mark(`${text} · free version`, canvas.height - pad - bar)
+
+  return [
+    buildPill(text, pad),
+    buildPill(`${text} · free version`, height - pad - bar),
+  ].filter(Boolean)
 }
 
 let audioCtx = null
@@ -140,6 +155,7 @@ function playStartChime() {
 
 let originalTitle = ''
 let originalFavicon = ''
+let lastFaviconStatus = ''
 
 function setTabStatus(status, { count, timeLabel, title } = {}) {
   if (typeof document === 'undefined') return
@@ -162,32 +178,44 @@ function setTabStatus(status, { count, timeLabel, title } = {}) {
 
   if (status === 'countdown') {
     document.title = `⏳ (${count}s) Starting... | ${cleanTitle}`
-    try {
-      link.type = 'image/svg+xml'
-      link.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="%23f59e0b"/><text x="16" y="21" font-size="16" font-weight="bold" text-anchor="middle" fill="white">⏱</text></svg>'
-    } catch {
-      // Ignore favicon error
+    if (lastFaviconStatus !== 'countdown') {
+      lastFaviconStatus = 'countdown'
+      try {
+        link.type = 'image/svg+xml'
+        link.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="%23f59e0b"/><text x="16" y="21" font-size="16" font-weight="bold" text-anchor="middle" fill="white">⏱</text></svg>'
+      } catch {
+        // Ignore favicon error
+      }
     }
   } else if (status === 'recording') {
     document.title = `🔴 [REC ${timeLabel}] ${cleanTitle}`
-    try {
-      link.type = 'image/svg+xml'
-      link.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="%23ef4444"/><circle cx="16" cy="16" r="6" fill="white"/></svg>'
-    } catch {
-      // Ignore favicon error
+    if (lastFaviconStatus !== 'recording') {
+      lastFaviconStatus = 'recording'
+      try {
+        link.type = 'image/svg+xml'
+        link.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="%23ef4444"/><circle cx="16" cy="16" r="6" fill="white"/></svg>'
+      } catch {
+        // Ignore favicon error
+      }
     }
   } else if (status === 'paused') {
     document.title = `⏸️ [PAUSED ${timeLabel}] ${cleanTitle}`
-    try {
-      link.type = 'image/svg+xml'
-      link.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="%23f97316"/><rect x="11" y="9" width="3" height="14" fill="white"/><rect x="18" y="9" width="3" height="14" fill="white"/></svg>'
-    } catch {
-      // Ignore favicon error
+    if (lastFaviconStatus !== 'paused') {
+      lastFaviconStatus = 'paused'
+      try {
+        link.type = 'image/svg+xml'
+        link.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="%23f97316"/><rect x="11" y="9" width="3" height="14" fill="white"/><rect x="18" y="9" width="3" height="14" fill="white"/></svg>'
+      } catch {
+        // Ignore favicon error
+      }
     }
   } else {
     document.title = originalTitle
-    if (originalFavicon) {
-      link.href = originalFavicon
+    if (lastFaviconStatus !== 'idle') {
+      lastFaviconStatus = 'idle'
+      if (originalFavicon) {
+        link.href = originalFavicon
+      }
     }
   }
 }
@@ -336,9 +364,12 @@ export function ScreenRecorder() {
         const canvas = document.createElement('canvas')
         canvas.width = displayVideo.videoWidth || 1280
         canvas.height = displayVideo.videoHeight || 720
-        const context = canvas.getContext('2d')
+        const context = canvas.getContext('2d', { alpha: false })
         if (!context || !canvas.captureStream)
           throw new Error('This browser cannot composite the recording. Try another browser.')
+        const watermarkStamps = !watermarkFree
+          ? createWatermarkStamps(canvas.width, canvas.height, watermarkText)
+          : []
         const paint = () => {
           const now = performance.now()
           if (now - lastPaint < 16) return
@@ -357,7 +388,10 @@ export function ScreenRecorder() {
               context.drawImage(cameraVideo, x, y, diameter, diameter)
               context.restore()
             }
-            if (!watermarkFree) paintWatermark(context, canvas, watermarkText)
+            for (let i = 0; i < watermarkStamps.length; i += 1) {
+              const stamp = watermarkStamps[i]
+              context.drawImage(stamp.canvas, stamp.x, stamp.y)
+            }
           } catch {
             /* an interrupted or resized capture surface should cost a frame, not the whole recording */
           }
@@ -381,6 +415,10 @@ export function ScreenRecorder() {
           displayVideo.srcObject = null
           cameraVideo.pause()
           cameraVideo.srcObject = null
+          for (let i = 0; i < watermarkStamps.length; i += 1) {
+            watermarkStamps[i].canvas.width = 0
+            watermarkStamps[i].canvas.height = 0
+          }
           canvas.width = 0
           canvas.height = 0
         }
