@@ -177,6 +177,409 @@
   height: 100% !important;
 }
 
+.sr-app-wrapper .recorder-settings,
+.recorder-fullscreen-body .recorder-settings {
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: #d6c8f5 transparent;
+}
+
+/* ==========================================================================
+   TELEPROMPTER SETTINGS CARD (Inside Recorder Settings Sidebar)
+   ========================================================================== */
+.sr-tp-card {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid #e4ddf4;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(76, 42, 154, 0.06);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.sr-tp-card.is-enabled {
+  border-color: #c4b5fd;
+  background: linear-gradient(180deg, #ffffff 0%, #faf7ff 100%);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.12);
+}
+
+.sr-tp-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  margin: 0;
+}
+
+.sr-tp-toggle-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.sr-tp-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #f1eafe;
+  color: #7c3aed;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sr-tp-card.is-enabled .sr-tp-icon {
+  background: linear-gradient(135deg, #7c3aed, #6366f1);
+  color: #ffffff;
+}
+
+.sr-tp-toggle-title strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #18123a;
+  line-height: 1.2;
+}
+
+.sr-tp-toggle-title small {
+  display: block;
+  font-size: 11px;
+  color: #6b6590;
+  line-height: 1.3;
+  margin-top: 1px;
+}
+
+.sr-tp-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background-color: #ddd6ee;
+  background-image: radial-gradient(circle, #ffffff 0 8.5px, transparent 9.5px);
+  background-size: 20px 20px;
+  background-position: 2px center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  transition: background-position 0.18s ease, background-color 0.18s ease;
+}
+
+.sr-tp-switch:checked {
+  background-color: #7c3aed;
+  background-position: 22px center;
+}
+
+.sr-tp-switch:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+.sr-tp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 8px;
+  border-top: 1px solid #ede7f8;
+}
+
+.sr-tp-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sr-tp-field-head label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #4b4470;
+  margin: 0;
+}
+
+.sr-tp-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #6b6590;
+  font-weight: 600;
+}
+
+.sr-tp-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #e4ddf4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #6b6590;
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.sr-tp-clear-btn:hover {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.sr-tp-textarea {
+  width: 100%;
+  min-height: 82px;
+  max-height: 180px;
+  padding: 9px 11px;
+  border: 1px solid #dfd6f3;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #18123a;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sr-tp-textarea:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+.sr-tp-sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sr-tp-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b547d;
+  margin: 0;
+}
+
+.sr-tp-slider span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.sr-tp-slider strong {
+  color: #18123a;
+  font-weight: 800;
+}
+
+.recorder-settings .sr-tp-slider input[type="range"] {
+  width: 100%;
+  height: 6px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #e5dcf8 !important;
+  accent-color: #7c3aed;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.sr-tp-speed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sr-tp-speed-head label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b547d;
+}
+
+.recorder-settings .sr-tp-speed-num {
+  width: 48px !important;
+  height: 22px !important;
+  padding: 0 5px !important;
+  border: 1px solid #d5c7f4 !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  color: #18123a !important;
+  font-size: 11.5px !important;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-tp-preset-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sr-tp-preset-chip {
+  flex: 1 1 auto;
+  min-width: 44px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 1px solid #e2d9f6;
+  background: #f8f5ff;
+  color: #4b4470;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sr-tp-preset-chip:hover {
+  border-color: #b79cf7;
+  background: #efe8fe;
+  color: #5b21b6;
+}
+
+.sr-tp-preset-chip.active {
+  border-color: #7c3aed;
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.sr-tp-mini-checks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sr-tp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #3a335e;
+  cursor: pointer;
+  margin: 0;
+}
+
+.sr-tp-check input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #7c3aed;
+  cursor: pointer;
+}
+
+.sr-tp-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sr-tp-pin-btn {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #c4b5fd;
+  background: linear-gradient(135deg, #7c3aed, #6366f1);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
+}
+
+.sr-tp-pin-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.sr-tp-pin-btn.active {
+  background: #18123a;
+  border-color: #18123a;
+  box-shadow: 0 4px 12px rgba(24, 18, 58, 0.2);
+}
+
+.sr-tp-visibility-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid #dfd6f3;
+  background: #ffffff;
+  color: #4b4470;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sr-tp-visibility-btn:hover {
+  background: #f4effe;
+  border-color: #c4b5fd;
+  color: #7c3aed;
+}
+
+.sr-tp-warn {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.sr-tp-privacy-note {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: #f3effc;
+  color: #4e4576;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 550;
+}
+
+.sr-tp-privacy-note svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #0e9f6e;
+}
+
 /* ==========================================================================
    COMMON CONTENT SECTION STYLES
    ========================================================================== */

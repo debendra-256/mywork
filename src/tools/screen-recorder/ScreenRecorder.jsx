@@ -31,6 +31,10 @@ import {
 import { appConfig } from '../../config/app.config'
 import { useCustomer } from '../../data/customer-auth'
 import { WATERMARK_BENEFIT } from '../../domain/store'
+import {
+  TeleprompterSettingsPanel,
+  syncRecorderToTeleprompter,
+} from './Teleprompter'
 import './ScreenRecorder.css'
 
 function videoReady(video) {
@@ -209,6 +213,7 @@ export function ScreenRecorder() {
   const chunksRef = useRef([])
   const videoRef = useRef(null)
   const timerRef = useRef(null)
+  const secondsRef = useRef(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -227,23 +232,32 @@ export function ScreenRecorder() {
   }, [])
 
   useEffect(() => {
-    if (videoRef.current && previewStream) {
-      videoRef.current.srcObject = previewStream
-      void videoRef.current.play().catch(() => undefined)
+    const videoEl = videoRef.current
+    if (!videoEl) return
+    if (previewStream) {
+      videoEl.srcObject = previewStream
+      void videoEl.play().catch(() => undefined)
+    } else {
+      videoEl.pause()
+      videoEl.srcObject = null
+    }
+    return () => {
+      videoEl.pause()
+      videoEl.srcObject = null
     }
   }, [previewStream])
 
   useEffect(() => {
     if (!recording || paused) return
     timerRef.current = window.setInterval(() => {
-      setSeconds((time) => {
-        const next = time + 1
-        const currentLabel = `${String(Math.floor(next / 60)).padStart(2, '0')}:${String(
-          next % 60
-        ).padStart(2, '0')}`
-        setTabStatus('recording', { timeLabel: currentLabel, title })
-        return next
-      })
+      const next = secondsRef.current + 1
+      secondsRef.current = next
+      setSeconds(next)
+      const currentLabel = `${String(Math.floor(next / 60)).padStart(2, '0')}:${String(
+        next % 60
+      ).padStart(2, '0')}`
+      setTabStatus('recording', { timeLabel: currentLabel, title })
+      syncRecorderToTeleprompter('tick', { timeLabel: currentLabel })
     }, 1000)
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current)
@@ -254,7 +268,11 @@ export function ScreenRecorder() {
     () => () => {
       if (timerRef.current) window.clearInterval(timerRef.current)
       tracksRef.current.forEach((stream) => stream.getTracks().forEach((track) => track.stop()))
+      tracksRef.current = []
+      chunksRef.current = []
+      recorderRef.current = null
       setTabStatus('idle')
+      syncRecorderToTeleprompter('idle')
     },
     []
   )
@@ -337,23 +355,34 @@ export function ScreenRecorder() {
               context.arc(x + diameter / 2, y + diameter / 2, diameter / 2, 0, Math.PI * 2)
               context.clip()
               context.drawImage(cameraVideo, x, y, diameter, diameter)
+              context.restore()
             }
             if (!watermarkFree) paintWatermark(context, canvas, watermarkText)
           } catch {
             /* an interrupted or resized capture surface should cost a frame, not the whole recording */
-          } finally {
-            context.restore()
           }
         }
+        let compositorActive = true
         const loop = () => {
+          if (!compositorActive) return
           paint()
           rafFrame = requestAnimationFrame(loop)
         }
         loop()
-        const watchdog = window.setInterval(paint, 100)
+        const watchdog = window.setInterval(() => {
+          if (!compositorActive) return
+          if (performance.now() - lastPaint >= 120) paint()
+        }, 120)
         haltCompositor = () => {
+          compositorActive = false
           cancelAnimationFrame(rafFrame)
           window.clearInterval(watchdog)
+          displayVideo.pause()
+          displayVideo.srcObject = null
+          cameraVideo.pause()
+          cameraVideo.srcObject = null
+          canvas.width = 0
+          canvas.height = 0
         }
         canvasStream = canvas.captureStream(60)
         videoTracks = canvasStream.getVideoTracks()
@@ -369,6 +398,9 @@ export function ScreenRecorder() {
         ...(mic ? [mic] : []),
         ...(canvasStream ? [canvasStream] : []),
       ]
+      const surfaceSettings = screen.getVideoTracks()[0]?.getSettings()
+      const displaySurface = surfaceSettings?.displaySurface || null
+      syncRecorderToTeleprompter('capture-ready', { cameraOnly, displaySurface })
       tracksRef.current = streams
       setPreviewStream(composed)
       chunksRef.current = []
@@ -377,13 +409,14 @@ export function ScreenRecorder() {
         setCountdown(count)
         playCountdownBeep(count)
         setTabStatus('countdown', { count, title })
+        syncRecorderToTeleprompter('countdown', { count, cameraOnly, displaySurface })
         await new Promise((resolve) => window.setTimeout(resolve, 1000))
       }
       setCountdown(null)
       const mimeType = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(
         (type) => MediaRecorder.isTypeSupported(type)
       )
-      const surface = screen.getVideoTracks()[0]?.getSettings()
+      const surface = surfaceSettings
       const pixels = (surface?.width ?? 1920) * (surface?.height ?? 1080)
       const videoBitsPerSecond = Math.min(
         50000000,
@@ -399,6 +432,7 @@ export function ScreenRecorder() {
       }
       recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'video/webm' })
+        chunksRef.current = []
         const url = URL.createObjectURL(blob)
         const anchor = document.createElement('a')
         anchor.href = url
@@ -409,6 +443,8 @@ export function ScreenRecorder() {
         anchor.click()
         window.setTimeout(() => URL.revokeObjectURL(url), 1000)
         streams.forEach((stream) => stream.getTracks().forEach((track) => track.stop()))
+        tracksRef.current = []
+        recorderRef.current = null
         haltCompositor()
         setPreviewStream(null)
         setRecording(false)
@@ -416,6 +452,7 @@ export function ScreenRecorder() {
         setStarting(false)
         setCountdown(null)
         setTabStatus('idle')
+        syncRecorderToTeleprompter('stop')
       }
       screen.getVideoTracks()[0]?.addEventListener(
         'ended',
@@ -427,7 +464,9 @@ export function ScreenRecorder() {
       recorder.start(1000)
       playStartChime()
       setTabStatus('recording', { timeLabel: '00:00', title })
+      syncRecorderToTeleprompter('start', { timeLabel: '00:00' })
       recorderRef.current = recorder
+      secondsRef.current = 0
       setSeconds(0)
       setRecording(true)
       setPaused(false)
@@ -437,11 +476,15 @@ export function ScreenRecorder() {
         .filter(Boolean)
         .forEach((stream) => stream.getTracks().forEach((track) => track.stop()))
       canvasStream?.getTracks().forEach((track) => track.stop())
+      tracksRef.current = []
+      chunksRef.current = []
+      recorderRef.current = null
       haltCompositor()
       setPreviewStream(null)
       setStarting(false)
       setCountdown(null)
       setTabStatus('idle')
+      syncRecorderToTeleprompter('idle')
       setError(
         reason instanceof Error
           ? reason.message
@@ -459,10 +502,12 @@ export function ScreenRecorder() {
       recorder.pause()
       setPaused(true)
       setTabStatus('paused', { timeLabel, title })
+      syncRecorderToTeleprompter('pause', { timeLabel })
     } else if (recorder.state === 'paused') {
       recorder.resume()
       setPaused(false)
       setTabStatus('recording', { timeLabel, title })
+      syncRecorderToTeleprompter('resume', { timeLabel })
     }
   }
   const timeLabel = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(
@@ -482,6 +527,7 @@ export function ScreenRecorder() {
               placeholder="Recording title"
             />
           </label>
+          <TeleprompterSettingsPanel cameraOnly={cameraOnly} recording={recording} />
           <div className="recorder-setting-label">Capture</div>
           <div className="recorder-quality-badge">
             <span>4K</span>
