@@ -35,16 +35,13 @@ import {
   usePromptLibraryVisible,
   type PromptLibraryCategoryId,
 } from '../data/prompt-library'
-import { expandPromptSections, hasHashTag, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
+import { expandPromptSections, hasAiBlogsHashtag, hasHashTag, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
 import {
   classifyPoliticalPoster,
   collectPoliticalCategories,
   DAILY_VIRAL_FILTER,
   getPoliticalCategoryLabel,
   parsePoliticalCategoryFilter,
-  POLITICAL_ALL_FILTER,
-  politicalCategoryFilterKey,
-  type PoliticalCategorySummary,
 } from '../domain/political-categories'
 import { useInView, whenIdle } from './useInView'
 import { InfoPage, type InfoKind } from './InfoPage'
@@ -55,6 +52,7 @@ import PrivacyPolicy from './Pages/PrivacyPolicy'
 import TermsConditions from './Pages/TermsConditions'
 import SupportMe from './Pages/SupportMe'
 import EventsPosterPage from './Pages/EventsPosterPage'
+import AiBlogsPage from './Pages/AiBlogsPage'
 import { SocialFollowPopup } from './SocialFollowPopup'
 import { SeoHead } from '../seo/SeoHead'
 import { BRAND_SEO_TITLE, SEO_CONFIG, getPromptSeoOverride } from '../seo/seoConfig'
@@ -135,12 +133,40 @@ interface NavItem {
   glyph?: keyof typeof navGlyphs
 }
 
-/** The top-bar navigation: Home, PromptLibrary, Resume Builder, GetEmoji, About Us, Contact Us. */
+/** The top-bar navigation: Home, Tools, PromptLibrary, Resume Builder, AI Blogs, About Us, Contact Us. */
 const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string; items?: NavItem[]; isPromptLibrary?: boolean }[] = [
   { id: 'home', label: 'Home', href: '/' },
+  {
+    id: 'tools',
+    label: 'Tools',
+    items: [
+      { group: 'Image', toolId: 'collage' },
+      { toolId: 'certificate-generator' },
+      { toolId: 'cricket-scorecard' },
+      { toolId: 'poster' },
+      { toolId: 'compress-image' },
+      { toolId: 'image-resizer' },
+      { toolId: 'image-converter' },
+      { toolId: 'image-cropper' },
+      { toolId: 'remove-object' },
+      { toolId: 'watermark-remover' },
+      { toolId: 'passport-photo' },
+      { group: 'PDF', toolId: 'resume-builder' },
+      { toolId: 'unlock-pdf' },
+      { group: 'Video', toolId: 'screen-recorder' },
+      { toolId: 'shorts' },
+      { group: 'Writing', toolId: 'fakechat' },
+      { toolId: 'emoji-text' },
+      { toolId: 'get-emoji' },
+      { group: 'File', toolId: 'qr-code' },
+      { toolId: 'video-downloader' },
+      { group: 'AI & Utilities', toolId: 'prompt-generator' },
+      { toolId: 'mindcloud' },
+    ],
+  },
   { id: 'prompt-library', label: 'PromptLibrary', href: '/Globalsearch?filter=PromptLibrary', isPromptLibrary: true },
   { id: 'resume-builder', label: 'Resume Builder', href: '/resume-builder', toolId: 'resume-builder' },
-  { id: 'get-emoji', label: 'GetEmoji', href: '/get-emoji', toolId: 'get-emoji' },
+  { id: 'ai-blogs', label: 'AI Blogs', href: '/ai-blogs' },
   { id: 'about', label: 'About Us', href: '/about' },
   { id: 'contact', label: 'Contact Us', href: '/contact' },
 ]
@@ -154,6 +180,7 @@ const TOOL_MEGA_GROUPS = [
     items: [
       { toolId: 'collage', label: 'Photo & Video Editor' },
       { toolId: 'certificate-generator', label: 'Certificate Generator' },
+      { toolId: 'cricket-scorecard', label: 'Cricket Scorecard' },
       { toolId: 'poster', label: 'Create Poster' },
       { toolId: 'compress-image', label: 'Compress Image' },
       { toolId: 'image-resizer', label: 'Image Resizer' },
@@ -274,10 +301,13 @@ function TopMenu({
     }
     const rect = button.getBoundingClientRect()
     const isPromptLibraryMega = sectionId === 'prompt-library'
-    const width = isPromptLibraryMega
-      ? Math.min(960, Math.max(300, window.innerWidth - 32))
-      : Math.min(272, Math.max(220, window.innerWidth - 24))
-    const preferredLeft = isPromptLibraryMega ? rect.left - 80 : rect.left
+    const isToolsMega = sectionId === 'tools'
+    const width = isToolsMega
+      ? Math.min(980, Math.max(300, window.innerWidth - 32))
+      : isPromptLibraryMega
+        ? Math.min(960, Math.max(300, window.innerWidth - 32))
+        : Math.min(272, Math.max(220, window.innerWidth - 24))
+    const preferredLeft = isPromptLibraryMega ? rect.left - 80 : isToolsMega ? rect.left - 16 : rect.left
     const left = Math.max(16, Math.min(preferredLeft, window.innerWidth - width - 16))
     setMenuPos({ top: rect.bottom + 9, left, width })
     setOpen(sectionId)
@@ -378,67 +408,76 @@ function TopMenu({
       .filter(({ item, tool }) => (item.toolId ? Boolean(tool && tool.enabled !== false) : Boolean(item.label)))
     if (!items.length) return null
     return <div className="top-cat" key={section.id}>
-      <button type="button" className={`top-cat-btn ${open === section.id ? 'is-open' : ''}`} aria-expanded={open === section.id} onClick={() => setOpen(open === section.id ? null : section.id)}>{section.label}<ChevronDown size={14} /></button>
+      <button type="button" className={`top-cat-btn ${open === section.id ? 'is-open' : ''}`} aria-expanded={open === section.id} aria-haspopup="menu" onClick={(event) => section.id === 'tools' ? toggleSection(section.id, event.currentTarget) : setOpen(open === section.id ? null : section.id)}>{section.label}<ChevronDown size={14} /></button>
       {open === section.id && (section.id === 'tools' ? (
-        <div className="top-cat-menu tools-mega-menu" role="menu">
-          {TOOL_MEGA_GROUPS.map((group) => {
-            const GroupIcon = group.icon
-            const availableItems = group.items.filter((item) => {
-              if (!item.toolId) return true
-              const tool = tools.get(item.toolId)
-              return Boolean(tool && tool.enabled !== false)
-            })
-            if (!availableItems.length) return null
-            const firstAvailable = availableItems[0]
-            const firstTarget =
-              (firstAvailable.toolId ? tools.get(firstAvailable.toolId)?.href : undefined) ??
-              ('href' in firstAvailable ? firstAvailable.href : undefined)
-            const viewAllTarget = [...tools.values()].some((t) => t.href === group.viewAllHref)
-              ? group.viewAllHref
-              : firstTarget
-            return (
-              <div className={`mega-menu-column mega-col-${group.id}`} key={group.id}>
-                <div className="mega-menu-heading">
-                  <span className="mega-menu-icon"><GroupIcon size={14} /></span>
-                  <span className="mega-menu-title">{group.title}</span>
+        menuPos && typeof document !== 'undefined' && createPortal(
+          <div
+            ref={portalMenuRef}
+            className="top-cat-menu tools-mega-menu"
+            role="menu"
+            aria-label="Tools"
+            style={{ position: 'fixed', top: menuPos.top, left: menuPos.left, width: menuPos.width, zIndex: 140 }}
+          >
+            {TOOL_MEGA_GROUPS.map((group) => {
+              const GroupIcon = group.icon
+              const availableItems = group.items.filter((item) => {
+                if (!item.toolId) return true
+                const tool = tools.get(item.toolId)
+                return Boolean(tool && tool.enabled !== false)
+              })
+              if (!availableItems.length) return null
+              const firstAvailable = availableItems[0]
+              const firstTarget =
+                (firstAvailable.toolId ? tools.get(firstAvailable.toolId)?.href : undefined) ??
+                ('href' in firstAvailable ? firstAvailable.href : undefined)
+              const viewAllTarget = [...tools.values()].some((t) => t.href === group.viewAllHref)
+                ? group.viewAllHref
+                : firstTarget
+              return (
+                <div className={`mega-menu-column mega-col-${group.id}`} key={group.id}>
+                  <div className="mega-menu-heading">
+                    <span className="mega-menu-icon"><GroupIcon size={14} /></span>
+                    <span className="mega-menu-title">{group.title}</span>
+                  </div>
+                  <div className="mega-menu-list">
+                    {availableItems.map((item) => {
+                      const tool = item.toolId ? tools.get(item.toolId) : undefined
+                      const Glyph = item.glyph ? navGlyphs[item.glyph] : null
+                      return (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="mega-menu-link"
+                          key={item.toolId || item.label}
+                          onClick={() => pick(item)}
+                        >
+                          <span className="mega-menu-link-icon">
+                            {tool ? <ToolGlyph icon={tool.icon} /> : Glyph ? <Glyph size={14} /> : null}
+                          </span>
+                          <span className="mega-menu-link-text">{tool?.title || item.label}</span>
+                          {tool?.placement === 'feature' && <span className="mega-menu-badge">New</span>}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {viewAllTarget && (
+                    <button
+                      type="button"
+                      className="mega-menu-view-all"
+                      onClick={() => {
+                        setOpen(null)
+                        navigate(viewAllTarget)
+                      }}
+                    >
+                      View all <ArrowRight size={13} />
+                    </button>
+                  )}
                 </div>
-                <div className="mega-menu-list">
-                  {availableItems.map((item) => {
-                    const tool = item.toolId ? tools.get(item.toolId) : undefined
-                    const Glyph = item.glyph ? navGlyphs[item.glyph] : null
-                    return (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="mega-menu-link"
-                        key={item.toolId || item.label}
-                        onClick={() => pick(item)}
-                      >
-                        <span className="mega-menu-link-icon">
-                          {tool ? <ToolGlyph icon={tool.icon} /> : Glyph ? <Glyph size={14} /> : null}
-                        </span>
-                        <span className="mega-menu-link-text">{tool?.title || item.label}</span>
-                        {tool?.placement === 'feature' && <span className="mega-menu-badge">New</span>}
-                      </button>
-                    )
-                  })}
-                </div>
-                {viewAllTarget && (
-                  <button
-                    type="button"
-                    className="mega-menu-view-all"
-                    onClick={() => {
-                      setOpen(null)
-                      navigate(viewAllTarget)
-                    }}
-                  >
-                    View all <ArrowRight size={13} />
-                  </button>
-                )}
-              </div>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>,
+          document.body
+        )
       ) : (
         <div className={`top-cat-menu ${section.items.some((item) => item.group) ? 'is-grouped' : ''}`} role="menu">{items.map(({ item, tool }) => {
           const Glyph = item.glyph ? navGlyphs[item.glyph] : null
@@ -914,9 +953,6 @@ function Sidebar({
   onClose,
   activeUtility,
   onOpenUtility,
-  politicalCount,
-  dailyViralCount,
-  politicalCategories,
 }: {
   open: boolean
   active: string
@@ -925,14 +961,9 @@ function Sidebar({
   onClose: () => void
   activeUtility: string | null
   onOpenUtility: (id: string) => void
-  politicalCount: number
-  dailyViralCount: number
-  politicalCategories: PoliticalCategorySummary[]
 }) {
   const { utility, libraryMenu, feature } = useTools()
   const allTools = [...utility, ...libraryMenu, ...feature].filter((tool) => tool.enabled !== false)
-  const [politicalOpen, setPoliticalOpen] = useState(true)
-  const isPoliticalActive = active === POLITICAL_ALL_FILTER || Boolean(parsePoliticalCategoryFilter(active))
 
   return <>
     {open && <button className="sidebar-scrim" aria-label="Close navigation" onClick={onClose} />}
@@ -941,60 +972,6 @@ function Sidebar({
       <div className="side-section"><p className="side-label">YOUR SPACE</p>
         <Link className="side-item" to="/" onClick={onHome}><Home size={17} />Home</Link>
         <button className={`side-item ${active === 'All' && !activeUtility ? 'selected' : ''}`} onClick={() => onSelect('All')}><Headphones size={17} />Discover</button>
-      </div>
-      <div className="side-section side-collections">
-        <p className="side-label">COLLECTIONS</p>
-        <div className="side-expandable-group">
-          <button
-            type="button"
-            className={`side-item side-expand-trigger ${isPoliticalActive && !activeUtility ? 'has-active-child' : ''}`}
-            aria-expanded={politicalOpen}
-            onClick={() => setPoliticalOpen((prev) => !prev)}
-          >
-            <ShieldCheck size={16} />
-            <span className="side-item-text">Political Posters</span>
-            <span className="side-count-badge">{politicalCount}</span>
-            <ChevronDown size={14} className={`side-expand-chevron ${politicalOpen ? 'is-open' : ''}`} />
-          </button>
-          {politicalOpen && (
-            <div className="side-submenu" role="group" aria-label="Political Poster categories">
-              <button
-                type="button"
-                className={`side-item side-sub-item ${active === POLITICAL_ALL_FILTER && !activeUtility ? 'selected' : ''}`}
-                onClick={() => onSelect(POLITICAL_ALL_FILTER)}
-              >
-                <span className="side-sub-dot" aria-hidden="true" />
-                <span className="side-item-text">All Political</span>
-                <span className="side-sub-count">{politicalCount}</span>
-              </button>
-              {politicalCategories.map((cat) => {
-                const filterKey = politicalCategoryFilterKey(cat.key)
-                const isSelected = active === filterKey && !activeUtility
-                return (
-                  <button
-                    type="button"
-                    key={cat.key}
-                    className={`side-item side-sub-item ${isSelected ? 'selected' : ''}`}
-                    onClick={() => onSelect(filterKey)}
-                  >
-                    <span className="side-sub-dot" aria-hidden="true" />
-                    <span className="side-item-text">{cat.label}</span>
-                    <span className="side-sub-count">{cat.count}</span>
-                  </button>
-                )
-              })}
-            </div>
-          )}
-        </div>
-        <button
-          type="button"
-          className={`side-item ${active === DAILY_VIRAL_FILTER && !activeUtility ? 'selected' : ''}`}
-          onClick={() => onSelect(DAILY_VIRAL_FILTER)}
-        >
-          <Sparkles size={17} />
-          <span className="side-item-text">Daily Viral Prompts</span>
-          <span className="side-count-badge">{dailyViralCount}</span>
-        </button>
       </div>
       {allTools.length > 0 && (
         <div className="side-section">
@@ -1247,10 +1224,10 @@ function PromptCard({ prompt, index, saved, onToggleSave }: { prompt: Prompt; in
 
 function FeatureHero({ prompts }: { prompts: Prompt[] }) {
   const nonPoliticalPrompts = prompts.filter(
-    (item) => !isPoliticalBlog(item) && !isPosterPrompt(item) && !hasPromptLibraryHashtag(item) && Boolean(item.image)
+    (item) => !isPoliticalBlog(item) && !isPosterPrompt(item) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item) && Boolean(item.image)
   )
   const nonPoliticalCatalog = promptCatalog.filter(
-    (item) => !isPoliticalBlog(item) && !hasPromptLibraryHashtag(item) && Boolean(item.image)
+    (item) => !isPoliticalBlog(item) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item) && Boolean(item.image)
   )
   const source =
     nonPoliticalPrompts.length >= 4
@@ -1504,7 +1481,7 @@ function FilterBar({
 
 export function isPoliticalBlog(p: Prompt | null | undefined): boolean {
   if (!p) return false
-  if (hasPromptLibraryHashtag(p)) return false
+  if (hasPromptLibraryHashtag(p) || hasAiBlogsHashtag(p)) return false
   const title = (p.title || '').toLowerCase()
   const cat = (p.category || '').toLowerCase()
   const labels = (p.labels || []).map((l) => (l || '').toLowerCase().replace(/^#+/, '').trim())
@@ -1596,7 +1573,7 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
   const { categories, hashtags } = useMemo(() => collectPromptFilters(deduplicatedPrompts), [deduplicatedPrompts])
   const politicsPrompts = useMemo(() => deduplicatedPrompts.filter(isPoliticsPrompt), [deduplicatedPrompts])
   const bridalPrompts = useMemo(
-    () => deduplicatedPrompts.filter((p) => isBridalPrompt(p) && !hasPromptLibraryHashtag(p)),
+    () => deduplicatedPrompts.filter((p) => isBridalPrompt(p) && !hasPromptLibraryHashtag(p) && !hasAiBlogsHashtag(p)),
     [deduplicatedPrompts]
   )
   const visiblePoliticalPrompts = useMemo(
@@ -1606,7 +1583,7 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
   const visibleDailyViralPrompts = useMemo(() => {
     const politicalIds = new Set(politicsPrompts.map((item) => item.id))
     return deduplicatedPrompts.filter(
-      (item) => Boolean(item.image) && !isPosterPrompt(item) && !politicalIds.has(item.id) && !hasPromptLibraryHashtag(item)
+      (item) => Boolean(item.image) && !isPosterPrompt(item) && !politicalIds.has(item.id) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item)
     )
   }, [deduplicatedPrompts, politicsPrompts])
   const politicalCategories = useMemo(
@@ -1618,7 +1595,12 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
     const term = query.trim().toLowerCase()
     const activeNorm = active.toLowerCase().replace(/^#+/, '')
     const politicalCatKey = parsePoliticalCategoryFilter(active)
-    let items = deduplicatedPrompts.filter((item) => activeNorm === 'promptlibrary' || !hasPromptLibraryHashtag(item))
+    const isAiBlogFilter = activeNorm === 'aiblogs' || activeNorm === 'aiblog' || activeNorm === 'ai-blogs' || activeNorm === 'ai-blog'
+    let items = deduplicatedPrompts.filter(
+      (item) =>
+        (activeNorm === 'promptlibrary' || !hasPromptLibraryHashtag(item)) &&
+        (isAiBlogFilter || !hasAiBlogsHashtag(item))
+    )
     if (active === DAILY_VIRAL_FILTER || activeNorm === 'non-political' || activeNorm === 'daily-viral') {
       items = visibleDailyViralPrompts
     } else if (politicalCatKey === 'all' || activeNorm === 'political' || activeNorm === 'politics') {
@@ -1690,7 +1672,7 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
                 : activePoliticalCat
                   ? `Political Posters · ${getPoliticalCategoryLabel(activePoliticalCat, politicalCategories)}`
                   : `${active} prompts`
-  return <div className={`app-layout ${sidebarVisible ? '' : 'no-sidebar'}`}><SeoHead pageKey="home" /><Header onMenu={() => setSidebarOpen(true)} onJump={jumpTo} onFilter={(filter) => { setActive(filter); setActiveUtility(null); jumpTo('explore') }} onSearch={(q) => { setQuery(q); setActiveUtility(null) }} adminLoggedIn={adminLoggedIn} prompts={deduplicatedPrompts} /><div className="page-body">{sidebarVisible && <Sidebar open={sidebarOpen} active={active} politicalCount={visiblePoliticalPrompts.length} dailyViralCount={visibleDailyViralPrompts.length} politicalCategories={politicalCategories} onHome={() => { setActive('All'); setQuery(''); setActiveUtility(null); setSidebarOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }} activeUtility={activeUtility} onOpenUtility={(id) => { setActiveUtility(id); setSidebarOpen(false); window.setTimeout(() => document.getElementById('home-utility-area')?.scrollIntoView({ behavior: 'smooth' }), 0) }} onSelect={(category) => { setActive(category); setActiveUtility(null); setSidebarOpen(false); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }} onClose={() => setSidebarOpen(false)} />}
+  return <div className={`app-layout ${sidebarVisible ? '' : 'no-sidebar'}`}><SeoHead pageKey="home" /><Header onMenu={() => setSidebarOpen(true)} onJump={jumpTo} onFilter={(filter) => { setActive(filter); setActiveUtility(null); jumpTo('explore') }} onSearch={(q) => { setQuery(q); setActiveUtility(null) }} adminLoggedIn={adminLoggedIn} prompts={deduplicatedPrompts} /><div className="page-body">{sidebarVisible && <Sidebar open={sidebarOpen} active={active} onHome={() => { setActive('All'); setQuery(''); setActiveUtility(null); setSidebarOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }} activeUtility={activeUtility} onOpenUtility={(id) => { setActiveUtility(id); setSidebarOpen(false); window.setTimeout(() => document.getElementById('home-utility-area')?.scrollIntoView({ behavior: 'smooth' }), 0) }} onSelect={(category) => { setActive(category); setActiveUtility(null); setSidebarOpen(false); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }} onClose={() => setSidebarOpen(false)} />}
     <main className={`main-content ${utilityOpen ? 'recorder-main-wide' : ''}`}><div className={`content-inner ${utilityOpen ? 'recorder-content-wide' : ''}`}>{!utilityOpen && <HomeLanding onJump={jumpTo} onOpenTool={openTool} onNavigate={navigate} allPrompts={deduplicatedPrompts} politicalPrompts={politicsPrompts} onSelectCategory={(cat) => { setActive(cat); setActiveUtility(null); jumpTo('explore') }} />}<div id="home-utility-area">{utilityTool?.overlay ? null : utilityTool && <ToolSurface tool={utilityTool} />}</div>{utilityTool?.overlay && <ToolSurface tool={utilityTool} onClose={() => setActiveUtility(null)} />}        <FeatureHero prompts={deduplicatedPrompts} />
 
         {politicsPrompts.length > 0 && (
@@ -1886,7 +1868,7 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
 
       const matchesSingleFilter = (item: Prompt, filterKey: string): boolean => {
         if (filterKey === 'non-political' || filterKey === 'daily-viral' || filterKey === 'exclude-politics') {
-          return !isPoliticalBlog(item) && !hasPromptLibraryHashtag(item)
+          return !isPoliticalBlog(item) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item)
         }
         const politicalCat = parsePoliticalCategoryFilter(filterKey)
         if (politicalCat === 'all' || filterKey === 'political' || filterKey === 'politics') {
@@ -1897,6 +1879,9 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
         }
         if (filterKey === 'promptlibrary') {
           return hasPromptLibraryHashtag(item)
+        }
+        if (filterKey === 'aiblogs' || filterKey === 'aiblog' || filterKey === 'ai-blogs' || filterKey === 'ai-blog') {
+          return hasAiBlogsHashtag(item)
         }
         const itemTags = promptTags(item).map((t) => t.replace(/^#+/, ''))
         const cat = (item.category || '').toLowerCase().replace(/^#+/, '')
@@ -2255,7 +2240,7 @@ function SiteFooter() {
   return (
     <footer className="page-footer" role="contentinfo">
       <div className="footer-container">
-        <div className="footer-columns">
+        <div className={`footer-columns ${popularToolLinks.length > 0 ? 'has-tools-col' : ''}`}>
           <div className="footer-brand-col">
             <Link to="/" className="footer-brand" aria-label="ImgMojo">
               <img className="footer-logo-full" src="/images/imgmojo-logo.png" alt="ImgMojo" />
@@ -6464,6 +6449,6 @@ export default function App() {
   const screenRecorderPage = pages.find((tool) => tool.id === 'screen-recorder')
   const certificateGeneratorEnabled = pages.some((tool) => tool.id === 'certificate-generator')
   const resumeBuilderEnabled = pages.some((tool) => tool.id === 'resume-builder')
-  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/prompts" element={<SeoHubRoute kind="prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/ai-prompts" element={<Navigate to="/prompts" replace />} /><Route path="/dynamic-prompts" element={<SeoHubRoute kind="dynamic-prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/dynamic-prompt" element={<Navigate to="/dynamic-prompts" replace />} /><Route path="/political-templates" element={<SeoHubRoute kind="political-templates" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/events" element={<EventsPosterPage menuSections={menuSections} prompts={prompts} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/generate-poster-for-events" element={<Navigate to="/events" replace />} /><Route path="/free-political-templates" element={<Navigate to="/political-templates" replace />} /><Route path="/create-political-templates-free" element={<Navigate to="/political-templates" replace />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}{resumeBuilderEnabled && <Route path="/resume" element={<Navigate to="/resume-builder" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/support" element={<div className="detail-shell"><SeoHead pageKey="support" /><Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} /><SupportMe /><SiteFooter /></div>} /><Route path="/support-me" element={<Navigate to="/support" replace />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
+  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/prompts" element={<SeoHubRoute kind="prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/ai-prompts" element={<Navigate to="/prompts" replace />} /><Route path="/dynamic-prompts" element={<SeoHubRoute kind="dynamic-prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/dynamic-prompt" element={<Navigate to="/dynamic-prompts" replace />} /><Route path="/political-templates" element={<SeoHubRoute kind="political-templates" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/events" element={<EventsPosterPage menuSections={menuSections} prompts={prompts} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blogs" element={<AiBlogsPage prompts={prompts} blogStatus={blogStatus} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blog" element={<Navigate to="/ai-blogs" replace />} /><Route path="/generate-poster-for-events" element={<Navigate to="/events" replace />} /><Route path="/free-political-templates" element={<Navigate to="/political-templates" replace />} /><Route path="/create-political-templates-free" element={<Navigate to="/political-templates" replace />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}{resumeBuilderEnabled && <Route path="/resume" element={<Navigate to="/resume-builder" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/support" element={<div className="detail-shell"><SeoHead pageKey="support" /><Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} /><SupportMe /><SiteFooter /></div>} /><Route path="/support-me" element={<Navigate to="/support" replace />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
 }
 

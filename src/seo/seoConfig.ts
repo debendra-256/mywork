@@ -496,6 +496,38 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
+  // AI BLOGS
+  'ai-blogs': {
+    title: `AI Blogs – Guides, Tutorials & Creative AI Insights | ${BRAND_SEO_TITLE}`,
+    description:
+      'Read ImgMojo AI Blogs covering AI image generation, dynamic prompt engineering, ChatGPT & Google Gemini workflows, poster design tutorials, and creative AI tips.',
+    keywords:
+      'AI blogs, AI prompt guides, ChatGPT tutorials, Google Gemini image tips, Midjourney prompt guide, AI design tutorials, ImgMojo AI Blogs, creative AI articles',
+    canonical: `${BASE_URL}/ai-blogs`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: `AI Blogs | ${BRAND_SEO_TITLE}`,
+    ogDescription:
+      'Explore AI guides, prompt engineering tutorials, and creative workflows published on ImgMojo AI Blogs.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: 'ImgMojo AI Blogs',
+    twitterCard: 'summary_large_image',
+    twitterTitle: `AI Blogs | ${BRAND_SEO_TITLE}`,
+    twitterDescription:
+      'Explore AI guides, prompt engineering tutorials, and creative workflows published on ImgMojo AI Blogs.',
+    twitterImage: DEFAULT_OG_IMAGE,
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      name: 'ImgMojo AI Blogs',
+      url: `${BASE_URL}/ai-blogs`,
+      description:
+        'AI guides, prompt engineering tutorials, and creative design insights from ImgMojo.',
+      publisher: { '@type': 'Organization', name: 'ImgMojo', url: BASE_URL },
+    },
+  },
+
   // SUPPORT ME
   support: {
     title: `Support me | ${BRAND_SEO_TITLE}`,

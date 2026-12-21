@@ -16,7 +16,7 @@ import { imageAtWidth, responsiveImage } from '../data/prompt-image'
 import { defaultSideMenus, type MenuItem, type SideMenuSection } from '../data/side-menus'
 import { useTrendingTodaySettings } from '../data/trending-today'
 import { hasPromptLibraryHashtag, usePromptLibraryVisible } from '../data/prompt-library'
-import { isPosterPrompt, promptHref, promptTags, type Prompt } from '../domain/prompt'
+import { hasAiBlogsHashtag, isPosterPrompt, promptHref, promptTags, type Prompt } from '../domain/prompt'
 
 interface CategoryCardItem {
   id: string
@@ -301,7 +301,9 @@ export function HomeLanding({
     const politicalIds = new Set(politicalPrompts.map((p) => p.id))
     const visibleAll = allPrompts.filter((p) => Boolean(p.image) && !isPosterPrompt(p))
     const visiblePolitical = politicalPrompts.filter((p) => Boolean(p.image) && !isPosterPrompt(p))
-    const visibleNonPolitical = visibleAll.filter((p) => !politicalIds.has(p.id) && !hasPromptLibraryHashtag(p))
+    const visibleNonPolitical = visibleAll.filter(
+      (p) => !politicalIds.has(p.id) && !hasPromptLibraryHashtag(p) && !hasAiBlogsHashtag(p)
+    )
     return {
       dailyPromptsCount: visibleNonPolitical.length,
       freeTemplatesCount: visiblePolitical.length,
@@ -366,7 +368,7 @@ export function HomeLanding({
 
     // 0. Upcoming Events / Festivals (within 5 days before event date) matched by hashtag
     const promptPool = (allPrompts.length > 0 ? allPrompts : politicalPrompts).filter(
-      (p) => !hasPromptLibraryHashtag(p)
+      (p) => !hasPromptLibraryHashtag(p) && !hasAiBlogsHashtag(p)
     )
     const { posts: upcomingEventPosts, eventNames } = getUpcomingEventPosts(
       promptPool,

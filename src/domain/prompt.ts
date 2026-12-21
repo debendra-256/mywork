@@ -89,6 +89,33 @@ export function hasHashTag(prompt: Prompt): boolean {
   return false
 }
 
+/** Blogger hashtag used to publish articles into the AI Blogs section (`/ai-blogs`). */
+export const AI_BLOGS_HASHTAG = '#AIBlogs'
+
+const AI_BLOGS_TAG_KEYS = new Set(['aiblogs', 'aiblog', 'ai-blogs', 'ai-blog'])
+
+/**
+ * Matches Blogger posts tagged with `#AIBlogs` or `#AIBlog` (case-insensitive)
+ * via either Blogger labels or hashtags.
+ */
+export function hasAiBlogsHashtag(prompt: Prompt): boolean {
+  for (const raw of prompt.hashtags ?? []) {
+    const parts = /[,\s]#/.test(raw) ? raw.split(/[\s,]+/) : [raw]
+    for (const part of parts) {
+      const clean = part.replace(/^#+/, '').trim().toLowerCase()
+      if (AI_BLOGS_TAG_KEYS.has(clean)) return true
+    }
+  }
+  for (const raw of prompt.labels ?? []) {
+    const parts = /[,\s]#/.test(raw) ? raw.split(/[\s,]+/) : [raw]
+    for (const part of parts) {
+      const clean = part.replace(/^#+/, '').trim().toLowerCase()
+      if (AI_BLOGS_TAG_KEYS.has(clean)) return true
+    }
+  }
+  return false
+}
+
 export function promptHref(prompt: { slug: string; sectionAnchor?: string }): string {
   return prompt.sectionAnchor
     ? `/prompt/${prompt.slug}#${prompt.sectionAnchor}`
