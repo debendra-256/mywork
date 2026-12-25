@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BadgeCheck, Bookmark, Building, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, DatabaseBackup, Download, Facebook, FileText, Video, Flame, Headphones, Heart, Home, IdCard, ImagePlus, Images, Instagram, KeyRound, Layers, LayoutDashboard, LayoutGrid, Linkedin, Lock, LockOpen, LogOut, Mail, Maximize2, Menu, MessageCircle, Move, Play, Plus, RotateCcw, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Store, Sun, Trash2, Twitter, Upload, X, Zap, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BadgeCheck, Bookmark, Building, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, DatabaseBackup, Download, Facebook, FileText, Video, Flame, Heart, Home, IdCard, ImagePlus, Images, Instagram, KeyRound, Layers, LayoutDashboard, LayoutGrid, Linkedin, Lock, LockOpen, LogOut, Mail, Maximize2, Menu, MessageCircle, Move, Play, Plus, RotateCcw, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Store, Sun, Trash2, Twitter, Upload, X, Zap, ZoomIn, ZoomOut } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { appConfig } from '../config/app.config'
 import { toolLoaders, type ToolDefinition } from '../config/ToolsConfig'
@@ -10,7 +10,6 @@ import { saveSiteTheme, useSiteTheme } from '../theme/siteTheme'
 import { useSidebarVisible } from '../tools/sidebar/sidebarSettings'
 import { themeList, type ThemeId } from '../theme/themes'
 import { HomeLanding } from '../landing/Landing'
-import { PosterGuideBlog } from '../landing/PosterGuideBlog'
 import { AiModelsMarquee } from '../landing/AiModelsMarquee'
 import { ToolSurface } from '../tools/toolRuntime'
 import { promptCatalog, promptCategories } from '../data/prompt-catalog'
@@ -35,7 +34,7 @@ import {
   usePromptLibraryVisible,
   type PromptLibraryCategoryId,
 } from '../data/prompt-library'
-import { expandPromptSections, hasAiBlogsHashtag, hasHashTag, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
+import { expandPromptSections, hasAiBlogsHashtag, hasBlogsHashtag, hasHashTag, isPosterPrompt, promptHref, promptLabels, promptTags, type Prompt } from '../domain/prompt'
 import {
   classifyPoliticalPoster,
   collectPoliticalCategories,
@@ -53,7 +52,13 @@ import TermsConditions from './Pages/TermsConditions'
 import SupportMe from './Pages/SupportMe'
 import EventsPosterPage from './Pages/EventsPosterPage'
 import AiBlogsPage from './Pages/AiBlogsPage'
+import TrendingBlogsPage from './Pages/TrendingBlogsPage'
+import AllToolsPage from './Pages/AllToolsPage'
+import { TrendingBlogsSection } from './TrendingBlogsSection'
+import { BlogPostView } from './BlogPostView'
 import { SocialFollowPopup } from './SocialFollowPopup'
+import { notifyTeleprompterRouteChange } from '../tools/screen-recorder/teleprompterBootstrap'
+import { notifyCameraOverlayRouteChange } from '../tools/screen-recorder/cameraBootstrap'
 import { SeoHead } from '../seo/SeoHead'
 import { BRAND_SEO_TITLE, SEO_CONFIG, getPromptSeoOverride } from '../seo/seoConfig'
 import { CustomizedPosterGuide } from './CustomizedPosterGuide'
@@ -537,7 +542,7 @@ function Header({
   }, [autocompleteOpen])
 
   const allPrompts = useMemo(
-    () => deduplicatePrompts(propPrompts ?? contextPrompts).filter((p) => !isPosterPrompt(p)),
+    () => deduplicatePrompts(propPrompts ?? contextPrompts).filter((p) => !isPosterPrompt(p) && !hasBlogsHashtag(p)),
     [propPrompts, contextPrompts]
   )
 
@@ -970,8 +975,8 @@ function Sidebar({
     <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
       <div className="sidebar-mobile-head"><span>Browse</span><button onClick={onClose} aria-label="Close navigation"><X size={19} /></button></div>
       <div className="side-section"><p className="side-label">YOUR SPACE</p>
-        <Link className="side-item" to="/" onClick={onHome}><Home size={17} />Home</Link>
-        <button className={`side-item ${active === 'All' && !activeUtility ? 'selected' : ''}`} onClick={() => onSelect('All')}><Headphones size={17} />Discover</button>
+        <Link className={`side-item ${active === 'All' && !activeUtility ? 'selected' : ''}`} to="/" onClick={onHome}><Home size={17} />Home</Link>
+        <Link className="side-item" to="/trending-blogs" onClick={onClose}><Flame size={17} />Trending Blogs</Link>
       </div>
       {allTools.length > 0 && (
         <div className="side-section">
@@ -1224,10 +1229,10 @@ function PromptCard({ prompt, index, saved, onToggleSave }: { prompt: Prompt; in
 
 function FeatureHero({ prompts }: { prompts: Prompt[] }) {
   const nonPoliticalPrompts = prompts.filter(
-    (item) => !isPoliticalBlog(item) && !isPosterPrompt(item) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item) && Boolean(item.image)
+    (item) => !isPoliticalBlog(item) && !isPosterPrompt(item) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item) && !hasBlogsHashtag(item) && Boolean(item.image)
   )
   const nonPoliticalCatalog = promptCatalog.filter(
-    (item) => !isPoliticalBlog(item) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item) && Boolean(item.image)
+    (item) => !isPoliticalBlog(item) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item) && !hasBlogsHashtag(item) && Boolean(item.image)
   )
   const source =
     nonPoliticalPrompts.length >= 4
@@ -1481,7 +1486,7 @@ function FilterBar({
 
 export function isPoliticalBlog(p: Prompt | null | undefined): boolean {
   if (!p) return false
-  if (hasPromptLibraryHashtag(p) || hasAiBlogsHashtag(p)) return false
+  if (hasPromptLibraryHashtag(p) || hasAiBlogsHashtag(p) || hasBlogsHashtag(p)) return false
   const title = (p.title || '').toLowerCase()
   const cat = (p.category || '').toLowerCase()
   const labels = (p.labels || []).map((l) => (l || '').toLowerCase().replace(/^#+/, '').trim())
@@ -1564,16 +1569,17 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
     return () => window.removeEventListener('imgmojo:open-utility', openPending)
   }, [utility])
 
-  // Only show posts with a # tag on the Home page (untagged Blogger pages map to Event cards on /events).
+  // Only show non-blog posts with a # tag on the Home page (untagged Blogger pages map to Event cards on /events,
+  // and *#Blogs* posts render exclusively in the Trending Blogs section and /trending-blogs).
   // Deduplicate prompts, then expand multi-prompt blog posts so each image + prompt appears separately.
   const deduplicatedPrompts = useMemo(
-    () => expandPromptSections(deduplicatePrompts(prompts.filter(hasHashTag))),
+    () => expandPromptSections(deduplicatePrompts(prompts.filter((p) => hasHashTag(p) && !hasBlogsHashtag(p)))),
     [prompts]
   )
   const { categories, hashtags } = useMemo(() => collectPromptFilters(deduplicatedPrompts), [deduplicatedPrompts])
   const politicsPrompts = useMemo(() => deduplicatedPrompts.filter(isPoliticsPrompt), [deduplicatedPrompts])
   const bridalPrompts = useMemo(
-    () => deduplicatedPrompts.filter((p) => isBridalPrompt(p) && !hasPromptLibraryHashtag(p) && !hasAiBlogsHashtag(p)),
+    () => deduplicatedPrompts.filter((p) => isBridalPrompt(p) && !hasPromptLibraryHashtag(p) && !hasAiBlogsHashtag(p) && !hasBlogsHashtag(p)),
     [deduplicatedPrompts]
   )
   const visiblePoliticalPrompts = useMemo(
@@ -1583,7 +1589,7 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
   const visibleDailyViralPrompts = useMemo(() => {
     const politicalIds = new Set(politicsPrompts.map((item) => item.id))
     return deduplicatedPrompts.filter(
-      (item) => Boolean(item.image) && !isPosterPrompt(item) && !politicalIds.has(item.id) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item)
+      (item) => Boolean(item.image) && !isPosterPrompt(item) && !politicalIds.has(item.id) && !hasPromptLibraryHashtag(item) && !hasAiBlogsHashtag(item) && !hasBlogsHashtag(item)
     )
   }, [deduplicatedPrompts, politicsPrompts])
   const politicalCategories = useMemo(
@@ -1673,7 +1679,8 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
                   ? `Political Posters · ${getPoliticalCategoryLabel(activePoliticalCat, politicalCategories)}`
                   : `${active} prompts`
   return <div className={`app-layout ${sidebarVisible ? '' : 'no-sidebar'}`}><SeoHead pageKey="home" /><Header onMenu={() => setSidebarOpen(true)} onJump={jumpTo} onFilter={(filter) => { setActive(filter); setActiveUtility(null); jumpTo('explore') }} onSearch={(q) => { setQuery(q); setActiveUtility(null) }} adminLoggedIn={adminLoggedIn} prompts={deduplicatedPrompts} /><div className="page-body">{sidebarVisible && <Sidebar open={sidebarOpen} active={active} onHome={() => { setActive('All'); setQuery(''); setActiveUtility(null); setSidebarOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }} activeUtility={activeUtility} onOpenUtility={(id) => { setActiveUtility(id); setSidebarOpen(false); window.setTimeout(() => document.getElementById('home-utility-area')?.scrollIntoView({ behavior: 'smooth' }), 0) }} onSelect={(category) => { setActive(category); setActiveUtility(null); setSidebarOpen(false); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }} onClose={() => setSidebarOpen(false)} />}
-    <main className={`main-content ${utilityOpen ? 'recorder-main-wide' : ''}`}><div className={`content-inner ${utilityOpen ? 'recorder-content-wide' : ''}`}>{!utilityOpen && <HomeLanding onJump={jumpTo} onOpenTool={openTool} onNavigate={navigate} allPrompts={deduplicatedPrompts} politicalPrompts={politicsPrompts} onSelectCategory={(cat) => { setActive(cat); setActiveUtility(null); jumpTo('explore') }} />}<div id="home-utility-area">{utilityTool?.overlay ? null : utilityTool && <ToolSurface tool={utilityTool} />}</div>{utilityTool?.overlay && <ToolSurface tool={utilityTool} onClose={() => setActiveUtility(null)} />}        <FeatureHero prompts={deduplicatedPrompts} />
+    <main className={`main-content ${utilityOpen ? 'recorder-main-wide' : ''}`}><div className={`content-inner ${utilityOpen ? 'recorder-content-wide' : ''}`}>{!utilityOpen && <HomeLanding onJump={jumpTo} onOpenTool={openTool} onNavigate={navigate} allPrompts={deduplicatedPrompts} politicalPrompts={politicsPrompts} onSelectCategory={(cat) => { setActive(cat); setActiveUtility(null); jumpTo('explore') }} />}<div id="home-utility-area">{utilityTool?.overlay ? null : utilityTool && <ToolSurface tool={utilityTool} />}</div>{utilityTool?.overlay && <ToolSurface tool={utilityTool} onClose={() => setActiveUtility(null)} />}        <TrendingBlogsSection prompts={prompts} />
+        <FeatureHero prompts={deduplicatedPrompts} />
 
         {politicsPrompts.length > 0 && (
           <section className="curated-home-section politics-section" id="politics-posters">
@@ -1700,7 +1707,7 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
               </div>
             </div>
             <div className="prompt-grid">
-              {politicsPrompts.map((prompt, index) => (
+              {politicsPrompts.slice(0, 4).map((prompt, index) => (
                 <PromptCard
                   key={`pol-${prompt.id}`}
                   prompt={prompt}
@@ -1754,31 +1761,66 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
         )}
 
         <ProductScroller />
-      <section className="browse-section" id="explore"><div className="section-topline"><div><span className="section-kicker">THE PROMPT LIBRARY</span><h2>Find your next <em>favorite.</em></h2></div><span className="collection-count">{deduplicatedPrompts.length} IDEAS <span>↗</span></span></div>
-        
-        <div className="inline-search">
-          <Search size={20} className="inline-search-icon" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search all prompts by style, keyword or hashtag..."
-            aria-label="Filter the prompt library"
-          />
-          {query ? (
-            <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="inline-search-clear">
-              <X size={16} />
-            </button>
-          ) : (
-            <span className="inline-search-hint">
-              <Sparkles size={13} /> {deduplicatedPrompts.length} Ideas
+      <section className="browse-section" id="explore">
+        <div className="browse-hero-head">
+          <div className="section-topline">
+            <div className="browse-title-stack">
+              <span className="section-kicker">
+                <Sparkles size={11} /> THE PROMPT LIBRARY
+              </span>
+              <h2>Find your next <em>favorite.</em></h2>
+              <p className="browse-subtitle">Explore curated AI prompts, cinematic portraits, and ready-to-copy templates.</p>
+            </div>
+            <span className="collection-count">
+              <strong>{deduplicatedPrompts.length}</strong> IDEAS <span>↗</span>
             </span>
-          )}
+          </div>
+
+          <div className="inline-search">
+            <Search size={20} className="inline-search-icon" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search all prompts by style, keyword or hashtag..."
+              aria-label="Filter the prompt library"
+            />
+            {query ? (
+              <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="inline-search-clear">
+                <X size={16} />
+              </button>
+            ) : (
+              <span className="inline-search-hint">
+                <Sparkles size={13} /> {deduplicatedPrompts.length} Ideas
+              </span>
+            )}
+          </div>
+          <FilterBar active={active} categories={categories} hashtags={hashtags} onSelect={setActive} />
         </div>
-        <FilterBar active={active} categories={categories} hashtags={hashtags} onSelect={setActive} />
-        <div className="results-heading"><div><span className="results-label">BROWSE THE LIBRARY</span><h3>{title}</h3></div><span className="results-number">{String(shown.length).padStart(2, '0')} <span>prompts</span></span></div>
+        <div className="results-heading">
+          <div>
+            <span className="results-label">BROWSE THE LIBRARY</span>
+            <h3>{title}</h3>
+          </div>
+          <div className="results-heading-right">
+            {(active !== 'All' || query.trim().length > 0) && (
+              <button
+                type="button"
+                className="results-reset-btn"
+                onClick={() => {
+                  setActive('All')
+                  setQuery('')
+                }}
+              >
+                <X size={13} /> Reset
+              </button>
+            )}
+            <span className="results-number">
+              <strong>{String(shown.length).padStart(2, '0')}</strong> <span>prompts</span>
+            </span>
+          </div>
+        </div>
         {shown.length ? <><div className="prompt-grid">{pageItems.map((prompt, index) => <PromptCard key={prompt.id} prompt={prompt} index={(currentPage - 1) * libraryPageSize + index} saved={savedIds.includes(prompt.id)} engagement={engagementFor(counts, prompt.id)} onToggleSave={() => toggleSave(prompt.id)} onCopy={() => record(prompt.id, 'copy')} onHashtag={showHashtag} />)}</div>{totalPages > 1 && <nav className="library-pagination" aria-label="Prompt pages"><button className="pagination-edge" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page"><ArrowLeft size={15} /> Prev</button><div className="pagination-pages">{pageNumbers(currentPage, totalPages).map((entry, index) => entry === 'gap' ? <span className="pagination-gap" key={`gap-${index}`}>…</span> : <button key={entry} className={`pagination-page ${entry === currentPage ? 'is-current' : ''}`} onClick={() => goToPage(entry)} aria-current={entry === currentPage ? 'page' : undefined}>{entry}</button>)}</div><span className="pagination-range">{String((currentPage - 1) * libraryPageSize + 1).padStart(2, '0')}–{String((currentPage - 1) * libraryPageSize + pageItems.length).padStart(2, '0')} of {String(shown.length).padStart(2, '0')}</span><button className="pagination-edge" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Next page">Next <ArrowRight size={15} /></button></nav>}</> : <div className="no-results"><span>✳</span><h3>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'No published posts yet' : 'No prompts here yet'}</h3><p>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'Your Blogger connection is working. Publish a post on the blog and it will appear here.' : 'Try another category or search term.'}</p>{!(blogStatus === 'connected' && deduplicatedPrompts.length === 0) && <button onClick={() => { setActive('All'); setQuery('') }}>Show all prompts <ArrowRight size={15} /></button>}</div>}
       </section>
-      <PosterGuideBlog />
       <AiModelsMarquee />
       <SiteFooter />
     </div></main></div></div>
@@ -1812,7 +1854,7 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
   }, [autocompleteOpen])
 
   const allPrompts = useMemo(
-    () => expandPromptSections(deduplicatePrompts(prompts)).filter((p) => Boolean(p.image) && !isPosterPrompt(p)),
+    () => expandPromptSections(deduplicatePrompts(prompts)).filter((p) => Boolean(p.image) && !isPosterPrompt(p) && !hasBlogsHashtag(p)),
     [prompts]
   )
 
@@ -3371,7 +3413,11 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
     if (!prompts || prompts.length === 0) return []
     const currentNorm = normalizeSlug(prompt?.slug || slug || '')
     const others = prompts.filter(
-      (item) => normalizeSlug(item.slug) !== currentNorm && item.id !== prompt?.id
+      (item) =>
+        normalizeSlug(item.slug) !== currentNorm &&
+        item.id !== prompt?.id &&
+        !isPosterPrompt(item) &&
+        !hasBlogsHashtag(item)
     )
     const sameCat = others.filter((item) => item.category === prompt?.category)
     const diffCat = others.filter((item) => item.category !== prompt?.category)
@@ -4149,6 +4195,55 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
       setShareMessage('Clipboard access was blocked. Copy the prompt above, then paste it into the tool.')
       window.setTimeout(() => setShareMessage(''), 4000)
     })
+  }
+
+  const isBlogPost = hasBlogsHashtag(prompt)
+  if (isBlogPost) {
+    const blogPlainForSchema = (
+      prompt.blogText ||
+      prompt.commonText ||
+      prompt.description ||
+      prompt.promptText ||
+      ''
+    ).trim()
+
+    return (
+      <div className="detail-shell">
+        <SeoHead
+          title={fullSeoTitle}
+          description={seoDescription}
+          keywords={seoKeywords}
+          canonical={pageUrl}
+          ogTitle={fullSeoTitle}
+          ogDescription={seoDescription}
+          ogImage={promptImage}
+          twitterTitle={fullSeoTitle}
+          twitterDescription={seoDescription}
+          twitterImage={promptImage}
+          robots="index, follow, max-image-preview:large"
+          schema={{
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: pageHeading,
+            description: seoDescription,
+            keywords: seoKeywords,
+            image: promptImage,
+            mainEntityOfPage: pageUrl,
+            datePublished: prompt.createdAt,
+            author: { '@type': 'Organization', name: 'ImgMojo' },
+            ...(blogPlainForSchema ? { articleBody: blogPlainForSchema } : {}),
+          }}
+        />
+        <Header onMenu={() => navigate('/')} />
+        <BlogPostView
+          prompt={prompt}
+          allPrompts={prompts}
+          pageHeading={pageHeading}
+          pageUrl={pageUrl}
+        />
+        <SiteFooter />
+      </div>
+    )
   }
 
   return (
@@ -6292,6 +6387,15 @@ function loadSideMenus(): SideMenuSection[] {
   return defaultSideMenus
 }
 
+function TeleprompterRouteSync() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    notifyTeleprompterRouteChange()
+    notifyCameraOverlayRouteChange()
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   const [bloggerConnected, setBloggerConnected] = useState(() => hasBloggerSession())
   const [bloggerConnecting, setBloggerConnecting] = useState(false)
@@ -6449,6 +6553,6 @@ export default function App() {
   const screenRecorderPage = pages.find((tool) => tool.id === 'screen-recorder')
   const certificateGeneratorEnabled = pages.some((tool) => tool.id === 'certificate-generator')
   const resumeBuilderEnabled = pages.some((tool) => tool.id === 'resume-builder')
-  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/prompts" element={<SeoHubRoute kind="prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/ai-prompts" element={<Navigate to="/prompts" replace />} /><Route path="/dynamic-prompts" element={<SeoHubRoute kind="dynamic-prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/dynamic-prompt" element={<Navigate to="/dynamic-prompts" replace />} /><Route path="/political-templates" element={<SeoHubRoute kind="political-templates" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/events" element={<EventsPosterPage menuSections={menuSections} prompts={prompts} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blogs" element={<AiBlogsPage prompts={prompts} blogStatus={blogStatus} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blog" element={<Navigate to="/ai-blogs" replace />} /><Route path="/generate-poster-for-events" element={<Navigate to="/events" replace />} /><Route path="/free-political-templates" element={<Navigate to="/political-templates" replace />} /><Route path="/create-political-templates-free" element={<Navigate to="/political-templates" replace />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}{resumeBuilderEnabled && <Route path="/resume" element={<Navigate to="/resume-builder" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/support" element={<div className="detail-shell"><SeoHead pageKey="support" /><Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} /><SupportMe /><SiteFooter /></div>} /><Route path="/support-me" element={<Navigate to="/support" replace />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /></PromptsContext.Provider>
+  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/prompts" element={<SeoHubRoute kind="prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/ai-prompts" element={<Navigate to="/prompts" replace />} /><Route path="/dynamic-prompts" element={<SeoHubRoute kind="dynamic-prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/dynamic-prompt" element={<Navigate to="/dynamic-prompts" replace />} /><Route path="/political-templates" element={<SeoHubRoute kind="political-templates" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/events" element={<EventsPosterPage menuSections={menuSections} prompts={prompts} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blogs" element={<AiBlogsPage prompts={prompts} blogStatus={blogStatus} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blog" element={<Navigate to="/ai-blogs" replace />} /><Route path="/trending-blogs" element={<TrendingBlogsPage prompts={prompts} blogStatus={blogStatus} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/TrendingBlogs" element={<Navigate to="/trending-blogs" replace />} /><Route path="/trending-blog" element={<Navigate to="/trending-blogs" replace />} /><Route path="/all-tools" element={<AllToolsPage header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/AllTools" element={<Navigate to="/all-tools" replace />} /><Route path="/tools" element={<Navigate to="/all-tools" replace />} /><Route path="/generate-poster-for-events" element={<Navigate to="/events" replace />} /><Route path="/free-political-templates" element={<Navigate to="/political-templates" replace />} /><Route path="/create-political-templates-free" element={<Navigate to="/political-templates" replace />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}{resumeBuilderEnabled && <Route path="/resume" element={<Navigate to="/resume-builder" replace />} />}<Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/support" element={<div className="detail-shell"><SeoHead pageKey="support" /><Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} /><SupportMe /><SiteFooter /></div>} /><Route path="/support-me" element={<Navigate to="/support" replace />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /><TeleprompterRouteSync /></PromptsContext.Provider>
 }
 

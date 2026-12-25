@@ -10,10 +10,14 @@ import './tools/sidebar/sidebarLayout.css'
 import './app/socialFollowPopup.css'
 import { applyCachedTheme, ensureSiteTheme } from './theme/siteTheme'
 import { ensureSidebarSettings } from './tools/sidebar/sidebarSettings'
+import { ensureTeleprompterOverlay } from './tools/screen-recorder/teleprompterBootstrap'
+import { ensureCameraOverlay } from './tools/screen-recorder/cameraBootstrap'
 
 applyCachedTheme()
 void ensureSiteTheme()
 void ensureSidebarSettings()
+ensureTeleprompterOverlay()
+ensureCameraOverlay()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

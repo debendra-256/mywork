@@ -528,6 +528,61 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     },
   },
 
+  // ALL CREATIVE TOOLS
+  'all-tools': {
+    title: `All Creative Tools – Free Online Image, Video, PDF & AI Tools | ${BRAND_SEO_TITLE}`,
+    description:
+      'Explore all free online creative tools on ImgMojo: Resume Builder, Certificate Generator, Cricket Scorecard, Unlock PDF, Screen Recorder, QR Code Generator, Image Compressor, Resizer, Cropper, Watermark Remover, and more.',
+    keywords:
+      'all creative tools, free online tools, image tools, video tools, PDF tools, resume builder, QR code generator, image compressor, image cropper, watermark remover, ImgMojo tools',
+    canonical: `${BASE_URL}/all-tools`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: `All Creative Tools | ${BRAND_SEO_TITLE}`,
+    ogDescription:
+      'A complete collection of free browser-based tools for images, videos, PDFs, creativity, and more on ImgMojo.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: 'ImgMojo All Creative Tools',
+    twitterCard: 'summary_large_image',
+    twitterTitle: `All Creative Tools | ${BRAND_SEO_TITLE}`,
+    twitterDescription:
+      'Browse all free online tools for images, videos, PDFs, and AI creativity on ImgMojo.',
+    twitterImage: DEFAULT_OG_IMAGE,
+  },
+
+  // TRENDING BLOGS
+  'trending-blogs': {
+    title: `Trending Blogs – Search #Blogs, #TechnicalBlogs & #AIBlogs | ${BRAND_SEO_TITLE}`,
+    description:
+      'Search and read Trending Blogs on ImgMojo across #Blogs, #TechnicalBlogs, #AIBlogs, and all *Blogs* hashtag topics.',
+    keywords:
+      'trending blogs, #Blogs, #TechnicalBlogs, #AIBlogs, technical blogs, AI blogs, blog search, ImgMojo blogs',
+    canonical: `${BASE_URL}/trending-blogs`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: `Trending Blogs | ${BRAND_SEO_TITLE}`,
+    ogDescription:
+      'Search and explore trending blog articles tagged with #Blogs, #TechnicalBlogs, #AIBlogs, and more on ImgMojo.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: 'ImgMojo Trending Blogs',
+    twitterCard: 'summary_large_image',
+    twitterTitle: `Trending Blogs | ${BRAND_SEO_TITLE}`,
+    twitterDescription:
+      'Search trending articles across #Blogs, #TechnicalBlogs, #AIBlogs, and all *Blogs* hashtag collections.',
+    twitterImage: DEFAULT_OG_IMAGE,
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      name: 'ImgMojo Trending Blogs',
+      url: `${BASE_URL}/trending-blogs`,
+      description:
+        'Searchable collection of trending blogs tagged with #Blogs, #TechnicalBlogs, #AIBlogs, and other *Blogs* hashtags on ImgMojo.',
+      publisher: { '@type': 'Organization', name: 'ImgMojo', url: BASE_URL },
+    },
+  },
+
   // SUPPORT ME
   support: {
     title: `Support me | ${BRAND_SEO_TITLE}`,

@@ -23,6 +23,8 @@ export interface Prompt {
   blogHtml?: string
   /** Plain-text version of the extracted <blog>...</blog> article for reading time and SEO metadata. */
   blogText?: string
+  /** Sanitized full HTML of the original post (preserving all images and text in original order for #Blogs posts). */
+  rawContentHtml?: string
   /** Structured image + prompt cards when a single blog post contains multiple prompts. */
   sections?: PromptSection[]
   /** When expanded into an individual card from a multi-prompt post, points back to the parent post ID. */
@@ -114,6 +116,64 @@ export function hasAiBlogsHashtag(prompt: Prompt): boolean {
     }
   }
   return false
+}
+
+/**
+ * Extracts all explicit `#` hashtags carried by a prompt (with `#` stripped),
+ * handling Blogger labels that pack multiple `#tags` into a single string.
+ */
+export function extractExplicitHashtags(prompt: Prompt): string[] {
+  const seen = new Set<string>()
+  const result: string[] = []
+  const pushTag = (rawTag: string) => {
+    const clean = rawTag.replace(/^#+/, '').trim()
+    if (!clean) return
+    const key = clean.toLowerCase()
+    if (seen.has(key)) return
+    seen.add(key)
+    result.push(clean)
+  }
+
+  for (const raw of prompt.hashtags ?? []) {
+    const parts = /[,\s]#/.test(raw) ? raw.split(/[\s,]+/) : [raw]
+    for (const part of parts) {
+      pushTag(part)
+    }
+  }
+  for (const raw of prompt.labels ?? []) {
+    const parts = /[,\s]#/.test(raw) ? raw.split(/[\s,]+/) : [raw]
+    for (const part of parts) {
+      const trimmed = part.trim()
+      if (trimmed.startsWith('#')) {
+        pushTag(trimmed)
+      }
+    }
+  }
+  return result
+}
+
+/**
+ * Returns true if a hashtag name matches the `*Blogs*` wildcard pattern (case-insensitive),
+ * e.g. `#Blogs`, `#TechnicalBlogs`, `#AIBlogs`, `#TrendingBlogs`, `#CodingBlogs`, etc.
+ */
+export function isBlogsHashtagName(tag: string): boolean {
+  const clean = tag.replace(/^#+/, '').trim().toLowerCase()
+  return clean.includes('blogs')
+}
+
+/**
+ * Extracts all `*Blogs*` hashtags (case-insensitive, `#` stripped) carried by a post.
+ */
+export function extractBlogsHashtags(prompt: Prompt): string[] {
+  return extractExplicitHashtags(prompt).filter(isBlogsHashtagName)
+}
+
+/**
+ * Matches posts carrying any `*Blogs*` hashtag (case-insensitive),
+ * such as `#Blogs`, `#TechnicalBlogs`, `#AIBlogs`, `#TrendingBlogs`, etc.
+ */
+export function hasBlogsHashtag(prompt: Prompt): boolean {
+  return extractBlogsHashtags(prompt).length > 0
 }
 
 export function promptHref(prompt: { slug: string; sectionAnchor?: string }): string {

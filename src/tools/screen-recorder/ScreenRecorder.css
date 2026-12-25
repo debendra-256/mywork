@@ -172,6 +172,34 @@
   align-items: stretch !important;
 }
 
+.sr-app-wrapper .recorder-layout.has-camera-panel,
+.recorder-fullscreen-body .recorder-layout.has-camera-panel {
+  grid-template-columns: minmax(260px, 305px) minmax(0, 1fr) minmax(260px, 305px) !important;
+  gap: 16px !important;
+}
+
+.recorder-camera-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-content: start;
+}
+
+@media (max-width: 1180px) {
+  .sr-app-wrapper .recorder-layout.has-camera-panel,
+  .recorder-fullscreen-body .recorder-layout.has-camera-panel {
+    grid-template-columns: minmax(225px, 255px) minmax(0, 1fr) minmax(225px, 255px) !important;
+    gap: 12px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .sr-app-wrapper .recorder-layout.has-camera-panel,
+  .recorder-fullscreen-body .recorder-layout.has-camera-panel {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 .sr-app-wrapper .recorder-preview {
   min-height: clamp(500px, calc(100vh - 225px), 850px) !important;
   height: 100% !important;
@@ -340,8 +368,8 @@
 
 .sr-tp-textarea {
   width: 100%;
-  min-height: 82px;
-  max-height: 180px;
+  min-height: 92px;
+  max-height: 220px;
   padding: 9px 11px;
   border: 1px solid #dfd6f3;
   border-radius: 10px;
@@ -351,8 +379,14 @@
   font-size: 12.5px;
   line-height: 1.45;
   resize: vertical;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   outline: none;
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 58, 237, 0.55) rgba(124, 58, 237, 0.08);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -434,6 +468,12 @@
   align-items: center;
   gap: 5px;
   flex-wrap: wrap;
+}
+
+.sr-cam-pos-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
 }
 
 .sr-tp-preset-chip {
@@ -1027,6 +1067,39 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.sr-tp-studio-row {
+  margin-bottom: 6px;
+}
+
+.sr-tp-studio-launch-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(245, 166, 35, 0.55);
+  background: linear-gradient(135deg, #f5a623, #d97706);
+  color: #09090b;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+
+.sr-tp-studio-launch-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.sr-tp-visibility-btn.voice-active {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #ef4444;
 }
 
 /* ==========================================================================

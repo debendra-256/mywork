@@ -1,9 +1,10 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   AlignLeft,
   ArrowDown,
   ArrowUp,
+  BookOpen,
   ChevronDown,
   Edit3,
   ExternalLink,
@@ -11,6 +12,9 @@ import {
   EyeOff,
   FlipHorizontal,
   GripVertical,
+  Maximize2,
+  Mic,
+  MicOff,
   Monitor,
   Move,
   Pause,
@@ -18,15 +22,32 @@ import {
   RotateCcw,
   ShieldCheck,
   Sliders,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react'
+import {
+  acquireStudioPiPSlot,
+  releaseStudioPiPSlot,
+  supportsStudioDocumentPiP,
+} from './studioPiP'
+import {
+  SPEECH_LANGUAGES,
+  formatDurationMMSS,
+  matchSpokenWords,
+  startVoiceEngine,
+  stopVoiceEngine,
+  supportsSpeechRecognition,
+  tokenizeScript,
+  updateVoiceEngineLanguage,
+} from './teleprompterVoice'
 
 const STORAGE_KEY = 'imgmojo_recorder_teleprompter_v2'
 const SYNC_CHANNEL_NAME = 'imgmojo_teleprompter_sync_v1'
 const OVERLAY_HOST_ID = 'imgmojo-teleprompter-host'
 const OVERLAY_STYLE_ID = 'imgmojo-teleprompter-styles'
 const RUNTIME_GLOBAL_KEY = '__IMGMOJO_TELEPROMPTER_RUNTIME__'
+const ROUTE_CHANGE_EVENT = 'imgmojo:route-change'
 const TAB_ID =
   typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
@@ -44,16 +65,28 @@ const DEFAULT_PERSISTED = {
   enabled: false,
   text: '',
   fontSize: 24,
+  textWidth: 55,
   speed: 28,
-  opacity: 0.94,
+  upcomingWords: 12,
+  textPosition: 'center', // 'left' | 'center' | 'right'
+  speechLanguage: 'en-US',
+  currentWordColor: '#f5a623',
+  otherWordsColor: '#ffffff',
+  backgroundColor: '#09090b',
+  advancedOpen: true,
+  selectedMicId: '',
+  selectedCamId: '',
+  opacity: 0.96,
   mirror: false,
+  readAllMode: false,
   autoScrollOnRecord: true,
+  settingsOpen: false,
   visibleOnPage: true,
   collapsed: false,
   posX: null,
   posY: null,
   boxWidth: 740,
-  stageHeight: 176,
+  stageHeight: 192,
 }
 
 function getRuntime() {
@@ -63,6 +96,7 @@ function getRuntime() {
       overlayHostEl: null,
       floatingWindow: null,
       floatingRoot: null,
+      floatingIsStudioPiP: false,
       openingFloating: false,
       externalFloatingTabId: null,
       generation: 0,
@@ -74,6 +108,7 @@ function getRuntime() {
       overlayHostEl: null,
       floatingWindow: null,
       floatingRoot: null,
+      floatingIsStudioPiP: false,
       openingFloating: false,
       externalFloatingTabId: null,
       generation: 0,
@@ -85,21 +120,10 @@ function getRuntime() {
   return window[RUNTIME_GLOBAL_KEY]
 }
 
-function getActivePiPWindow() {
-  if (typeof window === 'undefined') return null
-  try {
-    const pipWin = window.documentPictureInPicture?.window || null
-    return pipWin && !pipWin.closed ? pipWin : null
-  } catch {
-    return null
-  }
-}
-
 function hasAnyOpenFloatingWindow() {
   const runtime = getRuntime()
   if (runtime.openingFloating) return true
   if (runtime.floatingWindow && !runtime.floatingWindow.closed) return true
-  if (getActivePiPWindow()) return true
   if (runtime.externalFloatingTabId && runtime.externalFloatingTabId !== TAB_ID) return true
   return false
 }
@@ -110,6 +134,13 @@ function clampNumber(value, min, max, fallback) {
   return Math.min(max, Math.max(min, num))
 }
 
+function sanitizeHexColor(value, fallback) {
+  if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value.trim())) {
+    return value.trim()
+  }
+  return fallback
+}
+
 function loadPersistedState() {
   if (typeof window === 'undefined') return { ...DEFAULT_PERSISTED }
   try {
@@ -118,18 +149,49 @@ function loadPersistedState() {
       window.localStorage.getItem('imgmojo_recorder_teleprompter_v1')
     if (!raw) return { ...DEFAULT_PERSISTED }
     const parsed = JSON.parse(raw)
+    const validPos =
+      parsed.textPosition === 'left' || parsed.textPosition === 'right'
+        ? parsed.textPosition
+        : 'center'
     return {
       ...DEFAULT_PERSISTED,
       enabled: Boolean(parsed.enabled),
       text: typeof parsed.text === 'string' ? parsed.text : '',
-      fontSize: clampNumber(parsed.fontSize, 16, 44, DEFAULT_PERSISTED.fontSize),
+      fontSize: clampNumber(parsed.fontSize, 16, 64, DEFAULT_PERSISTED.fontSize),
+      textWidth: clampNumber(parsed.textWidth, 25, 100, DEFAULT_PERSISTED.textWidth),
       speed: clampNumber(parsed.speed, 0, 100, DEFAULT_PERSISTED.speed),
+      upcomingWords: clampNumber(parsed.upcomingWords, 3, 35, DEFAULT_PERSISTED.upcomingWords),
+      textPosition: validPos,
+      speechLanguage:
+        typeof parsed.speechLanguage === 'string' && parsed.speechLanguage.trim()
+          ? parsed.speechLanguage
+          : DEFAULT_PERSISTED.speechLanguage,
+      currentWordColor: sanitizeHexColor(
+        parsed.currentWordColor,
+        DEFAULT_PERSISTED.currentWordColor
+      ),
+      otherWordsColor: sanitizeHexColor(
+        parsed.otherWordsColor,
+        DEFAULT_PERSISTED.otherWordsColor
+      ),
+      backgroundColor: sanitizeHexColor(
+        parsed.backgroundColor,
+        DEFAULT_PERSISTED.backgroundColor
+      ),
+      advancedOpen:
+        typeof parsed.advancedOpen === 'boolean'
+          ? parsed.advancedOpen
+          : DEFAULT_PERSISTED.advancedOpen,
+      selectedMicId: typeof parsed.selectedMicId === 'string' ? parsed.selectedMicId : '',
+      selectedCamId: typeof parsed.selectedCamId === 'string' ? parsed.selectedCamId : '',
       opacity: clampNumber(parsed.opacity, 0.45, 1, DEFAULT_PERSISTED.opacity),
       mirror: Boolean(parsed.mirror),
+      readAllMode: Boolean(parsed.readAllMode),
       autoScrollOnRecord:
         typeof parsed.autoScrollOnRecord === 'boolean'
           ? parsed.autoScrollOnRecord
           : DEFAULT_PERSISTED.autoScrollOnRecord,
+      settingsOpen: Boolean(parsed.settingsOpen),
       visibleOnPage:
         typeof parsed.visibleOnPage === 'boolean'
           ? parsed.visibleOnPage
@@ -138,7 +200,7 @@ function loadPersistedState() {
       posX: typeof parsed.posX === 'number' && Number.isFinite(parsed.posX) ? parsed.posX : null,
       posY: typeof parsed.posY === 'number' && Number.isFinite(parsed.posY) ? parsed.posY : null,
       boxWidth: clampNumber(parsed.boxWidth, 340, 1140, DEFAULT_PERSISTED.boxWidth),
-      stageHeight: clampNumber(parsed.stageHeight, 96, 480, DEFAULT_PERSISTED.stageHeight),
+      stageHeight: clampNumber(parsed.stageHeight, 96, 520, DEFAULT_PERSISTED.stageHeight),
     }
   } catch {
     return { ...DEFAULT_PERSISTED }
@@ -150,10 +212,22 @@ function extractPersisted(state) {
     enabled: state.enabled,
     text: state.text,
     fontSize: state.fontSize,
+    textWidth: state.textWidth,
     speed: state.speed,
+    upcomingWords: state.upcomingWords,
+    textPosition: state.textPosition,
+    speechLanguage: state.speechLanguage,
+    currentWordColor: state.currentWordColor,
+    otherWordsColor: state.otherWordsColor,
+    backgroundColor: state.backgroundColor,
+    advancedOpen: state.advancedOpen,
+    selectedMicId: state.selectedMicId,
+    selectedCamId: state.selectedCamId,
     opacity: state.opacity,
     mirror: state.mirror,
+    readAllMode: state.readAllMode,
     autoScrollOnRecord: state.autoScrollOnRecord,
+    settingsOpen: state.settingsOpen,
     visibleOnPage: state.visibleOnPage,
     collapsed: state.collapsed,
     posX: state.posX,
@@ -193,11 +267,43 @@ function flushPersistedState() {
   pendingBroadcast = false
 }
 
-function schedulePersist(broadcast = true) {
+function schedulePersist(broadcast = true, immediate = false) {
   if (typeof window === 'undefined') return
   if (broadcast) pendingBroadcast = true
+  if (immediate) {
+    flushPersistedState()
+    return
+  }
   if (persistTimer) window.clearTimeout(persistTimer)
   persistTimer = window.setTimeout(flushPersistedState, 220)
+}
+
+function broadcastPlaybackState({ scrolling, reset = false, scrollRatio } = {}) {
+  if (!syncChannel) return
+  try {
+    syncChannel.postMessage({
+      type: 'playback',
+      scrolling,
+      reset,
+      scrollRatio,
+    })
+  } catch {
+    // Ignore closed channel
+  }
+}
+
+function broadcastRecorderStatus(nextStatus, { scrolling, reset = false } = {}) {
+  if (!syncChannel) return
+  try {
+    syncChannel.postMessage({
+      type: 'recorder-status',
+      status: nextStatus,
+      scrolling,
+      reset,
+    })
+  } catch {
+    // Ignore closed channel
+  }
 }
 
 // Preserved outside React state so 60/120fps scrolling causes ZERO React re-renders
@@ -206,10 +312,55 @@ let sharedScrollRatio = 0
 let storeState = {
   ...loadPersistedState(),
   scrolling: false,
+  voiceTracking: false,
+  voiceStatus: 'ready', // 'ready' | 'listening' | 'unsupported' | 'error'
+  voiceError: '',
+  currentWordIndex: 0,
+  wordJumpToken: 0,
+  studioOpen: false,
   resetToken: 0,
   floatingMode: 'none', // 'none' | 'pip' | 'popup'
   floatingError: '',
   suppressedForCapture: false,
+}
+
+// Isolated 1-second reading elapsed timer store so TeleprompterDisplay script NEVER re-renders on ticks
+let elapsedSecondsState = 0
+let elapsedTimerId = 0
+const elapsedListeners = new Set()
+
+function notifyElapsedListeners() {
+  elapsedListeners.forEach((listener) => listener())
+}
+
+function syncElapsedTimer() {
+  if (typeof window === 'undefined') return
+  const shouldTick = Boolean(storeState.scrolling || storeState.voiceTracking)
+  if (shouldTick && !elapsedTimerId) {
+    elapsedTimerId = window.setInterval(() => {
+      elapsedSecondsState += 1
+      notifyElapsedListeners()
+    }, 1000)
+  } else if (!shouldTick && elapsedTimerId) {
+    window.clearInterval(elapsedTimerId)
+    elapsedTimerId = 0
+  }
+}
+
+export function resetTeleprompterElapsed() {
+  elapsedSecondsState = 0
+  notifyElapsedListeners()
+}
+
+export function useTeleprompterElapsed() {
+  return useSyncExternalStore(
+    (listener) => {
+      elapsedListeners.add(listener)
+      return () => elapsedListeners.delete(listener)
+    },
+    () => elapsedSecondsState,
+    () => elapsedSecondsState
+  )
 }
 
 // Separate lightweight store for 1-second recording ticks so TeleprompterDisplay NEVER re-renders on ticks
@@ -261,12 +412,37 @@ function broadcastFloatingOwner(ownerTabId) {
   }
 }
 
-function setStoreState(updater, { persist = true, broadcast = true } = {}) {
+const IMMEDIATE_PERSIST_KEYS = [
+  'enabled',
+  'visibleOnPage',
+  'autoScrollOnRecord',
+  'mirror',
+  'readAllMode',
+  'collapsed',
+  'settingsOpen',
+  'textPosition',
+  'speechLanguage',
+  'currentWordColor',
+  'otherWordsColor',
+  'backgroundColor',
+  'advancedOpen',
+  'selectedMicId',
+  'selectedCamId',
+]
+
+function setStoreState(updater, { persist = true, broadcast = true, immediate = false } = {}) {
   const nextPartial = typeof updater === 'function' ? updater(storeState) : updater
   if (!nextPartial || typeof nextPartial !== 'object') return
+  const prevLang = storeState.speechLanguage
   storeState = { ...storeState, ...nextPartial }
+  if (storeState.speechLanguage !== prevLang && storeState.voiceTracking) {
+    updateVoiceEngineLanguage(storeState.speechLanguage)
+  }
+  syncElapsedTimer()
   if (persist) {
-    schedulePersist(broadcast)
+    const shouldFlushNow =
+      immediate || IMMEDIATE_PERSIST_KEYS.some((key) => Object.prototype.hasOwnProperty.call(nextPartial, key))
+    schedulePersist(broadcast, shouldFlushNow)
   }
   syncOverlayHost()
   notifyListeners()
@@ -274,13 +450,38 @@ function setStoreState(updater, { persist = true, broadcast = true } = {}) {
 
 if (syncChannel) {
   syncChannel.onmessage = (event) => {
-    if (event.data?.type === 'sync' && event.data.payload) {
-      setStoreState(event.data.payload, { persist: false, broadcast: false })
-    } else if (event.data?.type === 'floating-owner') {
+    const msg = event.data
+    if (!msg || typeof msg !== 'object') return
+    if (msg.type === 'sync' && msg.payload) {
+      setStoreState(msg.payload, { persist: false, broadcast: false })
+    } else if (msg.type === 'floating-owner') {
       const runtime = getRuntime()
-      runtime.externalFloatingTabId = event.data.ownerTabId || null
+      runtime.externalFloatingTabId = msg.ownerTabId || null
       syncOverlayHost()
       notifyListeners()
+    } else if (msg.type === 'playback') {
+      if (typeof msg.scrollRatio === 'number' && Number.isFinite(msg.scrollRatio)) {
+        sharedScrollRatio = clampNumber(msg.scrollRatio, 0, 1, sharedScrollRatio)
+      }
+      setStoreState(
+        (prev) => ({
+          ...(typeof msg.scrolling === 'boolean' ? { scrolling: msg.scrolling } : {}),
+          ...(msg.reset ? { resetToken: prev.resetToken + 1 } : {}),
+        }),
+        { persist: false, broadcast: false }
+      )
+    } else if (msg.type === 'recorder-status' && msg.status) {
+      setRecorderStatusState(msg.status)
+      if (msg.reset) sharedScrollRatio = 0
+      if (typeof msg.scrolling === 'boolean' || msg.reset) {
+        setStoreState(
+          (prev) => ({
+            ...(typeof msg.scrolling === 'boolean' ? { scrolling: msg.scrolling } : {}),
+            ...(msg.reset ? { resetToken: prev.resetToken + 1 } : {}),
+          }),
+          { persist: false, broadcast: false }
+        )
+      }
     }
   }
 }
@@ -296,11 +497,21 @@ if (typeof window !== 'undefined') {
       }
     }
   })
+  window.addEventListener('popstate', () => {
+    syncOverlayHost()
+  })
+  window.addEventListener(ROUTE_CHANGE_EVENT, () => {
+    syncOverlayHost()
+  })
   window.addEventListener('pagehide', () => {
     if (persistTimer) flushPersistedState()
     const runtime = getRuntime()
     if (runtime.floatingWindow) broadcastFloatingOwner(null)
   })
+}
+
+export function syncTeleprompterForRoute() {
+  syncOverlayHost()
 }
 
 export function getTeleprompterState() {
@@ -326,35 +537,181 @@ export function updateTeleprompter(partial, options) {
 
 export function resetTeleprompterScroll() {
   sharedScrollRatio = 0
+  resetTeleprompterElapsed()
   setStoreState(
     (prev) => ({
+      currentWordIndex: 0,
+      wordJumpToken: prev.wordJumpToken + 1,
       resetToken: prev.resetToken + 1,
     }),
     { persist: false }
   )
+  broadcastPlaybackState({ reset: true, scrollRatio: 0 })
+}
+
+export function setTeleprompterWordIndex(wordIndex, { scrollToWord = true } = {}) {
+  const { words } = tokenizeScript(storeState.text)
+  const maxIdx = Math.max(0, words.length - 1)
+  const clamped = Math.round(clampNumber(wordIndex, 0, maxIdx, 0))
+  if (words.length > 1) {
+    sharedScrollRatio = clamped / (words.length - 1)
+  } else {
+    sharedScrollRatio = 0
+  }
+  setStoreState(
+    (prev) => ({
+      currentWordIndex: clamped,
+      ...(scrollToWord ? { wordJumpToken: prev.wordJumpToken + 1 } : {}),
+    }),
+    { persist: false, broadcast: false }
+  )
+}
+
+export function stopVoiceTracking() {
+  stopVoiceEngine()
+  setStoreState(
+    {
+      voiceTracking: false,
+      voiceStatus: 'ready',
+    },
+    { persist: false }
+  )
+}
+
+export function startVoiceTracking() {
+  if (!storeState.text.trim()) {
+    setStoreState(
+      {
+        voiceTracking: false,
+        voiceStatus: 'error',
+        voiceError: 'Add a script first before starting Voice Tracking.',
+      },
+      { persist: false }
+    )
+    return false
+  }
+
+  setStoreState(
+    {
+      scrolling: false,
+      readAllMode: false,
+      voiceTracking: true,
+      voiceStatus: 'listening',
+      voiceError: '',
+      collapsed: false,
+    },
+    { persist: false }
+  )
+
+  const started = startVoiceEngine({
+    language: storeState.speechLanguage || 'en-US',
+    onWords: (spokenWords) => {
+      const { words } = tokenizeScript(storeState.text)
+      if (!words.length) return
+      const nextIdx = matchSpokenWords(spokenWords, words, storeState.currentWordIndex)
+      if (nextIdx !== storeState.currentWordIndex) {
+        sharedScrollRatio = words.length > 1 ? nextIdx / (words.length - 1) : 0
+        setStoreState(
+          (prev) => ({
+            currentWordIndex: nextIdx,
+            wordJumpToken: prev.wordJumpToken + 1,
+          }),
+          { persist: false, broadcast: false }
+        )
+      }
+    },
+    onStatus: (status) => {
+      setStoreState(
+        {
+          voiceStatus: status,
+          ...(status === 'error' || status === 'unsupported' ? { voiceTracking: false } : {}),
+        },
+        { persist: false }
+      )
+    },
+    onError: (msg) => {
+      setStoreState({ voiceError: msg || '' }, { persist: false })
+    },
+  })
+
+  if (!started) {
+    setStoreState({ voiceTracking: false }, { persist: false })
+  }
+  return started
+}
+
+export function toggleVoiceTracking() {
+  if (storeState.voiceTracking) {
+    stopVoiceTracking()
+    return false
+  }
+  return startVoiceTracking()
+}
+
+export function openTeleprompterStudio() {
+  setStoreState(
+    {
+      enabled: true,
+      studioOpen: true,
+    },
+    { immediate: true }
+  )
+}
+
+export function closeTeleprompterStudio() {
+  setStoreState({ studioOpen: false }, { persist: false })
 }
 
 export function resetTeleprompterPosition() {
-  setStoreState({
-    posX: null,
-    posY: null,
-    boxWidth: DEFAULT_PERSISTED.boxWidth,
-    stageHeight: DEFAULT_PERSISTED.stageHeight,
-  })
+  setStoreState(
+    {
+      posX: null,
+      posY: null,
+      boxWidth: DEFAULT_PERSISTED.boxWidth,
+      stageHeight: DEFAULT_PERSISTED.stageHeight,
+    },
+    { immediate: true }
+  )
+}
+
+export function toggleReadAllMode() {
+  const nextReadAll = !storeState.readAllMode
+  if (nextReadAll && storeState.voiceTracking) {
+    stopVoiceEngine()
+  }
+  setStoreState(
+    {
+      readAllMode: nextReadAll,
+      ...(nextReadAll
+        ? { scrolling: false, voiceTracking: false, voiceStatus: 'ready', collapsed: false }
+        : {}),
+    },
+    { immediate: true }
+  )
+  return nextReadAll
 }
 
 export function toggleTeleprompterScroll() {
+  if (storeState.voiceTracking) {
+    stopVoiceEngine()
+  }
+  let nextScrollingState = false
   setStoreState(
     (prev) => {
       const nextScrolling = !prev.scrolling
+      nextScrollingState = nextScrolling
       return {
         scrolling: nextScrolling,
+        ...(nextScrolling ? { readAllMode: false } : {}),
+        voiceTracking: false,
+        voiceStatus: 'ready',
         speed: nextScrolling && prev.speed <= 0 ? DEFAULT_PERSISTED.speed : prev.speed,
         collapsed: nextScrolling ? false : prev.collapsed,
       }
     },
-    { persist: true }
+    { persist: true, immediate: true }
   )
+  broadcastPlaybackState({ scrolling: nextScrollingState, scrollRatio: sharedScrollRatio })
 }
 
 export function supportsDocumentPiP() {
@@ -376,6 +733,7 @@ export function syncRecorderToTeleprompter(event, payload = {}) {
       }),
       { persist: false }
     )
+    broadcastRecorderStatus(recorderStatusState)
   } else if (event === 'countdown') {
     const cameraOnly =
       typeof payload.cameraOnly === 'boolean'
@@ -399,6 +757,7 @@ export function syncRecorderToTeleprompter(event, payload = {}) {
       }),
       { persist: false }
     )
+    broadcastRecorderStatus(recorderStatusState, { scrolling: false, reset: shouldResetAtEnd })
   } else if (event === 'start') {
     setRecorderStatusState({
       recording: true,
@@ -406,13 +765,18 @@ export function syncRecorderToTeleprompter(event, payload = {}) {
       countdown: null,
       timeLabel: payload.timeLabel || '00:00',
     })
+    let nextScrolling = false
     setStoreState(
-      (prev) => ({
-        scrolling: prev.enabled && prev.autoScrollOnRecord && prev.speed > 0,
-        suppressedForCapture: !recorderStatusState.cameraOnly && prev.floatingMode === 'none',
-      }),
+      (prev) => {
+        nextScrolling = prev.enabled && prev.autoScrollOnRecord && prev.speed > 0
+        return {
+          scrolling: nextScrolling,
+          suppressedForCapture: !recorderStatusState.cameraOnly && prev.floatingMode === 'none',
+        }
+      },
       { persist: false }
     )
+    broadcastRecorderStatus(recorderStatusState, { scrolling: nextScrolling })
   } else if (event === 'tick') {
     if (!storeState.enabled) return
     setRecorderStatusState((prev) => ({
@@ -421,6 +785,7 @@ export function syncRecorderToTeleprompter(event, payload = {}) {
       countdown: null,
       timeLabel: payload.timeLabel || prev.timeLabel,
     }))
+    broadcastRecorderStatus(recorderStatusState)
   } else if (event === 'pause') {
     setRecorderStatusState((prev) => ({
       recording: true,
@@ -428,18 +793,22 @@ export function syncRecorderToTeleprompter(event, payload = {}) {
       timeLabel: payload.timeLabel || prev.timeLabel,
     }))
     setStoreState({ scrolling: false }, { persist: false })
+    broadcastRecorderStatus(recorderStatusState, { scrolling: false })
   } else if (event === 'resume') {
     setRecorderStatusState((prev) => ({
       recording: true,
       paused: false,
       timeLabel: payload.timeLabel || prev.timeLabel,
     }))
+    let nextScrolling = false
     setStoreState(
-      (prev) => ({
-        scrolling: prev.enabled && prev.autoScrollOnRecord && prev.speed > 0,
-      }),
+      (prev) => {
+        nextScrolling = prev.enabled && prev.autoScrollOnRecord && prev.speed > 0
+        return { scrolling: nextScrolling }
+      },
       { persist: false }
     )
+    broadcastRecorderStatus(recorderStatusState, { scrolling: nextScrolling })
   } else if (event === 'stop') {
     setRecorderStatusState({
       recording: false,
@@ -450,6 +819,7 @@ export function syncRecorderToTeleprompter(event, payload = {}) {
       displaySurface: null,
     })
     setStoreState({ scrolling: false, suppressedForCapture: false }, { persist: false })
+    broadcastRecorderStatus(recorderStatusState, { scrolling: false })
   } else if (event === 'idle') {
     const wasActiveRecording =
       recorderStatusState.recording || recorderStatusState.countdown !== null
@@ -468,6 +838,9 @@ export function syncRecorderToTeleprompter(event, payload = {}) {
       }),
       { persist: false }
     )
+    if (wasActiveRecording) {
+      broadcastRecorderStatus(recorderStatusState, { scrolling: false })
+    }
   }
 }
 
@@ -480,11 +853,11 @@ const TELEPROMPTER_OVERLAY_CSS = `
   left: 50%;
   z-index: 2147483647;
   width: min(740px, calc(100vw - 24px));
-  border-radius: 16px;
-  border: 1px solid rgba(167, 139, 250, 0.42);
-  background: rgba(13, 16, 29, var(--tp-opacity, 0.94));
+  border-radius: 14px;
+  border: 1px solid rgba(245, 166, 35, 0.32);
+  background: var(--tp-bg, #09090b);
   color: #f8fafc;
-  box-shadow: 0 14px 36px rgba(5, 8, 22, 0.48);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
   user-select: none;
@@ -500,22 +873,21 @@ const TELEPROMPTER_OVERLAY_CSS = `
 }
 
 .imgmojo-tp-shell.imgmojo-tp-dragging {
-  box-shadow: 0 20px 48px rgba(124, 58, 237, 0.36), 0 0 0 1.5px rgba(196, 181, 253, 0.78);
+  box-shadow: 0 20px 52px rgba(245, 166, 35, 0.28), 0 0 0 1.5px rgba(245, 166, 35, 0.78);
 }
 
 .imgmojo-tp-shell.imgmojo-tp-window {
-  position: fixed;
-  inset: 0;
-  top: 0 !important;
-  left: 0 !important;
+  position: relative;
+  top: auto !important;
+  left: auto !important;
   transform: none !important;
-  width: 100vw !important;
-  height: 100vh !important;
+  width: 100% !important;
+  height: 100% !important;
   border-radius: 0;
   border: 0;
   display: flex;
   flex-direction: column;
-  background: #0d101d;
+  background: var(--tp-bg, #09090b);
   box-shadow: none;
 }
 
@@ -528,10 +900,10 @@ const TELEPROMPTER_OVERLAY_CSS = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 7px;
-  padding: 7px 10px;
-  background: rgba(255, 255, 255, 0.065);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   flex-wrap: wrap;
   cursor: grab;
   touch-action: none;
@@ -541,8 +913,16 @@ const TELEPROMPTER_OVERLAY_CSS = `
   cursor: grabbing;
 }
 
-.imgmojo-tp-window .imgmojo-tp-bar {
-  cursor: move;
+.imgmojo-tp-pip .imgmojo-tp-bar {
+  cursor: default;
+}
+
+.imgmojo-tp-popup .imgmojo-tp-bar {
+  cursor: grab;
+}
+
+.imgmojo-tp-popup .imgmojo-tp-bar:active {
+  cursor: grabbing;
 }
 
 .imgmojo-tp-collapsed .imgmojo-tp-bar {
@@ -560,7 +940,7 @@ const TELEPROMPTER_OVERLAY_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: rgba(196, 181, 253, 0.85);
+  color: rgba(245, 166, 35, 0.85);
   flex-shrink: 0;
 }
 
@@ -570,14 +950,20 @@ const TELEPROMPTER_OVERLAY_CSS = `
   gap: 6px;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: rgba(124, 58, 237, 0.28);
-  color: #e9d5ff;
-  border: 1px solid rgba(167, 139, 250, 0.35);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e4e4e7;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   white-space: nowrap;
+}
+
+.imgmojo-tp-badge.listening {
+  background: rgba(245, 166, 35, 0.22);
+  color: #fde68a;
+  border-color: rgba(245, 166, 35, 0.58);
 }
 
 .imgmojo-tp-badge.rec {
@@ -608,7 +994,12 @@ const TELEPROMPTER_OVERLAY_CSS = `
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a78bfa;
+  background: #a1a1aa;
+}
+
+.imgmojo-tp-badge.listening .imgmojo-tp-dot {
+  background: #f5a623;
+  animation: imgmojoTpPulse 1s infinite;
 }
 
 .imgmojo-tp-badge.rec .imgmojo-tp-dot {
@@ -656,19 +1047,27 @@ const TELEPROMPTER_OVERLAY_CSS = `
 }
 
 .imgmojo-tp-btn.active {
-  background: rgba(124, 58, 237, 0.62);
-  border-color: rgba(196, 181, 253, 0.72);
-  color: #ffffff;
+  background: rgba(245, 166, 35, 0.24);
+  border-color: rgba(245, 166, 35, 0.72);
+  color: #fde68a;
 }
 
 .imgmojo-tp-btn.primary {
-  background: linear-gradient(135deg, #7c3aed, #6366f1);
-  border-color: rgba(196, 181, 253, 0.45);
-  color: #ffffff;
+  background: linear-gradient(135deg, #f5a623, #d97706);
+  border-color: rgba(253, 224, 71, 0.45);
+  color: #09090b;
+  font-weight: 750;
 }
 
 .imgmojo-tp-btn.primary:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.08);
+}
+
+.imgmojo-tp-btn.voice-live {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  border-color: rgba(252, 165, 165, 0.65);
+  color: #ffffff;
+  font-weight: 750;
 }
 
 .imgmojo-tp-btn.danger:hover {
@@ -712,20 +1111,20 @@ const TELEPROMPTER_OVERLAY_CSS = `
 }
 
 .imgmojo-tp-speed-box input[type="range"] {
-  width: 58px;
+  width: 56px;
   height: 4px;
   margin: 0;
-  accent-color: #a78bfa;
+  accent-color: #f5a623;
   cursor: pointer;
 }
 
 .imgmojo-tp-speed-input {
-  width: 40px;
+  width: 38px;
   height: 21px;
   padding: 0 4px;
-  border: 1px solid rgba(196, 181, 253, 0.35);
+  border: 1px solid rgba(245, 166, 35, 0.35);
   border-radius: 5px;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(9, 9, 11, 0.92);
   color: #ffffff;
   font-size: 11.5px;
   font-weight: 750;
@@ -742,19 +1141,19 @@ const TELEPROMPTER_OVERLAY_CSS = `
 }
 
 .imgmojo-tp-speed-input:focus {
-  border-color: #a78bfa;
-  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.32);
+  border-color: #f5a623;
+  box-shadow: 0 0 0 2px rgba(245, 166, 35, 0.32);
 }
 
 .imgmojo-tp-drawer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 7px 12px;
-  background: rgba(8, 11, 22, 0.85);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 7px 11px;
+  background: rgba(18, 18, 22, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 11px;
   color: #cbd5e1;
 }
@@ -762,21 +1161,52 @@ const TELEPROMPTER_OVERLAY_CSS = `
 .imgmojo-tp-drawer-group {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .imgmojo-tp-drawer-group input[type="range"] {
-  width: 72px;
+  width: 64px;
   height: 4px;
   margin: 0;
-  accent-color: #a78bfa;
+  accent-color: #f5a623;
   cursor: pointer;
 }
 
 .imgmojo-tp-drawer-group strong {
-  color: #ffffff;
+  color: #f5a623;
   font-variant-numeric: tabular-nums;
-  min-width: 30px;
+  min-width: 28px;
+}
+
+.imgmojo-tp-select {
+  height: 23px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #141418;
+  color: #f4f4f5;
+  font-size: 11px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.imgmojo-tp-color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #d4d4d8;
+}
+
+.imgmojo-tp-color-chip input[type="color"] {
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
 }
 
 .imgmojo-tp-presets {
@@ -791,22 +1221,22 @@ const TELEPROMPTER_OVERLAY_CSS = `
   padding: 0 7px;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.05);
+  color: #e4e4e7;
   font-size: 10.5px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .imgmojo-tp-preset:hover {
-  background: rgba(167, 139, 250, 0.25);
-  border-color: rgba(196, 181, 253, 0.45);
+  background: rgba(245, 166, 35, 0.22);
+  border-color: rgba(245, 166, 35, 0.45);
 }
 
 .imgmojo-tp-preset.active {
-  background: rgba(124, 58, 237, 0.65);
-  border-color: rgba(196, 181, 253, 0.8);
-  color: #ffffff;
+  background: rgba(245, 166, 35, 0.28);
+  border-color: rgba(245, 166, 35, 0.85);
+  color: #fde68a;
 }
 
 .imgmojo-tp-scrubber-row {
@@ -814,32 +1244,63 @@ const TELEPROMPTER_OVERLAY_CSS = `
   align-items: center;
   gap: 8px;
   padding: 4px 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .imgmojo-tp-scrubber {
   flex: 1;
-  height: 5px;
+  height: 4px;
   margin: 0;
-  accent-color: #a78bfa;
+  accent-color: #f5a623;
   cursor: pointer;
 }
 
 .imgmojo-tp-pct {
   font-size: 10.5px;
   font-weight: 700;
-  color: #94a3b8;
+  color: #f5a623;
   min-width: 32px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
+.imgmojo-tp-stat-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #71717a;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.imgmojo-tp-stat-chips strong {
+  color: #e4e4e7;
+  margin-left: 3px;
+}
+
+.imgmojo-tp-voice-err {
+  padding: 4px 12px;
+  background: rgba(239, 68, 68, 0.16);
+  border-bottom: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .imgmojo-tp-stage {
   position: relative;
-  height: 176px;
+  height: 192px;
   overflow: hidden;
   contain: strict;
+  background: var(--tp-bg, #09090b);
+}
+
+.imgmojo-tp-stage.is-scrollable {
+  contain: layout style;
 }
 
 .imgmojo-tp-window .imgmojo-tp-stage {
@@ -857,7 +1318,7 @@ const TELEPROMPTER_OVERLAY_CSS = `
 }
 
 .imgmojo-tp-track {
-  padding: 28px 30px 0 26px;
+  padding: 28px 24px 0 24px;
   transform: translate3d(0, 0, 0);
   will-change: transform;
   backface-visibility: hidden;
@@ -869,7 +1330,7 @@ const TELEPROMPTER_OVERLAY_CSS = `
   top: 8px;
   right: 5px;
   bottom: 8px;
-  width: 5px;
+  width: 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
   z-index: 4;
@@ -880,7 +1341,7 @@ const TELEPROMPTER_OVERLAY_CSS = `
   width: 100%;
   height: 28px;
   border-radius: 999px;
-  background: rgba(167, 139, 250, 0.65);
+  background: rgba(245, 166, 35, 0.72);
   transform: translate3d(0, 0, 0);
   will-change: transform;
 }
@@ -892,8 +1353,8 @@ const TELEPROMPTER_OVERLAY_CSS = `
   z-index: 5;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(30, 24, 12, 0.92);
-  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(24, 18, 8, 0.94);
+  border: 1px solid rgba(245, 166, 35, 0.58);
   color: #fde68a;
   font-size: 10.5px;
   font-weight: 700;
@@ -906,37 +1367,29 @@ const TELEPROMPTER_OVERLAY_CSS = `
   left: 0;
   right: 0;
   top: 28%;
-  height: 2px;
+  height: 1px;
   background: linear-gradient(
     90deg,
-    rgba(167, 139, 250, 0.9) 0%,
-    rgba(167, 139, 250, 0.12) 12%,
-    rgba(167, 139, 250, 0.12) 88%,
-    rgba(167, 139, 250, 0.9) 100%
+    rgba(245, 166, 35, 0.08) 0%,
+    rgba(245, 166, 35, 0.55) 50%,
+    rgba(245, 166, 35, 0.08) 100%
   );
   pointer-events: none;
   z-index: 3;
 }
 
-.imgmojo-tp-eyeline::before,
 .imgmojo-tp-eyeline::after {
   content: "";
   position: absolute;
-  top: -4px;
-  width: 0;
-  height: 0;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-}
-
-.imgmojo-tp-eyeline::before {
-  left: 4px;
-  border-left: 7px solid #a78bfa;
-}
-
-.imgmojo-tp-eyeline::after {
-  right: 4px;
-  border-right: 7px solid #a78bfa;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid #f5a623;
+  background: radial-gradient(circle, #f5a623 0%, #f5a623 26%, transparent 32%);
+  box-shadow: 0 0 10px rgba(245, 166, 35, 0.5);
 }
 
 .imgmojo-tp-fade-top,
@@ -951,28 +1404,72 @@ const TELEPROMPTER_OVERLAY_CSS = `
 
 .imgmojo-tp-fade-top {
   top: 0;
-  background: linear-gradient(180deg, rgba(13, 16, 29, 0.94), transparent);
+  background: linear-gradient(180deg, var(--tp-bg, #09090b), transparent);
 }
 
 .imgmojo-tp-fade-bottom {
   bottom: 0;
-  background: linear-gradient(0deg, rgba(13, 16, 29, 0.94), transparent);
+  background: linear-gradient(0deg, var(--tp-bg, #09090b), transparent);
+}
+
+.imgmojo-tp-text-wrap {
+  display: flex;
+  width: 100%;
+}
+
+.imgmojo-tp-text-wrap.pos-left {
+  justify-content: flex-start;
+}
+
+.imgmojo-tp-text-wrap.pos-center {
+  justify-content: center;
+}
+
+.imgmojo-tp-text-wrap.pos-right {
+  justify-content: flex-end;
 }
 
 .imgmojo-tp-text {
   margin: 0;
-  color: #f8fafc;
-  font-weight: 600;
+  color: var(--tp-other-color, #ffffff);
+  font-weight: 500;
   line-height: 1.55;
   letter-spacing: 0.01em;
   white-space: pre-wrap;
   word-break: break-word;
-  text-align: center;
+  text-align: left;
   user-select: text;
 }
 
 .imgmojo-tp-text.mirrored {
   transform: scaleX(-1);
+}
+
+.imgmojo-tp-word {
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.14s ease, opacity 0.16s ease;
+}
+
+.imgmojo-tp-word:hover {
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 166, 35, 0.65);
+}
+
+.imgmojo-tp-word.is-current {
+  color: var(--tp-current-color, #f5a623);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.imgmojo-tp-word.is-upcoming {
+  color: var(--tp-other-color, #ffffff);
+  opacity: 1;
+}
+
+.imgmojo-tp-word.is-dim {
+  color: var(--tp-other-color, #ffffff);
+  opacity: 0.28;
 }
 
 .imgmojo-tp-spacer {
@@ -990,17 +1487,88 @@ const TELEPROMPTER_OVERLAY_CSS = `
 }
 
 .imgmojo-tp-inline-editor {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   padding: 12px 16px;
   border: 0;
   outline: none;
   resize: none;
-  background: #0f172a;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  background: #111115;
   color: #f8fafc;
   font-family: inherit;
   font-size: 15px;
   line-height: 1.55;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 166, 35, 0.72) rgba(255, 255, 255, 0.06);
+}
+
+.imgmojo-tp-inline-editor::-webkit-scrollbar,
+.imgmojo-tp-read-all-scroll::-webkit-scrollbar {
+  width: 9px;
+}
+
+.imgmojo-tp-inline-editor::-webkit-scrollbar-track,
+.imgmojo-tp-read-all-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.imgmojo-tp-inline-editor::-webkit-scrollbar-thumb,
+.imgmojo-tp-read-all-scroll::-webkit-scrollbar-thumb {
+  background: rgba(245, 166, 35, 0.65);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.imgmojo-tp-inline-editor::-webkit-scrollbar-thumb:hover,
+.imgmojo-tp-read-all-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 166, 35, 0.92);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.imgmojo-tp-read-all-scroll {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 16px 24px 28px;
+  user-select: text;
+  -webkit-user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 166, 35, 0.72) rgba(255, 255, 255, 0.06);
+}
+
+.imgmojo-tp-read-all-text {
+  margin: 0;
+  color: var(--tp-other-color, #ffffff);
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  text-align: left;
+  user-select: text;
+  opacity: 1;
+}
+
+.imgmojo-tp-read-all-text.mirrored {
+  transform: scaleX(-1);
 }
 
 .imgmojo-tp-footer {
@@ -1063,10 +1631,12 @@ const TeleprompterStatusBadge = memo(function TeleprompterStatusBadge({
   mode,
   isHoverPaused,
   pausedMidScript,
+  voiceTracking,
+  readAllMode,
 }) {
   const recorderStatus = useRecorderStatus()
   let className = ''
-  let label = mode === 'pip' ? 'All Tabs' : mode === 'popup' ? 'Floating' : 'Teleprompter'
+  let label = mode === 'pip' ? 'All Tabs' : mode === 'popup' ? 'Floating' : 'Ready'
 
   if (recorderStatus.countdown !== null) {
     className = 'countdown'
@@ -1077,6 +1647,12 @@ const TeleprompterStatusBadge = memo(function TeleprompterStatusBadge({
   } else if (recorderStatus.recording) {
     className = 'rec'
     label = `REC · ${recorderStatus.timeLabel}`
+  } else if (voiceTracking) {
+    className = 'listening'
+    label = 'Voice Live'
+  } else if (readAllMode) {
+    className = 'listening'
+    label = 'Read All'
   } else if (isHoverPaused) {
     className = 'hover-hold'
     label = 'Hover Hold'
@@ -1093,27 +1669,99 @@ const TeleprompterStatusBadge = memo(function TeleprompterStatusBadge({
   )
 })
 
+const TeleprompterElapsedChips = memo(function TeleprompterElapsedChips({
+  totalWords,
+  currentWordIndex,
+}) {
+  const elapsed = useTeleprompterElapsed()
+  const estTotalSec = totalWords > 0 ? Math.max(1, Math.round((totalWords / 145) * 60)) : 0
+  const remainingWords = Math.max(0, totalWords - currentWordIndex)
+  const remainingSec =
+    totalWords > 0 ? Math.max(0, Math.round((remainingWords / 145) * 60)) : 0
+
+  return (
+    <span className="imgmojo-tp-stat-chips">
+      <span>
+        EST<strong>{estTotalSec > 0 ? formatDurationMMSS(estTotalSec) : '--:--'}</strong>
+      </span>
+      <span>
+        ELAPSED<strong>{formatDurationMMSS(elapsed)}</strong>
+      </span>
+      <span>
+        REM<strong>{estTotalSec > 0 ? formatDurationMMSS(remainingSec) : '--:--'}</strong>
+      </span>
+    </span>
+  )
+})
+
 const TeleprompterScriptBody = memo(function TeleprompterScriptBody({
   text,
   fontSize,
+  textWidth,
+  textPosition,
+  upcomingWords,
+  currentWordIndex,
   mirror,
   spacerHeight,
+  onSelectWord,
 }) {
+  const { tokens } = useMemo(() => tokenizeScript(text), [text])
+
   if (!text.trim()) {
     return (
       <p className="imgmojo-tp-empty">
-        Add your topic script in the Recorder Teleprompter settings (or click Edit above) to display it here.
+        Add your topic script in the Recorder Teleprompter settings (or click Edit / Studio above) to display it here.
       </p>
     )
   }
+
+  const clampedWidth = clampNumber(textWidth, 25, 100, 55)
+  const posClass =
+    textPosition === 'left'
+      ? 'pos-left'
+      : textPosition === 'right'
+      ? 'pos-right'
+      : 'pos-center'
+
   return (
     <>
-      <p
-        className={`imgmojo-tp-text ${mirror ? 'mirrored' : ''}`}
-        style={{ fontSize: `${fontSize}px` }}
-      >
-        {text}
-      </p>
+      <div className={`imgmojo-tp-text-wrap ${posClass}`}>
+        <p
+          className={`imgmojo-tp-text ${mirror ? 'mirrored' : ''}`}
+          style={{
+            fontSize: `${fontSize}px`,
+            width: `min(100%, max(260px, ${clampedWidth}%))`,
+          }}
+        >
+          {tokens.map((tok, idx) => {
+            if (tok.type === 'space') {
+              return <span key={idx}>{tok.raw}</span>
+            }
+            let cls = 'imgmojo-tp-word is-dim'
+            if (tok.wordIndex === currentWordIndex) {
+              cls = 'imgmojo-tp-word is-current'
+            } else if (
+              tok.wordIndex > currentWordIndex &&
+              tok.wordIndex <= currentWordIndex + upcomingWords
+            ) {
+              cls = 'imgmojo-tp-word is-upcoming'
+            }
+            return (
+              <span
+                key={idx}
+                data-word-idx={tok.wordIndex}
+                className={cls}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onSelectWord?.(tok.wordIndex)
+                }}
+              >
+                {tok.raw}
+              </span>
+            )
+          })}
+        </p>
+      </div>
       <div className="imgmojo-tp-spacer" style={{ height: `${spacerHeight}px` }} aria-hidden="true" />
     </>
   )
@@ -1122,7 +1770,6 @@ const TeleprompterScriptBody = memo(function TeleprompterScriptBody({
 function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
   const state = useTeleprompterState()
   const [editing, setEditing] = useState(false)
-  const [showControls, setShowControls] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [hoveringText, setHoveringText] = useState(false)
   const [speedDraft, setSpeedDraft] = useState(String(state.speed))
@@ -1155,10 +1802,24 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
   const {
     text,
     fontSize,
+    textWidth,
     speed,
+    upcomingWords,
+    textPosition,
+    speechLanguage,
+    currentWordColor,
+    otherWordsColor,
+    backgroundColor,
     opacity,
     mirror,
+    readAllMode,
+    autoScrollOnRecord,
+    settingsOpen,
     scrolling,
+    voiceTracking,
+    voiceError,
+    currentWordIndex,
+    wordJumpToken,
     collapsed,
     resetToken,
     posX,
@@ -1167,6 +1828,8 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     stageHeight,
   } = state
 
+  const totalWords = useMemo(() => tokenizeScript(text).words.length, [text])
+  const lastWordSyncTsRef = useRef(0)
   const isWindowMode = mode === 'pip' || mode === 'popup'
 
   // Apply GPU translate3d position & sync scrubber/rail thumb directly via DOM refs
@@ -1246,7 +1909,7 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
 
   // Measure geometry synchronously & via ResizeObserver whenever content/size changes
   useLayoutEffect(() => {
-    if (editing || (!isWindowMode && collapsed)) return
+    if (editing || readAllMode || (!isWindowMode && collapsed)) return
     const viewport = viewportRef.current
     const track = trackRef.current
     if (!viewport || !track) return
@@ -1289,7 +1952,7 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
       cancelled = true
       if (observer) observer.disconnect()
     }
-  }, [mode, editing, collapsed, text, fontSize, stageHeight, boxWidth, hostWindow, isWindowMode])
+  }, [mode, editing, readAllMode, collapsed, text, fontSize, textWidth, textPosition, stageHeight, boxWidth, hostWindow, isWindowMode])
 
   // Bulletproof hover-leave safety: clear hover-hold if pointer leaves document or window blurs
   useEffect(() => {
@@ -1314,7 +1977,7 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
   // Non-passive wheel listener on viewport for silky manual scrolling without scrolling background page
   useEffect(() => {
     const viewport = viewportRef.current
-    if (!viewport || editing || (!isWindowMode && collapsed)) return
+    if (!viewport || editing || readAllMode || (!isWindowMode && collapsed)) return
     const onWheel = (event) => {
       event.preventDefault()
       const maxOffset = maxOffsetRef.current || measureGeometry()
@@ -1332,7 +1995,7 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     }
     viewport.addEventListener('wheel', onWheel, { passive: false })
     return () => viewport.removeEventListener('wheel', onWheel)
-  }, [editing, collapsed, isWindowMode])
+  }, [editing, readAllMode, collapsed, isWindowMode])
 
   // Sync Play / Resume state cleanly
   useEffect(() => {
@@ -1352,6 +2015,52 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     lastDisplayedPctRef.current = -1
     applyPositionDOM(0, measureGeometry())
   }, [resetToken])
+
+  // Smoothly glide the active word onto the golden crosshair eyeline on Voice Tracking or click-to-jump
+  useEffect(() => {
+    if (editing || (!isWindowMode && collapsed) || wordJumpToken === 0) return
+    const viewport = viewportRef.current
+    const track = trackRef.current
+    if (!viewport || !track) return
+    const wordEl = track.querySelector(`[data-word-idx="${currentWordIndex}"]`)
+    if (!wordEl) return
+    const maxOffset = measureGeometry()
+    if (maxOffset <= 0) return
+    const eyelineY = viewport.clientHeight * 0.28
+    const targetOffset = clampNumber(
+      wordEl.offsetTop - eyelineY + wordEl.offsetHeight * 0.4,
+      0,
+      maxOffset,
+      0
+    )
+
+    const win = hostWindow || window
+    let rafId = 0
+    let active = true
+    const animate = () => {
+      if (!active) return
+      const diff = targetOffset - posRef.current
+      if (Math.abs(diff) <= 0.6) {
+        applyPositionDOM(targetOffset, maxOffset)
+        return
+      }
+      applyPositionDOM(posRef.current + diff * 0.2, maxOffset)
+      if (typeof win.requestAnimationFrame === 'function') {
+        rafId = win.requestAnimationFrame(animate)
+      }
+    }
+    if (typeof win.requestAnimationFrame === 'function') {
+      rafId = win.requestAnimationFrame(animate)
+    } else {
+      applyPositionDOM(targetOffset, maxOffset)
+    }
+    return () => {
+      active = false
+      if (rafId && typeof win.cancelAnimationFrame === 'function') {
+        win.cancelAnimationFrame(rafId)
+      }
+    }
+  }, [wordJumpToken, currentWordIndex, editing, collapsed, isWindowMode, hostWindow])
 
   // Keep dragged overlay inside viewport bounds on resize
   useEffect(() => {
@@ -1427,6 +2136,15 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
       }
 
       applyPositionDOM(nextPos, maxOffset)
+
+      // Keep golden word spotlight synced smoothly during manual auto-scroll (throttled)
+      if (totalWords > 1 && now - lastWordSyncTsRef.current >= 140) {
+        lastWordSyncTsRef.current = now
+        const approxWord = Math.round((nextPos / maxOffset) * (totalWords - 1))
+        if (approxWord !== storeState.currentWordIndex) {
+          setStoreState({ currentWordIndex: approxWord }, { persist: false, broadcast: false })
+        }
+      }
     }
 
     const loop = (rafTs) => {
@@ -1480,6 +2198,10 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     lastDisplayedPctRef.current = pct
     if (pctLabelRef.current) pctLabelRef.current.textContent = `${pct}%`
     applyPositionDOM((pct / 100) * maxOffset, maxOffset)
+    if (totalWords > 1) {
+      const approxWord = Math.round((pct / 100) * (totalWords - 1))
+      setStoreState({ currentWordIndex: approxWord }, { persist: false, broadcast: false })
+    }
     if (!scrolling) {
       setPausedMidScript(pct > 0 && pct < 100)
     }
@@ -1495,6 +2217,15 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
       toggleTeleprompterScroll()
     } else if (event.key === 'r' || event.key === 'R') {
       resetTeleprompterScroll()
+    } else if (event.key === 'v' || event.key === 'V') {
+      event.preventDefault()
+      toggleVoiceTracking()
+    } else if (event.key === 'm' || event.key === 'M') {
+      event.preventDefault()
+      updateTeleprompter({ mirror: !mirror })
+    } else if (event.key === 'l' || event.key === 'L') {
+      event.preventDefault()
+      toggleReadAllMode()
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       jumpScrollBy(-Math.max(48, fontSize * 2.4))
@@ -1529,21 +2260,35 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
       const win = hostWindow
       if (!win || mode === 'pip') return
       event.preventDefault()
+      const dragTarget = event.currentTarget
+      const pointerId = event.pointerId
+      try {
+        dragTarget.setPointerCapture?.(pointerId)
+      } catch {
+        // Ignore synthetic events without active pointerId
+      }
       const startScreenX = event.screenX
       const startScreenY = event.screenY
-      const startWinX = win.screenX
-      const startWinY = win.screenY
+      const startWinX = typeof win.screenX === 'number' ? win.screenX : win.screenLeft || 0
+      const startWinY = typeof win.screenY === 'number' ? win.screenY : win.screenTop || 0
+      setDragging(true)
       const onMove = (moveEvent) => {
         try {
           win.moveTo(
-            startWinX + (moveEvent.screenX - startScreenX),
-            startWinY + (moveEvent.screenY - startScreenY)
+            Math.round(startWinX + (moveEvent.screenX - startScreenX)),
+            Math.round(startWinY + (moveEvent.screenY - startScreenY))
           )
         } catch {
           // Ignore browser move restriction
         }
       }
       const cleanup = () => {
+        setDragging(false)
+        try {
+          dragTarget.releasePointerCapture?.(pointerId)
+        } catch {
+          // Ignore
+        }
         win.removeEventListener('pointermove', onMove)
         win.removeEventListener('pointerup', cleanup)
         win.removeEventListener('pointercancel', cleanup)
@@ -1684,10 +2429,16 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
   }
 
   const isHoverPaused = scrolling && hoveringText && !editing
+  const themeVars = {
+    '--tp-opacity': opacity,
+    '--tp-bg': backgroundColor || '#09090b',
+    '--tp-current-color': currentWordColor || '#f5a623',
+    '--tp-other-color': otherWordsColor || '#ffffff',
+  }
   const shellStyle = isWindowMode
-    ? { '--tp-opacity': opacity }
+    ? themeVars
     : {
-        '--tp-opacity': opacity,
+        ...themeVars,
         width: collapsed ? undefined : `min(${boxWidth}px, calc(100vw - 24px))`,
         left: posX !== null ? `${posX}px` : '50%',
         top: posY !== null ? `${posY}px` : '10px',
@@ -1703,8 +2454,10 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
     <div
       ref={shellRef}
       className={`imgmojo-tp-shell ${isWindowMode ? 'imgmojo-tp-window' : ''} ${
-        !isWindowMode && collapsed ? 'imgmojo-tp-collapsed' : ''
-      } ${dragging ? 'imgmojo-tp-dragging' : ''}`}
+        mode === 'pip' ? 'imgmojo-tp-pip' : mode === 'popup' ? 'imgmojo-tp-popup' : ''
+      } ${!isWindowMode && collapsed ? 'imgmojo-tp-collapsed' : ''} ${
+        dragging ? 'imgmojo-tp-dragging' : ''
+      }`}
       style={shellStyle}
       role="region"
       aria-label="Teleprompter display"
@@ -1719,8 +2472,10 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
           updateTeleprompter({ collapsed: !collapsed })
         }}
         title={
-          isWindowMode
-            ? 'Drag window title bar to move anywhere on your screen'
+          mode === 'pip'
+            ? 'Drag the top window title bar to move anywhere on your screen'
+            : mode === 'popup'
+            ? 'Drag this bar or the window title bar to move anywhere on your screen'
             : 'Drag to move anywhere · Double-click to collapse'
         }
       >
@@ -1732,13 +2487,49 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
             mode={mode}
             isHoverPaused={isHoverPaused}
             pausedMidScript={pausedMidScript}
+            voiceTracking={voiceTracking}
+            readAllMode={readAllMode}
           />
         </div>
 
         <div className="imgmojo-tp-controls">
           <button
             type="button"
-            className={`imgmojo-tp-btn ${scrolling ? 'active' : 'primary'}`}
+            className={`imgmojo-tp-btn ${voiceTracking ? 'voice-live' : 'primary'}`}
+            onClick={() => {
+              setEditing(false)
+              toggleVoiceTracking()
+            }}
+            title={
+              voiceTracking
+                ? 'Stop Voice Tracking (V)'
+                : 'Start Voice Tracking — auto-scrolls as you speak (V)'
+            }
+          >
+            {voiceTracking ? <MicOff size={13} /> : <Mic size={13} />}
+            <span>{voiceTracking ? 'Stop Voice' : 'Voice'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`imgmojo-tp-btn ${readAllMode && !editing ? 'active' : ''}`}
+            onClick={() => {
+              setEditing(false)
+              toggleReadAllMode()
+            }}
+            title={
+              readAllMode
+                ? 'Return to Teleprompter running mode (L)'
+                : 'Read entire script freely with scrollbar without running the text (L)'
+            }
+          >
+            <BookOpen size={13} />
+            <span>Read All</span>
+          </button>
+
+          <button
+            type="button"
+            className={`imgmojo-tp-btn ${scrolling ? 'active' : ''}`}
             onClick={() => {
               setEditing(false)
               hoveringTextRef.current = false
@@ -1750,7 +2541,7 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
                 ? 'Pause teleprompter right here (Space)'
                 : pausedMidScript
                 ? 'Resume from where you stopped (Space)'
-                : 'Start scrolling (Space)'
+                : 'Start manual auto-scroll (Space)'
             }
           >
             {scrolling ? <Pause size={13} /> : <Play size={13} />}
@@ -1842,11 +2633,28 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
 
           <button
             type="button"
-            className={`imgmojo-tp-btn ${showControls ? 'active' : ''}`}
-            onClick={() => setShowControls((prev) => !prev)}
-            title="Speed presets, font size, opacity & mirror"
+            className={`imgmojo-tp-btn ${settingsOpen ? 'active' : ''}`}
+            onClick={() => updateTeleprompter({ settingsOpen: !settingsOpen, collapsed: false })}
+            title="Teleprompter settings (speed presets, size, opacity, mirror)"
           >
             <Sliders size={13} />
+          </button>
+
+          <button
+            type="button"
+            className="imgmojo-tp-btn"
+            onClick={() => {
+              openTeleprompterStudio()
+              try {
+                window.focus()
+              } catch {
+                // Ignore
+              }
+            }}
+            title="Open Full Pro Teleprompter Studio (advanced display, colors, camera, fullscreen)"
+          >
+            <Maximize2 size={13} />
+            <span>Studio</span>
           </button>
 
           <button
@@ -1908,6 +2716,34 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
             </>
           ) : (
             <>
+              {mode === 'pip' ? (
+                <button
+                  type="button"
+                  className="imgmojo-tp-btn"
+                  onClick={() =>
+                    void openFloatingTeleprompter({
+                      forceSeparateWindow: true,
+                      openerWindow: hostWindow,
+                    })
+                  }
+                  title="Pop Teleprompter out into its own separate movable window"
+                >
+                  <ExternalLink size={13} />
+                  <span>Separate</span>
+                </button>
+              ) : (
+                supportsStudioDocumentPiP() && (
+                  <button
+                    type="button"
+                    className="imgmojo-tp-btn primary"
+                    onClick={() => void openFloatingTeleprompter({ forceSeparateWindow: false })}
+                    title="Snap back into Always-on-Top window visible over all tabs"
+                  >
+                    <ExternalLink size={13} />
+                    <span>All Tabs</span>
+                  </button>
+                )
+              )}
               <button
                 type="button"
                 className="imgmojo-tp-btn"
@@ -1930,7 +2766,7 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
         </div>
       </div>
 
-      {(isWindowMode || !collapsed) && showControls && (
+      {(isWindowMode || !collapsed) && settingsOpen && (
         <div className="imgmojo-tp-drawer">
           <div className="imgmojo-tp-presets" aria-label="Speed presets">
             {SPEED_PRESETS.map((preset) => (
@@ -1950,14 +2786,101 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
             <input
               type="range"
               min={16}
-              max={44}
+              max={64}
               step={1}
               value={fontSize}
               onChange={(event) =>
-                updateTeleprompter({ fontSize: clampNumber(event.target.value, 16, 44, fontSize) })
+                updateTeleprompter({ fontSize: clampNumber(event.target.value, 16, 64, fontSize) })
               }
             />
             <strong>{fontSize}px</strong>
+          </label>
+
+          <label className="imgmojo-tp-drawer-group">
+            <span>Width</span>
+            <input
+              type="range"
+              min={25}
+              max={100}
+              step={5}
+              value={textWidth}
+              onChange={(event) =>
+                updateTeleprompter({ textWidth: clampNumber(event.target.value, 25, 100, textWidth) })
+              }
+            />
+            <strong>{textWidth}%</strong>
+          </label>
+
+          <label className="imgmojo-tp-drawer-group">
+            <span>Upcoming</span>
+            <input
+              type="range"
+              min={3}
+              max={35}
+              step={1}
+              value={upcomingWords}
+              onChange={(event) =>
+                updateTeleprompter({
+                  upcomingWords: clampNumber(event.target.value, 3, 35, upcomingWords),
+                })
+              }
+            />
+            <strong>{upcomingWords}</strong>
+          </label>
+
+          <label className="imgmojo-tp-drawer-group">
+            <span>Pos</span>
+            <select
+              className="imgmojo-tp-select"
+              value={textPosition}
+              onChange={(event) => updateTeleprompter({ textPosition: event.target.value })}
+            >
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+            </select>
+          </label>
+
+          <label className="imgmojo-tp-drawer-group">
+            <span>Lang</span>
+            <select
+              className="imgmojo-tp-select"
+              value={speechLanguage}
+              onChange={(event) => updateTeleprompter({ speechLanguage: event.target.value })}
+            >
+              {SPEECH_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="imgmojo-tp-color-chip" title="Current word color">
+            <span>Word</span>
+            <input
+              type="color"
+              value={currentWordColor}
+              onChange={(event) => updateTeleprompter({ currentWordColor: event.target.value })}
+            />
+          </label>
+
+          <label className="imgmojo-tp-color-chip" title="Other words color">
+            <span>Text</span>
+            <input
+              type="color"
+              value={otherWordsColor}
+              onChange={(event) => updateTeleprompter({ otherWordsColor: event.target.value })}
+            />
+          </label>
+
+          <label className="imgmojo-tp-color-chip" title="Background color">
+            <span>BG</span>
+            <input
+              type="color"
+              value={backgroundColor}
+              onChange={(event) => updateTeleprompter({ backgroundColor: event.target.value })}
+            />
           </label>
 
           {!isWindowMode && (
@@ -1981,6 +2904,16 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
 
           <button
             type="button"
+            className={`imgmojo-tp-btn ${autoScrollOnRecord ? 'active' : ''}`}
+            onClick={() => updateTeleprompter({ autoScrollOnRecord: !autoScrollOnRecord })}
+            title="Automatically start scrolling when recording starts"
+          >
+            <Play size={12} />
+            <span>Auto-scroll</span>
+          </button>
+
+          <button
+            type="button"
             className={`imgmojo-tp-btn ${mirror ? 'active' : ''}`}
             onClick={() => updateTeleprompter({ mirror: !mirror })}
             title="Mirror text horizontally"
@@ -1988,10 +2921,25 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
             <FlipHorizontal size={13} />
             <span>Mirror</span>
           </button>
+
+          {text && (
+            <button
+              type="button"
+              className="imgmojo-tp-btn danger"
+              onClick={() => {
+                sharedScrollRatio = 0
+                updateTeleprompter({ text: '', scrolling: false }, { immediate: true })
+                broadcastPlaybackState({ scrolling: false, reset: true, scrollRatio: 0 })
+              }}
+              title="Clear script text"
+            >
+              <Trash2 size={13} />
+            </button>
+          )}
         </div>
       )}
 
-      {(isWindowMode || !collapsed) && !editing && (
+      {(isWindowMode || !collapsed) && !editing && !readAllMode && (
         <div className="imgmojo-tp-scrubber-row" title="Drag or click to jump anywhere in your script">
           <input
             ref={scrubberRef}
@@ -2007,13 +2955,18 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
           <span ref={pctLabelRef} className="imgmojo-tp-pct">
             {initialPct}%
           </span>
+          <TeleprompterElapsedChips totalWords={totalWords} currentWordIndex={currentWordIndex} />
         </div>
+      )}
+
+      {(isWindowMode || !collapsed) && voiceError && (
+        <div className="imgmojo-tp-voice-err">{voiceError}</div>
       )}
 
       {(isWindowMode || !collapsed) && (
         <>
           <div
-            className="imgmojo-tp-stage"
+            className={`imgmojo-tp-stage ${editing || readAllMode ? 'is-scrollable' : ''}`}
             ref={stageElRef}
             style={!isWindowMode ? { height: `${stageHeight}px` } : undefined}
             onMouseEnter={() => {
@@ -2030,9 +2983,43 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
                 className="imgmojo-tp-inline-editor"
                 value={text}
                 onChange={(event) => updateTeleprompter({ text: event.target.value })}
+                onWheel={(event) => event.stopPropagation()}
+                onPointerDown={(event) => event.stopPropagation()}
                 placeholder="Type or paste your topic script here..."
                 autoFocus
               />
+            ) : readAllMode ? (
+              <div
+                className="imgmojo-tp-read-all-scroll"
+                onWheel={(event) => event.stopPropagation()}
+                onPointerDown={(event) => event.stopPropagation()}
+              >
+                {!text.trim() ? (
+                  <p className="imgmojo-tp-empty">
+                    Add your topic script in the Recorder Teleprompter settings (or click Edit above) to read it here.
+                  </p>
+                ) : (
+                  <div
+                    className={`imgmojo-tp-text-wrap ${
+                      textPosition === 'left'
+                        ? 'pos-left'
+                        : textPosition === 'right'
+                        ? 'pos-right'
+                        : 'pos-center'
+                    }`}
+                  >
+                    <p
+                      className={`imgmojo-tp-read-all-text ${mirror ? 'mirrored' : ''}`}
+                      style={{
+                        fontSize: `${fontSize}px`,
+                        width: `min(100%, max(260px, ${clampNumber(textWidth, 25, 100, 55)}%))`,
+                      }}
+                    >
+                      {text}
+                    </p>
+                  </div>
+                )}
+              </div>
             ) : (
               <>
                 {isHoverPaused && (
@@ -2068,8 +3055,13 @@ function TeleprompterDisplay({ mode = 'overlay', hostWindow }) {
                     <TeleprompterScriptBody
                       text={text}
                       fontSize={fontSize}
+                      textWidth={textWidth}
+                      textPosition={textPosition}
+                      upcomingWords={upcomingWords}
+                      currentWordIndex={currentWordIndex}
                       mirror={mirror}
                       spacerHeight={spacerHeight}
+                      onSelectWord={(idx) => setTeleprompterWordIndex(idx, { scrollToWord: true })}
                     />
                   </div>
                 </div>
@@ -2118,14 +3110,64 @@ function unmountOverlayHost() {
   runtime.overlayHostEl = null
 }
 
+let studioModulePromise = null
+let studioHostEl = null
+let studioRoot = null
+
+function unmountStudioHost() {
+  if (studioRoot) {
+    try {
+      studioRoot.unmount()
+    } catch {
+      // Ignore
+    }
+    studioRoot = null
+  }
+  if (studioHostEl && studioHostEl.parentNode) {
+    studioHostEl.parentNode.removeChild(studioHostEl)
+  }
+  studioHostEl = null
+}
+
+function syncStudioHost() {
+  if (typeof document === 'undefined') return
+  if (storeState.studioOpen) {
+    if (studioRoot && studioHostEl && document.body.contains(studioHostEl)) {
+      return
+    }
+    if (!studioModulePromise) {
+      studioModulePromise = import('./TeleprompterStudio').catch(() => {
+        studioModulePromise = null
+        return null
+      })
+    }
+    void studioModulePromise.then((mod) => {
+      if (!mod || !storeState.studioOpen) return
+      if (studioRoot && studioHostEl && document.body.contains(studioHostEl)) return
+      unmountStudioHost()
+      const host = document.createElement('div')
+      host.id = 'imgmojo-teleprompter-studio-host'
+      document.body.appendChild(host)
+      studioHostEl = host
+      studioRoot = createRoot(host)
+      const StudioComp = mod.TeleprompterStudioModal
+      studioRoot.render(<StudioComp />)
+    })
+  } else if (studioRoot || studioHostEl) {
+    unmountStudioHost()
+  }
+}
+
 function syncOverlayHost() {
   if (typeof document === 'undefined') return
+  syncStudioHost()
   const runtime = getRuntime()
 
   const shouldShowOverlay =
     storeState.enabled &&
     storeState.visibleOnPage &&
     storeState.floatingMode === 'none' &&
+    !storeState.studioOpen &&
     !storeState.suppressedForCapture &&
     !hasAnyOpenFloatingWindow()
 
@@ -2174,21 +3216,18 @@ function cleanupFloatingWindow({ disableTeleprompter = false } = {}) {
     runtime.floatingRoot = null
   }
 
-  const activePip = getActivePiPWindow()
-  const win = runtime.floatingWindow || activePip
+  const wasStudioPiP = Boolean(runtime.floatingIsStudioPiP)
+  const win = runtime.floatingWindow
   runtime.floatingWindow = null
-  if (win && !win.closed) {
+  runtime.floatingIsStudioPiP = false
+
+  if (wasStudioPiP) {
+    releaseStudioPiPSlot('teleprompter')
+  } else if (win && !win.closed) {
     try {
       win.close()
     } catch {
       // Ignore close error
-    }
-  }
-  if (activePip && activePip !== win && !activePip.closed) {
-    try {
-      activePip.close()
-    } catch {
-      // Ignore
     }
   }
 
@@ -2198,10 +3237,16 @@ function cleanupFloatingWindow({ disableTeleprompter = false } = {}) {
     (recorderStatusState.recording || recorderStatusState.countdown !== null) &&
     !recorderStatusState.cameraOnly
 
+  if (disableTeleprompter) {
+    stopVoiceEngine()
+  }
+
   setStoreState(
     {
       floatingMode: 'none',
-      ...(disableTeleprompter ? { enabled: false, scrolling: false } : {}),
+      ...(disableTeleprompter
+        ? { enabled: false, scrolling: false, voiceTracking: false, voiceStatus: 'ready' }
+        : {}),
       suppressedForCapture: !disableTeleprompter && isCapturingNonCamera,
     },
     { persist: disableTeleprompter }
@@ -2212,51 +3257,26 @@ export function closeFloatingTeleprompter(options = {}) {
   cleanupFloatingWindow(options)
 }
 
-function requestPiPWithTimeout(options, timeoutMs = 600) {
-  return new Promise((resolve) => {
-    let settled = false
-    const timer = window.setTimeout(() => {
-      if (!settled) {
-        settled = true
-        resolve(null)
-      }
-    }, timeoutMs)
-
-    window.documentPictureInPicture
-      .requestWindow(options)
-      .then((win) => {
-        window.clearTimeout(timer)
-        if (!settled) {
-          settled = true
-          resolve(win || null)
-        } else if (win && !win.closed) {
-          try {
-            win.close()
-          } catch {
-            // Ignore
-          }
-        }
-      })
-      .catch(() => {
-        window.clearTimeout(timer)
-        if (!settled) {
-          settled = true
-          resolve(null)
-        }
-      })
-  })
-}
-
-export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
+export async function openFloatingTeleprompter({
+  preferPiPOnly = false,
+  forceSeparateWindow = false,
+  openerWindow = null,
+} = {}) {
   if (typeof window === 'undefined') return false
   const runtime = getRuntime()
 
   if (runtime.openingFloating) return false
 
   const existingWin =
-    (runtime.floatingWindow && !runtime.floatingWindow.closed && runtime.floatingWindow) ||
-    getActivePiPWindow()
-  if (existingWin && runtime.floatingRoot) {
+    runtime.floatingWindow && !runtime.floatingWindow.closed ? runtime.floatingWindow : null
+  const wantsDetachFromPiP = Boolean(
+    forceSeparateWindow && existingWin && runtime.floatingIsStudioPiP
+  )
+  const wantsJoinPiPFromPopup = Boolean(
+    !forceSeparateWindow && existingWin && !runtime.floatingIsStudioPiP && supportsStudioDocumentPiP()
+  )
+
+  if (existingWin && runtime.floatingRoot && !wantsDetachFromPiP && !wantsJoinPiPFromPopup) {
     try {
       existingWin.focus()
     } catch {
@@ -2265,35 +3285,12 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
     unmountOverlayHost()
     if (storeState.floatingMode === 'none') {
       setStoreState(
-        { floatingMode: getActivePiPWindow() ? 'pip' : 'popup', suppressedForCapture: false },
+        { floatingMode: runtime.floatingIsStudioPiP ? 'pip' : 'popup', suppressedForCapture: false },
         { persist: false }
       )
     }
     return true
   }
-
-  runtime.generation += 1
-  const myGeneration = runtime.generation
-  runtime.openingFloating = true
-  unmountOverlayHost()
-  if (runtime.floatingRoot) {
-    try {
-      runtime.floatingRoot.unmount()
-    } catch {
-      // Ignore
-    }
-    runtime.floatingRoot = null
-  }
-  if (existingWin && !existingWin.closed) {
-    try {
-      existingWin.close()
-    } catch {
-      // Ignore
-    }
-  }
-  runtime.floatingWindow = null
-
-  setStoreState({ floatingError: '', enabled: true })
 
   const width = Math.min(780, Math.max(520, Math.round((window.screen?.availWidth || 1280) * 0.56)))
   const height = 240
@@ -2303,95 +3300,76 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
   )
   const top = window.screen?.availTop || 0
 
-  let targetWin = null
-  let mode = 'none'
-
-  try {
-    if (supportsDocumentPiP()) {
-      targetWin = await requestPiPWithTimeout({ width, height }, 600)
-      if (targetWin) {
-        mode = 'pip'
-        try {
-          targetWin.moveTo(left, top)
-        } catch {
-          // Browsers may ignore programmatic PiP moveTo; user can drag window anywhere
-        }
-      }
-    }
-
-    if (!targetWin && !preferPiPOnly && myGeneration === runtime.generation && storeState.enabled) {
+  const tryOpenPopupSync = () => {
+    const features = `popup=yes,width=${width},height=${height},left=${left},top=${top + 12},menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no`
+    const openers = openerWindow && openerWindow !== window ? [openerWindow, window] : [window]
+    for (const src of openers) {
       try {
-        const features = `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no`
-        targetWin = window.open('', 'imgmojo_teleprompter_top_bar', features)
-        if (targetWin) {
-          mode = 'popup'
-        }
+        const opened = src.open('', 'imgmojo_teleprompter_top_bar', features)
+        if (opened) return opened
       } catch {
-        targetWin = null
+        // Try fallback opener
       }
     }
-  } finally {
-    if (myGeneration === runtime.generation) {
-      runtime.openingFloating = false
+    return null
+  }
+
+  // Detach from Studio PiP into an independent movable OS window synchronously inside click
+  let preOpenedPopup = null
+  if (forceSeparateWindow) {
+    preOpenedPopup = tryOpenPopupSync()
+    if (!preOpenedPopup) {
+      setStoreState({
+        floatingError:
+          'Separate window was blocked by the browser pop-up blocker. Allow pop-ups for this site to detach.',
+      })
+      return false
     }
   }
 
-  if (myGeneration !== runtime.generation || !storeState.enabled) {
-    if (targetWin && !targetWin.closed) {
+  runtime.generation += 1
+  const myGeneration = runtime.generation
+  runtime.openingFloating = true
+  unmountOverlayHost()
+
+  const prevRoot = runtime.floatingRoot
+  const prevWin = existingWin
+  const prevWasStudioPiP = Boolean(runtime.floatingIsStudioPiP)
+
+  const disposePreviousFloating = () => {
+    if (prevRoot) {
       try {
-        targetWin.close()
+        prevRoot.unmount()
+      } catch {
+        // Ignore
+      }
+      if (runtime.floatingRoot === prevRoot) runtime.floatingRoot = null
+    }
+    if (prevWasStudioPiP) {
+      releaseStudioPiPSlot('teleprompter')
+    } else if (prevWin && !prevWin.closed) {
+      try {
+        prevWin.close()
       } catch {
         // Ignore
       }
     }
-    syncOverlayHost()
-    return false
   }
 
-  if (!targetWin) {
-    if (!preferPiPOnly) {
-      setStoreState({
-        floatingError:
-          'Floating window was blocked by the browser. Using the draggable on-page teleprompter instead.',
-      })
-    } else {
-      syncOverlayHost()
-    }
-    return false
+  // Only tear down old window upfront if we are not promoting a popup to PiP (keep popup alive on PiP failure)
+  if (!wantsJoinPiPFromPopup) {
+    disposePreviousFloating()
+    runtime.floatingWindow = null
+    runtime.floatingIsStudioPiP = false
   }
 
-  runtime.floatingWindow = targetWin
-  unmountOverlayHost()
+  setStoreState({ floatingError: '', enabled: true, visibleOnPage: true, collapsed: false })
 
-  try {
-    targetWin.document.title = 'Teleprompter — Drag Anywhere · ImgMojo'
-    targetWin.document.body.innerHTML = ''
-    targetWin.document.body.style.margin = '0'
-    targetWin.document.body.style.padding = '0'
-    targetWin.document.body.style.overflow = 'hidden'
-    targetWin.document.body.style.background = '#0d101d'
-    ensureDocumentStyles(targetWin.document)
+  let targetWin = preOpenedPopup
+  let targetContainer = null
+  let mode = preOpenedPopup ? 'popup' : 'none'
 
-    const container = targetWin.document.createElement('div')
-    container.id = 'imgmojo-tp-floating-root'
-    targetWin.document.body.appendChild(container)
-
-    runtime.floatingRoot = createRoot(container)
-    runtime.floatingRoot.render(<TeleprompterDisplay mode={mode} hostWindow={targetWin} />)
-  } catch {
-    cleanupFloatingWindow()
-    if (!preferPiPOnly) {
-      setStoreState({
-        floatingError:
-          'Could not initialize floating window. Using the draggable on-page teleprompter instead.',
-      })
-    }
-    return false
-  }
-
-  broadcastFloatingOwner(TAB_ID)
-
-  const onClose = () => {
+  const handleClosedByHost = () => {
     if (runtime.floatingWindow === targetWin) {
       if (runtime.floatingRoot) {
         try {
@@ -2402,6 +3380,7 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
         runtime.floatingRoot = null
       }
       runtime.floatingWindow = null
+      runtime.floatingIsStudioPiP = false
       broadcastFloatingOwner(null)
       const isCapturingNonCamera =
         (recorderStatusState.recording || recorderStatusState.countdown !== null) &&
@@ -2415,8 +3394,117 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
       )
     }
   }
-  targetWin.addEventListener('pagehide', onClose, { once: true })
-  targetWin.addEventListener('beforeunload', onClose, { once: true })
+
+  try {
+    if (!targetWin && !forceSeparateWindow && supportsStudioDocumentPiP()) {
+      const slot = await acquireStudioPiPSlot('teleprompter', {
+        onClose: handleClosedByHost,
+        preferredWidth: width,
+        preferredHeight: height,
+      })
+      if (slot) {
+        if (wantsJoinPiPFromPopup) {
+          disposePreviousFloating()
+        }
+        targetWin = slot.win
+        targetContainer = slot.container
+        mode = 'pip'
+      }
+    }
+
+    if (
+      !targetWin &&
+      !preferPiPOnly &&
+      !wantsJoinPiPFromPopup &&
+      myGeneration === runtime.generation &&
+      storeState.enabled
+    ) {
+      targetWin = tryOpenPopupSync()
+      if (targetWin) {
+        mode = 'popup'
+      }
+    }
+  } finally {
+    if (myGeneration === runtime.generation) {
+      runtime.openingFloating = false
+    }
+  }
+
+  if (myGeneration !== runtime.generation || !storeState.enabled) {
+    if (mode === 'pip') {
+      releaseStudioPiPSlot('teleprompter')
+    } else if (targetWin && !targetWin.closed) {
+      try {
+        targetWin.close()
+      } catch {
+        // Ignore
+      }
+    }
+    syncOverlayHost()
+    return false
+  }
+
+  if (!targetWin) {
+    if (wantsJoinPiPFromPopup && prevWin && !prevWin.closed) {
+      try {
+        prevWin.focus()
+      } catch {
+        // Ignore
+      }
+      return false
+    }
+    if (!preferPiPOnly) {
+      setStoreState({
+        floatingError:
+          'Floating window was blocked by the browser. Using the draggable on-page teleprompter instead.',
+      })
+    } else {
+      syncOverlayHost()
+    }
+    return false
+  }
+
+  runtime.floatingWindow = targetWin
+  runtime.floatingIsStudioPiP = mode === 'pip'
+  unmountOverlayHost()
+
+  try {
+    ensureDocumentStyles(targetWin.document)
+    if (mode === 'popup') {
+      targetWin.document.title = 'Teleprompter — Drag Anywhere · ImgMojo'
+      targetWin.document.body.innerHTML = ''
+      targetWin.document.body.style.margin = '0'
+      targetWin.document.body.style.padding = '0'
+      targetWin.document.body.style.overflow = 'hidden'
+      targetWin.document.body.style.background = '#0d101d'
+      const container = targetWin.document.createElement('div')
+      container.id = 'imgmojo-tp-floating-root'
+      container.style.cssText = 'width:100vw;height:100vh;'
+      targetWin.document.body.appendChild(container)
+      targetContainer = container
+      targetWin.addEventListener('pagehide', handleClosedByHost, { once: true })
+      targetWin.addEventListener('beforeunload', handleClosedByHost, { once: true })
+    }
+
+    runtime.floatingRoot = createRoot(targetContainer)
+    runtime.floatingRoot.render(<TeleprompterDisplay mode={mode} hostWindow={targetWin} />)
+    try {
+      targetWin.focus?.()
+    } catch {
+      // Ignore focus error
+    }
+  } catch {
+    cleanupFloatingWindow()
+    if (!preferPiPOnly) {
+      setStoreState({
+        floatingError:
+          'Could not initialize floating window. Using the draggable on-page teleprompter instead.',
+      })
+    }
+    return false
+  }
+
+  broadcastFloatingOwner(TAB_ID)
 
   setStoreState({
     floatingMode: mode,
@@ -2428,18 +3516,14 @@ export async function openFloatingTeleprompter({ preferPiPOnly = false } = {}) {
 
 if (typeof window !== 'undefined') {
   window.setTimeout(() => {
-    const activePip = getActivePiPWindow()
-    if (activePip) {
-      unmountOverlayHost()
-      setStoreState({ floatingMode: 'pip' }, { persist: false })
-    } else {
-      syncOverlayHost()
-    }
+    syncOverlayHost()
   }, 0)
 }
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
+    stopVoiceEngine()
+    unmountStudioHost()
     unmountOverlayHost()
   })
 }
@@ -2487,7 +3571,7 @@ export function TeleprompterSettingsPanel({ cameraOnly, recording }) {
           </span>
           <div>
             <strong>Teleprompter</strong>
-            <small>Follows all pages &amp; tabs · hover to pause</small>
+            <small>Floats over all tabs · hover to pause</small>
           </div>
         </div>
         <input
@@ -2497,15 +3581,7 @@ export function TeleprompterSettingsPanel({ cameraOnly, recording }) {
           onChange={(event) => {
             const nextEnabled = event.target.checked
             if (nextEnabled) {
-              const runtime = getRuntime()
-              runtime.generation += 1
-              runtime.openingFloating = false
-              updateTeleprompter({
-                enabled: true,
-                visibleOnPage: true,
-                collapsed: false,
-                floatingError: '',
-              })
+              void openFloatingTeleprompter()
             } else {
               updateTeleprompter({
                 enabled: false,
@@ -2560,7 +3636,7 @@ export function TeleprompterSettingsPanel({ cameraOnly, recording }) {
               <input
                 type="range"
                 min={16}
-                max={44}
+                max={64}
                 step={1}
                 value={tp.fontSize}
                 onChange={(event) =>
@@ -2643,6 +3719,40 @@ export function TeleprompterSettingsPanel({ cameraOnly, recording }) {
               />
               <span>Mirror</span>
             </label>
+            <label className="sr-tp-check">
+              <input
+                type="checkbox"
+                checked={tp.readAllMode}
+                onChange={() => toggleReadAllMode()}
+              />
+              <span>Read full (no scroll)</span>
+            </label>
+          </div>
+
+          <div className="sr-tp-actions sr-tp-studio-row">
+            <button
+              type="button"
+              className="sr-tp-studio-launch-btn"
+              onClick={openTeleprompterStudio}
+              title="Open full Pro Teleprompter Studio with Voice Tracking, Word Spotlight, Display & Color controls"
+            >
+              <Sparkles size={14} />
+              <span>Open Pro Teleprompter Studio</span>
+            </button>
+            <button
+              type="button"
+              className={`sr-tp-visibility-btn ${tp.voiceTracking ? 'voice-active' : ''}`}
+              onClick={() => toggleVoiceTracking()}
+              title={
+                tp.voiceTracking
+                  ? 'Stop Voice Tracking'
+                  : supportsSpeechRecognition()
+                  ? 'Start Voice Tracking'
+                  : 'Voice Tracking requires Chrome/Edge/Safari'
+              }
+            >
+              {tp.voiceTracking ? <MicOff size={14} /> : <Mic size={14} />}
+            </button>
           </div>
 
           <div className="sr-tp-actions">
@@ -2666,7 +3776,11 @@ export function TeleprompterSettingsPanel({ cameraOnly, recording }) {
                 onClick={() => closeFloatingTeleprompter({ disableTeleprompter: false })}
               >
                 <Monitor size={14} />
-                <span>Floating Over All Tabs ✓ · Dock</span>
+                <span>
+                  {tp.floatingMode === 'popup'
+                    ? 'Floating Separately ✓ · Dock'
+                    : 'Floating Over All Tabs ✓ · Dock'}
+                </span>
               </button>
             )}
 

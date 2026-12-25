@@ -15,6 +15,7 @@ import { SeoHead } from '../seo/SeoHead'
 import { responsiveImage } from '../data/prompt-image'
 import {
   expandPromptSections,
+  hasBlogsHashtag,
   isPosterPrompt,
   promptHref,
   promptTags,
@@ -48,7 +49,7 @@ function deduplicateVisiblePrompts(prompts: Prompt[]): Prompt[] {
   const seen = new Set<string>()
   const out: Prompt[] = []
   for (const p of expanded) {
-    if (!p.image || isPosterPrompt(p)) continue
+    if (!p.image || isPosterPrompt(p) || hasBlogsHashtag(p)) continue
     if (seen.has(p.id)) continue
     seen.add(p.id)
     out.push(p)

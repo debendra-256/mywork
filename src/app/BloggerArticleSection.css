@@ -20,6 +20,40 @@
   box-sizing: border-box;
 }
 
+.bas-article.bas-standalone-blog {
+  margin: 14px 0 36px;
+}
+
+.bas-standalone-body {
+  max-width: 100%;
+}
+
+.bas-blog-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bas-blog-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface, #faf8fe);
+  border: 1px solid var(--line, #e2e8f0);
+  color: var(--brand-ink, #4a1fa8);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.bas-blog-tag-chip:hover {
+  background: var(--brand-soft, #f1eafe);
+  border-color: var(--brand-line, #ded0f9);
+}
+
 /* ---------- Top Metadata Bar ---------- */
 .bas-topbar {
   display: flex;

@@ -1,5 +1,5 @@
 import { promptTags, type Prompt, type PromptQuery, type PromptRepository, type PromptSection } from '../domain/prompt'
-import { extractBlogHtmlSection } from './blog-html'
+import { extractBlogHtmlSection, sanitizeBlogHtml } from './blog-html'
 import { posterPhotoUrl } from './blogger-poster-split'
 import { getBloggerAccessTokenIfAvailable } from './blogger-auth'
 import { demoPrompts } from './demo-prompts'
@@ -520,8 +520,17 @@ export function parseBloggerContent(html: string): {
   }
 }
 
+function extractFullPostHtml(rawHtml: string): string | undefined {
+  if (!rawHtml) return undefined
+  const unwrapped = rawHtml
+    .replace(/(?:&lt;|<)\s*\/?\s*(?:blog|text)(?:\s[^>&]*)?(?:&gt;|>)/gi, '')
+    .trim()
+  return sanitizeBlogHtml(unwrapped).html
+}
+
 function mapBloggerPost(post: BloggerPost): Prompt {
   const parsed = parseBloggerContent(post.content)
+  const rawContentHtml = extractFullPostHtml(post.content)
   const content = stripHtml(parsed.promptSourceHtml)
   const pathParts = new URL(post.url).pathname.split('/').filter(Boolean)
   const video = post.video || extractVideoUrl(parsed.promptSourceHtml)
@@ -543,6 +552,7 @@ function mapBloggerPost(post: BloggerPost): Prompt {
     commonText: parsed.commonText,
     blogHtml: parsed.blogHtml,
     blogText: parsed.blogText,
+    rawContentHtml,
     sections: parsed.sections,
     category: post.labels?.find((l) => !l.startsWith('#')) ?? post.labels?.[0]?.replace(/^#/, '') ?? (video ? 'AI Video' : 'Articles'),
     tool: video ? 'Video AI' : 'Blogger',
@@ -564,6 +574,7 @@ function mapPost(post: WordPressPost): Prompt {
   return {
     id: String(post.id), slug: post.slug, title: stripHtml(post.title.rendered),
     description: stripHtml(post.excerpt.rendered), promptText: content,
+    rawContentHtml: extractFullPostHtml(post.content.rendered),
     category: terms[0]?.name ?? 'Articles', tool: 'AI tool', style: 'Creative',
     featured: false, createdAt: post.date, image: media?.source_url, imageAlt: media?.alt_text,
     labels: terms.map((term) => term.name),

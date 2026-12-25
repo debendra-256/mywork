@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  BadgeCheck,
   Camera,
   CheckCircle2,
   ChevronDown,
@@ -13,7 +12,6 @@ import {
   FolderArchive,
   Globe,
   Layers,
-  Lock,
   Maximize2,
   Mic,
   MicOff,
@@ -33,14 +31,42 @@ import { useCustomer } from '../../data/customer-auth'
 import { WATERMARK_BENEFIT } from '../../domain/store'
 import {
   TeleprompterSettingsPanel,
+  getTeleprompterState,
+  openFloatingTeleprompter,
   syncRecorderToTeleprompter,
 } from './Teleprompter'
+import {
+  CameraSettingsPanel,
+  acquireClonedCameraStreamForRecorder,
+  closeFloatingCamera,
+  getCameraCanvasConfig,
+  getCameraOverlayState,
+  openFloatingCamera,
+  syncRecorderToCameraOverlay,
+} from './CameraOverlay'
 import './ScreenRecorder.css'
 
 function videoReady(video) {
-  if (video.videoWidth) return Promise.resolve()
+  if (video.videoWidth > 0 && video.readyState >= 2) return Promise.resolve()
   return new Promise((resolve) => {
-    video.onloadedmetadata = () => resolve()
+    let settled = false
+    const finish = () => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(timer)
+      video.removeEventListener('loadedmetadata', check)
+      video.removeEventListener('loadeddata', check)
+      video.removeEventListener('canplay', check)
+      resolve()
+    }
+    const check = () => {
+      if (video.videoWidth > 0) finish()
+    }
+    const timer = window.setTimeout(finish, 1500)
+    video.addEventListener('loadedmetadata', check)
+    video.addEventListener('loadeddata', check)
+    video.addEventListener('canplay', check)
+    check()
   })
 }
 
@@ -224,7 +250,9 @@ function setTabStatus(status, { count, timeLabel, title } = {}) {
 export function ScreenRecorder() {
   const [title, setTitle] = useState('Screen recording')
   const [audioEnabled, setAudioEnabled] = useState(true)
-  const [cameraEnabled, setCameraEnabled] = useState(false)
+  const [cameraEnabled, setCameraEnabled] = useState(() =>
+    Boolean(getCameraOverlayState().overlayEnabled)
+  )
   const [cameraOnly, setCameraOnly] = useState(false)
   const [recording, setRecording] = useState(false)
   const [starting, setStarting] = useState(false)
@@ -294,6 +322,7 @@ export function ScreenRecorder() {
 
   useEffect(
     () => () => {
+      const hadActiveCapture = tracksRef.current.length > 0 || Boolean(recorderRef.current)
       if (timerRef.current) window.clearInterval(timerRef.current)
       tracksRef.current.forEach((stream) => stream.getTracks().forEach((track) => track.stop()))
       tracksRef.current = []
@@ -301,6 +330,7 @@ export function ScreenRecorder() {
       recorderRef.current = null
       setTabStatus('idle')
       syncRecorderToTeleprompter('idle')
+      syncRecorderToCameraOverlay('idle', { stopCamera: hadActiveCapture })
     },
     []
   )
@@ -323,6 +353,32 @@ export function ScreenRecorder() {
     let rafFrame = 0
     let lastPaint = 0
     let haltCompositor = () => {}
+    let shareEnded = false
+    let activeRecorder = null
+    let cancelCountdown = null
+    let cleanedUp = false
+
+    const cleanupSession = () => {
+      if (cleanedUp) return
+      cleanedUp = true
+      ;[screen, camera, mic, canvasStream]
+        .filter(Boolean)
+        .forEach((stream) => stream.getTracks().forEach((track) => track.stop()))
+      tracksRef.current = []
+      chunksRef.current = []
+      recorderRef.current = null
+      activeRecorder = null
+      haltCompositor()
+      setPreviewStream(null)
+      setRecording(false)
+      setPaused(false)
+      setStarting(false)
+      setCountdown(null)
+      setTabStatus('idle')
+      syncRecorderToTeleprompter('stop')
+      syncRecorderToCameraOverlay('stop')
+    }
+
     try {
       screen = cameraOnly
         ? await navigator.mediaDevices.getUserMedia({
@@ -335,11 +391,31 @@ export function ScreenRecorder() {
             video: { width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 60, max: 60 } },
             audio: audioEnabled,
           })
-      if (cameraEnabled)
-        camera = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 60, max: 60 } },
-          audio: false,
-        })
+      screen.getVideoTracks()[0]?.addEventListener(
+        'ended',
+        () => {
+          shareEnded = true
+          if (cancelCountdown) {
+            const abort = cancelCountdown
+            cancelCountdown = null
+            abort()
+          }
+          if (activeRecorder && activeRecorder.state !== 'inactive') {
+            activeRecorder.stop()
+          } else {
+            cleanupSession()
+          }
+        },
+        { once: true }
+      )
+      if (cameraEnabled) {
+        camera =
+          (await acquireClonedCameraStreamForRecorder()) ||
+          (await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+            audio: false,
+          }))
+      }
       if (audioEnabled && !cameraOnly) {
         try {
           mic = await navigator.mediaDevices.getUserMedia({
@@ -352,6 +428,11 @@ export function ScreenRecorder() {
         }
       }
       let videoTracks = screen.getVideoTracks()
+      const screenTrack = videoTracks[0]
+      const surfaceSettings = screenTrack?.getSettings?.()
+      const displaySurface =
+        surfaceSettings?.displaySurface ||
+        (/^screen:/i.test(screenTrack?.label || '') ? 'monitor' : null)
       if (camera || !watermarkFree) {
         const displayVideo = document.createElement('video')
         const cameraVideo = document.createElement('video')
@@ -377,15 +458,62 @@ export function ScreenRecorder() {
           try {
             if (!displayVideo.videoWidth) return
             context.drawImage(displayVideo, 0, 0, canvas.width, canvas.height)
-            if (camera && cameraVideo.videoWidth) {
-              const diameter = Math.min(canvas.width, canvas.height) * 0.22
-              const x = canvas.width - diameter - 28
-              const y = canvas.height - diameter - 28
+            // When sharing Entire Screen with a floating PiP/popup camera active, the OS monitor capture
+            // already includes that floating camera window, so skip drawing a duplicate on the canvas.
+            const camOverlayState = getCameraOverlayState()
+            const floatingCameraAlreadyCaptured =
+              displaySurface === 'monitor' &&
+              camOverlayState.floatingMode !== 'none' &&
+              camOverlayState.streamReady
+            if (camera && cameraVideo.videoWidth && !floatingCameraAlreadyCaptured) {
+              const { sizeRatio, position, mirror } = getCameraCanvasConfig()
+              const margin = Math.max(20, Math.round(Math.min(canvas.width, canvas.height) * 0.025))
+              const camAspect =
+                cameraVideo.videoWidth && cameraVideo.videoHeight
+                  ? cameraVideo.videoWidth / cameraVideo.videoHeight
+                  : 16 / 9
+              let camHeight = Math.round(Math.min(canvas.width, canvas.height) * sizeRatio)
+              let camWidth = Math.round(camHeight * camAspect)
+              const maxWidth = Math.round(canvas.width * 0.4)
+              if (camWidth > maxWidth) {
+                camWidth = maxWidth
+                camHeight = Math.round(camWidth / camAspect)
+              }
+              const x =
+                position === 'top-left' || position === 'bottom-left'
+                  ? margin
+                  : canvas.width - camWidth - margin
+              const y =
+                position === 'top-left' || position === 'top-right'
+                  ? margin
+                  : canvas.height - camHeight - margin
+              const cornerRadius = Math.max(8, Math.round(Math.min(camWidth, camHeight) * 0.06))
               context.save()
               context.beginPath()
-              context.arc(x + diameter / 2, y + diameter / 2, diameter / 2, 0, Math.PI * 2)
+              if (typeof context.roundRect === 'function') {
+                context.roundRect(x, y, camWidth, camHeight, cornerRadius)
+              } else {
+                context.rect(x, y, camWidth, camHeight)
+              }
               context.clip()
-              context.drawImage(cameraVideo, x, y, diameter, diameter)
+              if (mirror) {
+                context.translate(x + camWidth, y)
+                context.scale(-1, 1)
+                context.drawImage(cameraVideo, 0, 0, camWidth, camHeight)
+              } else {
+                context.drawImage(cameraVideo, x, y, camWidth, camHeight)
+              }
+              context.restore()
+              context.save()
+              context.beginPath()
+              if (typeof context.roundRect === 'function') {
+                context.roundRect(x, y, camWidth, camHeight, cornerRadius)
+              } else {
+                context.rect(x, y, camWidth, camHeight)
+              }
+              context.lineWidth = Math.max(2, Math.round(Math.min(canvas.width, canvas.height) * 0.0025))
+              context.strokeStyle = 'rgba(255, 255, 255, 0.85)'
+              context.stroke()
               context.restore()
             }
             for (let i = 0; i < watermarkStamps.length; i += 1) {
@@ -436,19 +564,49 @@ export function ScreenRecorder() {
         ...(mic ? [mic] : []),
         ...(canvasStream ? [canvasStream] : []),
       ]
-      const surfaceSettings = screen.getVideoTracks()[0]?.getSettings()
-      const displaySurface = surfaceSettings?.displaySurface || null
       syncRecorderToTeleprompter('capture-ready', { cameraOnly, displaySurface })
+      syncRecorderToCameraOverlay('capture-ready', { cameraEnabled, cameraStream: camera })
+      const liveCamState = getCameraOverlayState()
+      if (
+        cameraEnabled &&
+        camera &&
+        liveCamState.followAllPages &&
+        liveCamState.autoFloatOnRecord &&
+        liveCamState.floatingMode === 'none'
+      ) {
+        void openFloatingCamera({ silent: true, streamOverride: camera })
+      }
+      const liveTpState = getTeleprompterState()
+      if (liveTpState.enabled && liveTpState.floatingMode === 'none') {
+        void openFloatingTeleprompter({ preferPiPOnly: true })
+      }
       tracksRef.current = streams
       setPreviewStream(composed)
       chunksRef.current = []
       getAudioContext()
       for (let count = 5; count >= 1; count -= 1) {
+        if (shareEnded || screen.getVideoTracks()[0]?.readyState === 'ended') {
+          cleanupSession()
+          return
+        }
         setCountdown(count)
         playCountdownBeep(count)
         setTabStatus('countdown', { count, title })
         syncRecorderToTeleprompter('countdown', { count, cameraOnly, displaySurface })
-        await new Promise((resolve) => window.setTimeout(resolve, 1000))
+        await new Promise((resolve) => {
+          const timerId = window.setTimeout(() => {
+            cancelCountdown = null
+            resolve()
+          }, 1000)
+          cancelCountdown = () => {
+            window.clearTimeout(timerId)
+            resolve()
+          }
+        })
+      }
+      if (shareEnded || screen.getVideoTracks()[0]?.readyState === 'ended') {
+        cleanupSession()
+        return
       }
       setCountdown(null)
       const mimeType = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(
@@ -465,44 +623,32 @@ export function ScreenRecorder() {
         videoBitsPerSecond,
         audioBitsPerSecond: 192000,
       })
+      activeRecorder = recorder
       recorder.ondataavailable = (event) => {
         if (event.data.size) chunksRef.current.push(event.data)
       }
       recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'video/webm' })
         chunksRef.current = []
-        const url = URL.createObjectURL(blob)
-        const anchor = document.createElement('a')
-        anchor.href = url
-        anchor.download = `${title
-          .trim()
-          .replace(/[\\/:*?"<>|]/g, '-')
-          .replace(/\s+/g, '-') || 'screen-recording'}.webm`
-        anchor.click()
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+        if (blob.size > 0) {
+          const url = URL.createObjectURL(blob)
+          const anchor = document.createElement('a')
+          anchor.href = url
+          anchor.download = `${title
+            .trim()
+            .replace(/[\\/:*?"<>|]/g, '-')
+            .replace(/\s+/g, '-') || 'screen-recording'}.webm`
+          anchor.click()
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+        }
         streams.forEach((stream) => stream.getTracks().forEach((track) => track.stop()))
-        tracksRef.current = []
-        recorderRef.current = null
-        haltCompositor()
-        setPreviewStream(null)
-        setRecording(false)
-        setPaused(false)
-        setStarting(false)
-        setCountdown(null)
-        setTabStatus('idle')
-        syncRecorderToTeleprompter('stop')
+        cleanupSession()
       }
-      screen.getVideoTracks()[0]?.addEventListener(
-        'ended',
-        () => {
-          if (recorder.state !== 'inactive') recorder.stop()
-        },
-        { once: true }
-      )
       recorder.start(1000)
       playStartChime()
       setTabStatus('recording', { timeLabel: '00:00', title })
       syncRecorderToTeleprompter('start', { timeLabel: '00:00' })
+      syncRecorderToCameraOverlay('start', { cameraEnabled, cameraStream: camera })
       recorderRef.current = recorder
       secondsRef.current = 0
       setSeconds(0)
@@ -523,6 +669,9 @@ export function ScreenRecorder() {
       setCountdown(null)
       setTabStatus('idle')
       syncRecorderToTeleprompter('idle')
+      syncRecorderToCameraOverlay('idle', {
+        stopCamera: Boolean(screen && (cameraEnabled || cameraOnly || camera)),
+      })
       setError(
         reason instanceof Error
           ? reason.message
@@ -554,7 +703,7 @@ export function ScreenRecorder() {
 
   return (
     <section className="home-photo-generator recorder-generator" aria-label="Screen recording controls">
-      <div className="recorder-layout">
+      <div className={`recorder-layout ${cameraEnabled ? 'has-camera-panel' : ''}`}>
         <aside className="recorder-settings">
           <label>
             Recording title
@@ -572,34 +721,12 @@ export function ScreenRecorder() {
             <strong>Ultra HD</strong>
             <small>Up to 2160p · 60 fps</small>
           </div>
-          <div className={`recorder-tier-badge ${watermarkFree ? 'pro' : 'free'}`}>
-            {watermarkFree ? <BadgeCheck size={16} /> : <Lock size={16} />}
-            <div>
-              <strong>{watermarkFree ? 'Watermark free' : 'Free version'}</strong>
-              <small>
-                {watermarkFree
-                  ? 'Your downloads export clean.'
-                  : `Downloads carry a “${watermarkText}” watermark.`}
-              </small>
-            </div>
-            {!watermarkFree && (
-              <Link
-                className="recorder-upgrade"
-                to={customer.user ? '/store?type=software' : '/account'}
-                onClick={() => {
-                  if (recording)
-                    setError('Start a clean recording after unlocking to remove the watermark.')
-                }}
-              >
-                {customer.user ? 'Remove watermark' : 'Have a code? Redeem it'} <ArrowRight size={13} />
-              </Link>
-            )}
-          </div>
           <button
             className={`recorder-option ${!cameraEnabled && !cameraOnly ? 'active' : ''}`}
             onClick={() => {
               setCameraEnabled(false)
               setCameraOnly(false)
+              closeFloatingCamera({ disableOverlay: true })
             }}
             disabled={recording}
           >
@@ -611,6 +738,18 @@ export function ScreenRecorder() {
             onClick={() => {
               setCameraEnabled(true)
               setCameraOnly(false)
+              const openCam =
+                getCameraOverlayState().floatingMode === 'none'
+                  ? openFloatingCamera({ silent: true })
+                  : Promise.resolve(true)
+              void openCam.then((opened) => {
+                if (opened) {
+                  const tpState = getTeleprompterState()
+                  if (tpState.enabled && tpState.floatingMode === 'none') {
+                    void openFloatingTeleprompter({ preferPiPOnly: true })
+                  }
+                }
+              })
             }}
             disabled={recording}
           >
@@ -623,6 +762,7 @@ export function ScreenRecorder() {
             onClick={() => {
               setCameraEnabled(false)
               setCameraOnly(true)
+              closeFloatingCamera({ disableOverlay: true })
             }}
             disabled={recording}
           >
@@ -642,7 +782,7 @@ export function ScreenRecorder() {
             <p className="recorder-hint">
               {cameraOnly
                 ? 'Record from your webcam without sharing your screen.'
-                : 'Your camera appears as a bubble over the shared screen.'}
+                : 'Your camera appears as a rectangle over the shared screen.'}
             </p>
           )}
         </aside>
@@ -694,6 +834,11 @@ export function ScreenRecorder() {
             )}
           </div>
         </div>
+        {cameraEnabled && (
+          <aside className="recorder-settings recorder-camera-sidebar" aria-label="Camera settings">
+            <CameraSettingsPanel recording={recording} />
+          </aside>
+        )}
       </div>
       {error && (
         <p className="recorder-error" role="alert">
@@ -763,7 +908,7 @@ const RECORDER_FAQS = [
   {
     question: 'Can I record my face with my webcam at the same time as my screen?',
     answer:
-      'Yes! Select the "Screen & Camera" option in the capture settings. ImgMojo composites your webcam video as a picture-in-picture circular bubble directly over your shared screen in real time at up to 60 frames per second.',
+      'Yes! Select the "Screen & Camera" option in the capture settings. ImgMojo composites your webcam video as a picture-in-picture rectangle directly over your shared screen in real time at up to 60 frames per second.',
   },
   {
     question: 'Are my recorded videos uploaded to any cloud server?',
@@ -787,7 +932,7 @@ const RECORDER_FAQS = [
  * Full 10-point checklist implementation solving AdSense "Low value content" review.
  */
 export default function ScreenRecorderTool({ onClose }) {
-  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(true)
 
   if (onClose || isFullscreen) {
     return (
@@ -1144,7 +1289,7 @@ export default function ScreenRecorderTool({ onClose }) {
               </div>
               <p>
                 When you select "Screen &amp; Camera", an offscreen HTML5 2D canvas draws the screen video frame and
-                superimposes your webcam feed into a rounded circular mask at 60 FPS. Fallback timer watchdogs
+                superimposes your webcam feed into a rectangular picture-in-picture frame at 60 FPS. Fallback timer watchdogs
                 ensure compositing continues even when you switch active desktop tabs.
               </p>
             </div>

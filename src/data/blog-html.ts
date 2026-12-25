@@ -40,7 +40,9 @@ const BLOCK_LEVEL_TAGS = new Set([
   'UL', 'OL', 'DL', 'TABLE', 'BLOCKQUOTE', 'PRE', 'FIGURE', 'DETAILS', 'HR',
 ])
 
-const SAFE_STYLE_PROPS = new Set(['text-align', 'color', 'background-color'])
+const SAFE_STYLE_PROPS = new Set(['text-align', 'color', 'background-color', 'background'])
+
+const PURE_WHITE_BG_RE = /^(?:#fff(?:fff)?|white|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\)|rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*1(?:\.0+)?\s*\)|transparent)$/i
 
 function stripPlainHtml(html: string): string {
   return html
@@ -109,10 +111,14 @@ function sanitizeInlineStyle(styleAttr: string | null): string {
     if (!SAFE_STYLE_PROPS.has(prop) || !val) continue
     if (/url\s*\(|expression\s*\(|javascript:|behavior:/i.test(val)) continue
     if (prop === 'text-align' && !/^(left|right|center|justify)$/i.test(val)) continue
-    if (
-      (prop === 'color' || prop === 'background-color') &&
-      !/^(#[0-9a-f]{3,8}|rgba?\(\s*[\d.,%\s]+\)|hsla?\(\s*[\d.,%\s]+\)|[a-z]{3,20})$/i.test(val)
-    ) {
+    if (prop === 'color' || prop === 'background-color' || prop === 'background') {
+      if (!/^(#[0-9a-f]{3,8}|rgba?\(\s*[\d.,%\s]+\)|hsla?\(\s*[\d.,%\s]+\)|[a-z]{3,20})$/i.test(val)) {
+        continue
+      }
+      if ((prop === 'background-color' || prop === 'background') && PURE_WHITE_BG_RE.test(val)) {
+        continue
+      }
+      kept.push(`${prop === 'background' ? 'background-color' : prop}: ${val}`)
       continue
     }
     kept.push(`${prop}: ${val}`)
@@ -186,9 +192,12 @@ export function sanitizeBlogHtml(rawHtml: string): { html?: string; text?: strin
     )
   }
 
-  const cloneNodeSafe = (node: Node): Node | DocumentFragment | null => {
+  const cloneNodeSafe = (node: Node, inPre = false): Node | DocumentFragment | null => {
     if (node.nodeType === 3) {
       const normalized = (node.textContent || '').replace(/\u00a0/g, ' ')
+      if (inPre) {
+        return normalized ? outDoc.createTextNode(normalized) : null
+      }
       if (!normalized.trim()) {
         return normalized.includes(' ') || normalized.includes('\n') ? outDoc.createTextNode(' ') : null
       }
@@ -200,11 +209,26 @@ export function sanitizeBlogHtml(rawHtml: string): { html?: string; text?: strin
     const tag = el.tagName
     if (DROP_BLOG_TAGS.has(tag)) return null
 
+    // Convert legacy <font color="..."> tags emitted by Blogger Compose into styled <span>
+    if (tag === 'FONT') {
+      const span = outDoc.createElement('span')
+      const fontColor = (el.getAttribute('color') || '').trim()
+      const mergedStyle = sanitizeInlineStyle(
+        [fontColor ? `color: ${fontColor}` : '', el.getAttribute('style') || ''].filter(Boolean).join('; ')
+      )
+      if (mergedStyle) span.setAttribute('style', mergedStyle)
+      for (const child of Array.from(el.childNodes)) {
+        const cleanChild = cloneNodeSafe(child, inPre)
+        if (cleanChild) span.appendChild(cleanChild)
+      }
+      return (span.textContent || '').trim() ? span : null
+    }
+
     // Unwrap Blogger paste wrapper divs (.code-line, .line-content, .separator)
     if (isPastedWrapperDiv(el) || !ALLOWED_BLOG_TAGS.has(tag)) {
       const frag = outDoc.createDocumentFragment()
       for (const child of Array.from(el.childNodes)) {
-        const cleanChild = cloneNodeSafe(child)
+        const cleanChild = cloneNodeSafe(child, inPre)
         if (cleanChild) frag.appendChild(cleanChild)
       }
       return frag.childNodes.length ? frag : null
@@ -308,14 +332,21 @@ export function sanitizeBlogHtml(rawHtml: string): { html?: string; text?: strin
     }
 
     const safeStyle = sanitizeInlineStyle(el.getAttribute('style'))
-    if (safeStyle && tag !== 'DIV' && tag !== 'SPAN') {
-      cleanEl.setAttribute('style', safeStyle)
-    } else if (safeStyle && (tag === 'DIV' || tag === 'SPAN') && safeStyle.includes('text-align')) {
+    if (safeStyle) {
       cleanEl.setAttribute('style', safeStyle)
     }
 
+    if (tag === 'CODE' || tag === 'PRE') {
+      const rawClass = (el.getAttribute('class') || '').trim()
+      const langClass = rawClass
+        .split(/\s+/)
+        .find((c) => /^(?:language|lang)-[a-z0-9#+-]+$/i.test(c))
+      if (langClass) cleanEl.setAttribute('class', langClass.toLowerCase())
+    }
+
+    const childInPre = inPre || tag === 'PRE'
     for (const child of Array.from(el.childNodes)) {
-      const cleanChild = cloneNodeSafe(child)
+      const cleanChild = cloneNodeSafe(child, childInPre)
       if (cleanChild) cleanEl.appendChild(cleanChild)
     }
 

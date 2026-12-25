@@ -1,28 +1,31 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Crop,
   FileText,
-  Gift,
   Image,
   Layers,
+  LayoutGrid,
   Sparkles,
   Video,
+  Wand2,
 } from 'lucide-react'
 import { appConfig } from '../config/app.config'
 import { useTools } from '../config/toolSettings'
-import { ToolGlyph } from '../config/toolIcons'
 import { promptCatalog } from '../data/prompt-catalog'
 import { imageAtWidth, responsiveImage } from '../data/prompt-image'
 import { defaultSideMenus, type MenuItem, type SideMenuSection } from '../data/side-menus'
 import { useTrendingTodaySettings } from '../data/trending-today'
 import { hasPromptLibraryHashtag, usePromptLibraryVisible } from '../data/prompt-library'
-import { hasAiBlogsHashtag, isPosterPrompt, promptHref, promptTags, type Prompt } from '../domain/prompt'
+import { hasAiBlogsHashtag, hasBlogsHashtag, isPosterPrompt, promptHref, promptTags, type Prompt } from '../domain/prompt'
 
 interface CategoryCardItem {
   id: string
   title: string
   text: string
-  tint: 'image' | 'video' | 'pdf' | 'generators' | 'utilities'
+  tint: 'image' | 'video' | 'pdf' | 'generators' | 'editing' | 'utilities'
   toolId?: string
   toolIds?: string[]
   href?: string
@@ -33,23 +36,23 @@ const categories: CategoryCardItem[] = [
   {
     id: 'image',
     title: 'Image Tools',
-    text: 'Edit, enhance, convert & more',
+    text: 'Edit, enhance & convert',
     tint: 'image',
     toolId: 'collage',
-    toolIds: ['collage', 'poster', 'compress-image', 'image-resizer', 'image-converter', 'image-cropper', 'remove-object', 'watermark-remover', 'passport-photo', 'certificate-generator'],
+    toolIds: ['collage', 'poster', 'image-converter', 'passport-photo', 'certificate-generator'],
   },
   {
     id: 'video',
     title: 'Video Tools',
-    text: 'Record, edit, compress & more',
+    text: 'Record, edit & compress',
     tint: 'video',
     toolId: 'shorts',
-    toolIds: ['shorts', 'screen-recorder'],
+    toolIds: ['shorts', 'screen-recorder', 'video-downloader'],
   },
   {
     id: 'pdf',
     title: 'PDF Tools',
-    text: 'Resumes, unlock, convert & more',
+    text: 'View, convert & manage',
     tint: 'pdf',
     toolId: 'resume-builder',
     toolIds: ['resume-builder', 'unlock-pdf'],
@@ -62,6 +65,14 @@ const categories: CategoryCardItem[] = [
     tint: 'generators',
     toolId: 'qr-code',
     toolIds: ['qr-code', 'prompt-generator', 'emoji-text', 'fakechat', 'certificate-generator'],
+  },
+  {
+    id: 'editing',
+    title: 'Editing Tools',
+    text: 'Crop, resize & modify',
+    tint: 'editing',
+    toolId: 'image-cropper',
+    toolIds: ['image-cropper', 'image-resizer', 'compress-image', 'remove-object', 'watermark-remover'],
   },
   {
     id: 'utilities',
@@ -280,19 +291,17 @@ function getUpcomingEventPosts(
 }
 
 export function HomeLanding({
-  onOpenTool,
   onNavigate,
   allPrompts = [],
   politicalPrompts = [],
 }: {
   onJump?: (id: string) => void
-  onOpenTool: (toolId: string) => void
+  onOpenTool?: (toolId: string) => void
   onNavigate: (href: string) => void
   allPrompts?: Prompt[]
   politicalPrompts?: Prompt[]
   onSelectCategory?: (category: string) => void
 }) {
-  const [showAll, setShowAll] = useState(false)
   const { utility, libraryMenu, feature } = useTools()
   const trendingSettings = useTrendingTodaySettings()
   const promptLibraryVisible = usePromptLibraryVisible()
@@ -302,7 +311,7 @@ export function HomeLanding({
     const visibleAll = allPrompts.filter((p) => Boolean(p.image) && !isPosterPrompt(p))
     const visiblePolitical = politicalPrompts.filter((p) => Boolean(p.image) && !isPosterPrompt(p))
     const visibleNonPolitical = visibleAll.filter(
-      (p) => !politicalIds.has(p.id) && !hasPromptLibraryHashtag(p) && !hasAiBlogsHashtag(p)
+      (p) => !politicalIds.has(p.id) && !hasPromptLibraryHashtag(p) && !hasAiBlogsHashtag(p) && !hasBlogsHashtag(p)
     )
     return {
       dailyPromptsCount: visibleNonPolitical.length,
@@ -368,7 +377,7 @@ export function HomeLanding({
 
     // 0. Upcoming Events / Festivals (within 5 days before event date) matched by hashtag
     const promptPool = (allPrompts.length > 0 ? allPrompts : politicalPrompts).filter(
-      (p) => !hasPromptLibraryHashtag(p) && !hasAiBlogsHashtag(p)
+      (p) => !hasPromptLibraryHashtag(p) && !hasAiBlogsHashtag(p) && !hasBlogsHashtag(p)
     )
     const { posts: upcomingEventPosts, eventNames } = getUpcomingEventPosts(
       promptPool,
@@ -435,7 +444,7 @@ export function HomeLanding({
     const result: Prompt[] = []
     const seen = new Set<string>()
     for (const p of allPrompts) {
-      if (!hasPromptLibraryHashtag(p) || isPosterPrompt(p)) continue
+      if (!hasPromptLibraryHashtag(p) || isPosterPrompt(p) || hasBlogsHashtag(p)) continue
       if (seen.has(p.id)) continue
       seen.add(p.id)
       result.push(p)
@@ -453,6 +462,114 @@ export function HomeLanding({
     return filled
   }, [promptLibraryPosts])
 
+  const promptLibraryScrollerRef = useRef<HTMLDivElement>(null)
+  const promptLibraryGroupRef = useRef<HTMLDivElement>(null)
+  const libraryPausedRef = useRef(false)
+  const libraryScrollPosRef = useRef(0)
+  const libraryAnimCancelRef = useRef<(() => void) | null>(null)
+  const libraryManualAnimatingRef = useRef(false)
+
+  useEffect(() => {
+    const scroller = promptLibraryScrollerRef.current
+    if (!scroller || promptLibraryMarqueeItems.length === 0) return
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion) return
+
+    let rafId = 0
+    let lastTs = 0
+    const SPEED_PX_PER_SEC = 42
+
+    const tick = (ts: number) => {
+      const el = promptLibraryScrollerRef.current
+      const groupEl = promptLibraryGroupRef.current
+      if (!el || !groupEl) return
+
+      if (lastTs === 0) lastTs = ts
+      const dt = Math.min(50, Math.max(0, ts - lastTs)) / 1000
+      lastTs = ts
+
+      const loopWidth = groupEl.offsetWidth
+      if (!libraryPausedRef.current && !libraryManualAnimatingRef.current && loopWidth > 0) {
+        if (Math.abs(el.scrollLeft - libraryScrollPosRef.current) > 2) {
+          libraryScrollPosRef.current = el.scrollLeft
+        }
+        let nextPos = libraryScrollPosRef.current + SPEED_PX_PER_SEC * dt
+        if (nextPos >= loopWidth) {
+          nextPos -= loopWidth
+        }
+        libraryScrollPosRef.current = nextPos
+        el.scrollLeft = nextPos
+      } else {
+        libraryScrollPosRef.current = el.scrollLeft
+      }
+
+      rafId = window.requestAnimationFrame(tick)
+    }
+
+    rafId = window.requestAnimationFrame(tick)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      libraryAnimCancelRef.current?.()
+    }
+  }, [promptLibraryMarqueeItems.length])
+
+  const scrollPromptLibrary = useCallback((direction: 'prev' | 'next') => {
+    const el = promptLibraryScrollerRef.current
+    const groupEl = promptLibraryGroupRef.current
+    if (!el || !groupEl) return
+
+    const loopWidth = groupEl.offsetWidth
+    if (loopWidth <= 0) return
+
+    libraryAnimCancelRef.current?.()
+
+    const card = groupEl.querySelector<HTMLElement>('.landing-prompt-library-thumb')
+    const gap = parseFloat(window.getComputedStyle(groupEl).columnGap || '10') || 10
+    const step = card ? card.offsetWidth + gap : Math.max(260, Math.round(el.clientWidth * 0.7))
+    const delta = direction === 'next' ? step : -step
+
+    let startPos = el.scrollLeft
+    if (direction === 'prev' && startPos < step) {
+      startPos += loopWidth
+      el.scrollLeft = startPos
+      libraryScrollPosRef.current = startPos
+    }
+
+    const duration = 380
+    const startTime = performance.now()
+    let cancelled = false
+    let animId = 0
+
+    libraryManualAnimatingRef.current = true
+    libraryAnimCancelRef.current = () => {
+      cancelled = true
+      window.cancelAnimationFrame(animId)
+      libraryManualAnimatingRef.current = false
+    }
+
+    const animate = (now: number) => {
+      if (cancelled) return
+      const progress = Math.min(1, (now - startTime) / duration)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      let current = startPos + delta * eased
+      current = ((current % loopWidth) + loopWidth) % loopWidth
+      libraryScrollPosRef.current = current
+      el.scrollLeft = current
+
+      if (progress < 1) {
+        animId = window.requestAnimationFrame(animate)
+      } else {
+        libraryManualAnimatingRef.current = false
+        libraryAnimCancelRef.current = null
+      }
+    }
+
+    animId = window.requestAnimationFrame(animate)
+  }, [])
+
   const enabledToolIds = useMemo(() => new Set(allTools.map((tool) => tool.id)), [allTools])
 
   const visibleCategories = useMemo(
@@ -465,19 +582,6 @@ export function HomeLanding({
       }),
     [allTools.length, enabledToolIds]
   )
-
-  const handleCategoryClick = (category: CategoryCardItem) => {
-    if (category.toggleAll) {
-      setShowAll((prev) => !prev)
-      return
-    }
-    const targetToolId = category.toolIds?.find((id) => enabledToolIds.has(id)) ?? category.toolId
-    if (targetToolId && enabledToolIds.has(targetToolId)) {
-      onOpenTool(targetToolId)
-    } else if (!category.toolId && category.href) {
-      onNavigate(category.href)
-    }
-  }
 
   return (
     <div className="landing">
@@ -496,229 +600,271 @@ export function HomeLanding({
       >
         ImgMojo – Free AI Prompts, Dynamic Prompts &amp; Political Poster Templates
       </h1>
-      {/* 2 MAIN CATEGORY HERO PANEL */}
-      <section className="landing-hero" aria-label="ImgMojo Main Categories">
+      {/* 2 MAIN HERO CARDS: AI CREATIVE HUB + EXPLORE OUR FREE TOOLS */}
+      <section className="landing-hero" aria-label="ImgMojo AI Creative Hub and Free Tools">
         <div className="landing-hero-panel landing-dual-hero">
-          {/* LEFT CARD: DAILY VIRAL PROMPTS */}
-          <article
-            className="hero-cat-card hero-card-prompts"
-            onClick={() => onNavigate('/Globalsearch?filter=daily-viral')}
-          >
-            <div className="hero-cat-copy">
-              <h2 className="hero-cat-title">
-                <span className="hero-cat-icon hero-icon-flame" aria-hidden="true">
-                  <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
-                    <defs>
-                      <linearGradient id="flameOuter" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#FF9800" />
-                        <stop offset="55%" stopColor="#FF5722" />
-                        <stop offset="100%" stopColor="#D81B60" />
-                      </linearGradient>
-                      <linearGradient id="flameInner" x1="16" y1="11" x2="16" y2="29" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#FFF59D" />
-                        <stop offset="65%" stopColor="#FFC107" />
-                        <stop offset="100%" stopColor="#FF7043" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M17.5 2.5C17.5 2.5 25.5 9.2 25.5 17.8C25.5 23.6 21.1 28.5 15.8 28.5C10.1 28.5 6.2 23.6 6.2 17.6C6.2 13.4 8.7 9.6 10.6 7.7C10.6 7.7 10.2 11.2 12.4 12.2C11.5 8.2 14.3 4.3 17.5 2.5Z"
-                      fill="url(#flameOuter)"
-                    />
-                    <path
-                      d="M16.2 12.2C16.2 12.2 21.2 16.2 21.2 21.2C21.2 24.8 18.8 27.6 15.8 27.6C12.8 27.6 10.6 24.9 10.6 21.5C10.6 18.9 12.2 16.7 13.7 15.5C13.7 15.5 13.6 17.6 15.1 18.2C14.6 15.8 15.1 13.6 16.2 12.2Z"
-                      fill="url(#flameInner)"
-                    />
-                  </svg>
-                </span>
-                <span>Daily Viral Prompts</span>
-              </h2>
-
-              <div className="hero-cat-meta-row">
-                <span className="hero-cat-count hero-count-prompts">
-                  {dailyPromptsCount.toLocaleString()} {dailyPromptsCount === 1 ? 'Prompt' : 'Prompts'}
-                </span>
-              </div>
-
-              <p className="hero-cat-desc">
-                Explore trending prompts for stunning AI posters, portraits, videos and more.
-              </p>
-
-              <button
-                type="button"
-                className="hero-cat-btn"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onNavigate('/Globalsearch?filter=daily-viral')
-                }}
-              >
-                <span>Explore Prompts</span>
-                <ArrowRight size={14} />
-              </button>
-            </div>
-
-            {/* OVERLAPPING DUO GIRL PORTRAITS */}
-            <div className="hero-prompts-duo" aria-hidden="true">
-              <svg className="hero-prompts-rays" viewBox="0 0 36 42" width="24" height="28" fill="none">
-                <path d="M26 7L12 2" stroke="#F59E0B" strokeWidth="3.2" strokeLinecap="round" />
-                <path d="M22 20L4 17" stroke="#F59E0B" strokeWidth="3.2" strokeLinecap="round" />
-                <path d="M25 32L10 36" stroke="#F59E0B" strokeWidth="3.2" strokeLinecap="round" />
+          {/* LEFT COMBINED CARD: DAILY VIRAL PROMPTS & FREE TEMPLATES */}
+          <article className="hero-showcase-card hero-card-hub">
+            <span className="hero-hub-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
+                <path
+                  d="M3.5 17.5L5.2 7.5L9.6 11.4L12 5.5L14.4 11.4L18.8 7.5L20.5 17.5H3.5Z"
+                  fill="#FDE047"
+                  stroke="#F59E0B"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                />
+                <rect x="4" y="18.2" width="16" height="2" rx="1" fill="#F59E0B" />
               </svg>
+              <span>AI Creative Hub</span>
+            </span>
 
-              <div className="prompt-duo-card duo-card-left">
-                <img
-                  src="/images/hero-daily-prompts-girl-2.jpg"
-                  alt="Trending AI Portrait"
-                  decoding="async"
-                />
+            <div className="hero-hub-body">
+              <div className="hero-hub-copy">
+                <div className="hero-hub-heading-wrap">
+                  <svg className="hero-hub-sparkles" viewBox="0 0 28 32" width="22" height="26" fill="none" aria-hidden="true">
+                    <path
+                      d="M11 5L12.8 11.2L19 13L12.8 14.8L11 21L9.2 14.8L3 13L9.2 11.2L11 5Z"
+                      fill="#FB923C"
+                    />
+                    <circle cx="20" cy="7" r="1.8" fill="#FBBF24" />
+                    <circle cx="19" cy="21" r="1.4" fill="#F472B6" />
+                  </svg>
+
+                  <h2 className="hero-hub-title">
+                    <span className="hero-hub-title-line">
+                      <span>Daily Viral Prompts</span>
+                      <span className="hero-hub-count hero-hub-count-prompts">
+                        ({dailyPromptsCount.toLocaleString()})
+                      </span>
+                      <span className="hero-hub-amp">&amp;</span>
+                    </span>
+                    <span className="hero-hub-title-line">
+                      <span className="hero-hub-templates-word">
+                        Free Templates
+                        <svg className="hero-hub-underline" viewBox="0 0 180 10" preserveAspectRatio="none" aria-hidden="true">
+                          <path
+                            d="M2 7.5C45 2.2 125 2.2 178 6.8"
+                            stroke="url(#hubUnderlineGrad)"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                            fill="none"
+                          />
+                          <defs>
+                            <linearGradient id="hubUnderlineGrad" x1="0" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stopColor="#A855F7" />
+                              <stop offset="100%" stopColor="#EC4899" />
+                            </linearGradient>
+                          </defs>
+                        </svg>
+                      </span>
+                      <span className="hero-hub-count hero-hub-count-templates">
+                        ({freeTemplatesCount.toLocaleString()})
+                      </span>
+                    </span>
+                  </h2>
+                </div>
+
+                <p className="hero-hub-desc">
+                  Discover trending AI prompts and ready-made templates to create stunning posters,
+                  portraits, and more.
+                </p>
+
+                <div className="hero-hub-actions">
+                  <button
+                    type="button"
+                    className="hero-hub-btn hero-hub-btn-prompts"
+                    onClick={() => onNavigate('/Globalsearch?filter=daily-viral')}
+                  >
+                    <Wand2 size={14} />
+                    <span>Daily Viral Prompts ({dailyPromptsCount.toLocaleString()})</span>
+                    <ArrowRight size={14} className="hero-hub-btn-arrow" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="hero-hub-btn hero-hub-btn-templates"
+                    onClick={() => onNavigate('/Globalsearch?filter=political')}
+                  >
+                    <Layers size={14} />
+                    <span>Free Templates ({freeTemplatesCount.toLocaleString()})</span>
+                    <ArrowRight size={14} className="hero-hub-btn-arrow" />
+                  </button>
+                </div>
               </div>
 
-              <div className="prompt-duo-card duo-card-right">
-                <img
-                  src="/images/hero-daily-prompts-girl.jpg"
-                  alt="Daily Viral Prompts"
-                  decoding="async"
-                />
+              {/* RIGHT 6-CARD HD COLLAGE: 3 VIRAL PORTRAITS + 3 POSTER TEMPLATES */}
+              <div className="hero-hub-collage" aria-hidden="true">
+                <svg className="hero-hub-rays" viewBox="0 0 36 32" width="24" height="22" fill="none">
+                  <path d="M6 16L10 3" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" />
+                  <path d="M16 19L25 7" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" />
+                  <path d="M22 25L33 18" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+
+                <div className="hero-hub-collage-top">
+                  <div className="hub-photo-card hub-photo-top-1">
+                    <img
+                      src="/images/hero-hub-1.webp"
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="hub-photo-card hub-photo-top-2">
+                    <img
+                      src="/images/hero-hub-2.webp"
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="hub-photo-card hub-photo-top-3">
+                    <img
+                      src="/images/hero-hub-3.webp"
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+
+                <div className="hero-hub-collage-bottom">
+                  <div className="hub-photo-card hub-photo-bot-1">
+                    <img
+                      src="/images/hero-hub-4.webp"
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="hub-photo-card hub-photo-bot-2">
+                    <img
+                      src="/images/hero-hub-5.webp"
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="hub-photo-card hub-photo-bot-3">
+                    <img
+                      src="/images/hero-hub-6.webp"
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </article>
 
-          {/* RIGHT CARD: FREE TEMPLATES */}
-          <article
-            className="hero-cat-card hero-card-templates"
-            onClick={() => onNavigate('/Globalsearch?filter=political')}
-          >
-            <div className="hero-cat-copy">
-              <h2 className="hero-cat-title">
-                <span className="hero-cat-icon hero-icon-gift" aria-hidden="true">
-                  <Gift size={23} strokeWidth={2.2} />
-                </span>
-                <span>Free Templates</span>
-              </h2>
+          {/* RIGHT CARD: EXPLORE OUR FREE TOOLS */}
+          <article className="hero-showcase-card hero-card-tools" id="landing-categories">
+            <span className="hero-tools-popular-badge" aria-hidden="true">
+              <span>🔥</span>
+              <span>Popular Tools</span>
+            </span>
 
-              <div className="hero-cat-meta-row">
-                <span className="hero-cat-count hero-count-templates">
-                  {freeTemplatesCount.toLocaleString()} {freeTemplatesCount === 1 ? 'Template' : 'Templates'}
-                </span>
+            {/* Decorative Top-Right 3D Laptop + Image/PDF Illustration */}
+            <svg
+              className="hero-tools-illustration"
+              viewBox="0 0 132 92"
+              width="86"
+              height="60"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="toolLapScreen" x1="20" y1="10" x2="108" y2="66" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#6366F1" />
+                  <stop offset="55%" stopColor="#3B82F6" />
+                  <stop offset="100%" stopColor="#2563EB" />
+                </linearGradient>
+                <linearGradient id="toolImgTile" x1="24" y1="14" x2="78" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#F0ABFC" />
+                  <stop offset="100%" stopColor="#C084FC" />
+                </linearGradient>
+                <linearGradient id="toolLapBase" x1="6" y1="68" x2="112" y2="86" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#60A5FA" />
+                  <stop offset="100%" stopColor="#4F46E5" />
+                </linearGradient>
+              </defs>
+              <path d="M114 4L112 12" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M123 9L117 15" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M127 19L119 20" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
+              <rect x="26" y="14" width="76" height="52" rx="7" transform="skewX(-8)" fill="url(#toolLapScreen)" />
+              <rect x="31" y="18" width="54" height="38" rx="6" transform="skewX(-8)" fill="url(#toolImgTile)" />
+              <circle cx="43" cy="29" r="4.5" fill="#FFFFFF" fillOpacity="0.92" />
+              <path d="M30 50L44 37L54 46L63 39L76 50H30Z" fill="#FFFFFF" fillOpacity="0.92" />
+              <rect x="82" y="22" width="38" height="44" rx="7" transform="rotate(6 82 22)" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
+              <rect x="87" y="42" width="28" height="14" rx="4" transform="rotate(6 87 42)" fill="#EF4444" />
+              <text x="100" y="53" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontWeight="800" fontFamily="Inter, sans-serif">
+                PDF
+              </text>
+              <line x1="90" y1="30" x2="112" y2="32" stroke="#CBD5E1" strokeWidth="2.4" strokeLinecap="round" />
+              <line x1="89" y1="35" x2="107" y2="37" stroke="#E2E8F0" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M14 66H96L108 77C109 78.5 108 80 106 80H10C8 80 7 78.5 8 77L14 66Z" fill="url(#toolLapBase)" />
+              <rect x="44" y="70" width="24" height="3.5" rx="1.75" fill="#DBEAFE" fillOpacity="0.8" />
+            </svg>
+
+            <div className="hero-tools-head">
+              <span className="hero-tools-logo-badge" aria-hidden="true">
+                <LayoutGrid size={18} strokeWidth={2.2} />
+              </span>
+              <div className="hero-tools-head-copy">
+                <h2 className="hero-tools-title">
+                  <span>Explore Our </span>
+                  <span className="hero-tools-accent">
+                    Free Tools
+                    <svg className="hero-tools-underline" viewBox="0 0 130 10" preserveAspectRatio="none" aria-hidden="true">
+                      <path
+                        d="M2 7.5C38 2.5 92 2.5 128 6.5"
+                        stroke="#0284C7"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </svg>
+                  </span>
+                </h2>
+                <p className="hero-tools-desc">
+                  A collection of useful and easy-to-use online tools for images, videos, PDFs and
+                  more.
+                </p>
               </div>
-
-              <p className="hero-cat-desc">
-                Create posters from <strong>{freeTemplatesCount.toLocaleString()} ready templates</strong> for social media, festivals, invites and more.
-              </p>
-
-              <button
-                type="button"
-                className="hero-cat-btn"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onNavigate('/Globalsearch?filter=political')
-                }}
-              >
-                <span>Browse Templates</span>
-                <ArrowRight size={14} />
-              </button>
             </div>
 
-            {/* 3 OVERLAPPING FANNED HD POSTER TEMPLATE PREVIEWS */}
-            <div className="hero-templates-deck" aria-hidden="true">
-              <svg
-                className="hero-templates-rays"
-                viewBox="0 0 42 36"
-                width="26"
-                height="22"
-                fill="none"
+            <div className="hero-tools-grid" aria-label="Tool categories">
+              {(visibleCategories.length > 0 ? visibleCategories : categories).map((category) => (
+                <div className="hero-tool-mini-card" key={category.id}>
+                  <span className={`hero-tool-mini-icon icon-tint-${category.tint}`}>
+                    {category.tint === 'image' && <Image size={15} />}
+                    {category.tint === 'video' && <Video size={15} />}
+                    {category.tint === 'pdf' && (
+                      <span className="pdf-badge-icon">
+                        <FileText size={13} />
+                        <small>PDF</small>
+                      </span>
+                    )}
+                    {category.tint === 'generators' && <Sparkles size={15} />}
+                    {category.tint === 'editing' && <Crop size={15} />}
+                    {category.tint === 'utilities' && <Layers size={15} />}
+                  </span>
+                  <span className="hero-tool-mini-copy">
+                    <strong>{category.title}</strong>
+                    <small>{category.text}</small>
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="hero-tools-footer">
+              <button
+                type="button"
+                className="hero-tools-cta"
+                onClick={() => onNavigate('/all-tools')}
               >
-                <path d="M8 22L10 4" stroke="#0d7285" strokeWidth="3.4" strokeLinecap="round" />
-                <path d="M18 25L27 7" stroke="#0d7285" strokeWidth="3.4" strokeLinecap="round" />
-                <path d="M26 31L40 21" stroke="#0d7285" strokeWidth="3.4" strokeLinecap="round" />
-              </svg>
-              <div className="deck-poster-card poster-card-1">
-                <img
-                  src="/images/hero-template-poster-1.jpg"
-                  alt="Poster Template 1"
-                  decoding="async"
-                />
-              </div>
-              <div className="deck-poster-card poster-card-2">
-                <img
-                  src="/images/hero-template-poster-2.jpg"
-                  alt="Poster Template 2"
-                  decoding="async"
-                />
-              </div>
-              <div className="deck-poster-card poster-card-3">
-                <img
-                  src="/images/hero-template-poster-3.jpg"
-                  alt="Poster Template 3"
-                  decoding="async"
-                />
-              </div>
+                <span>View All Tools</span>
+                <ArrowRight size={15} />
+              </button>
             </div>
           </article>
         </div>
       </section>
-
-      {/* EXPLORE TOOLS BY CATEGORY — only rendered when tools are enabled */}
-      {visibleCategories.length > 0 && (
-        <section
-          className="landing-categories"
-          id="landing-categories"
-          aria-label="Explore tools by category"
-        >
-          <div className="landing-centered-head">
-            <span className="landing-head-line" aria-hidden="true" />
-            <h2>Explore Tools by Category</h2>
-            <span className="landing-head-line" aria-hidden="true" />
-          </div>
-
-          <div className="landing-category-grid landing-category-grid-5">
-            {visibleCategories.map((category) => (
-              <button
-                type="button"
-                className={`landing-category-card cat-tint-${category.tint}`}
-                key={category.id}
-                onClick={() => handleCategoryClick(category)}
-              >
-                <span className={`landing-category-icon icon-tint-${category.tint}`}>
-                  {category.tint === 'image' && <Image size={21} />}
-                  {category.tint === 'video' && <Video size={21} />}
-                  {category.tint === 'pdf' && (
-                    <span className="pdf-badge-icon">
-                      <FileText size={20} />
-                      <small>PDF</small>
-                    </span>
-                  )}
-                  {category.tint === 'generators' && <Sparkles size={21} />}
-                  {category.tint === 'utilities' && <Layers size={21} />}
-                </span>
-                <span className="landing-category-copy">
-                  <strong>{category.title}</strong>
-                  <small>{category.text}</small>
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {showAll && (
-            <div className="landing-tool-index">
-              {allTools.map((tool, position) => (
-                <button
-                  type="button"
-                  className={`landing-tool-chip tint-${(position % 6) + 1}`}
-                  key={tool.id}
-                  onClick={() =>
-                    tool.href && !tool.load ? onNavigate(tool.href) : onOpenTool(tool.id)
-                  }
-                >
-                  <span className="landing-tool-glyph">
-                    <ToolGlyph icon={tool.icon} size={15} />
-                  </span>
-                  {tool.title}
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
 
       {/* TRENDING TODAY STRIP — Political Hashtag Posts */}
       <section className="landing-trending-today" aria-label="Trending Today">
@@ -773,57 +919,122 @@ export function HomeLanding({
               </span>
               <span>Prompt Library</span>
             </h3>
-            <button
-              type="button"
-              className="landing-trending-viewall"
-              onClick={() => onNavigate('/Globalsearch?filter=PromptLibrary')}
-            >
-              <span>View All</span>
-              <ArrowRight size={14} />
-            </button>
+            <div className="landing-prompt-library-actions">
+              {promptLibraryPosts.length > 1 && (
+                <div className="landing-prompt-library-nav" aria-label="Prompt Library navigation">
+                  <button
+                    type="button"
+                    className="prompt-library-nav-btn"
+                    onClick={() => scrollPromptLibrary('prev')}
+                    aria-label="Previous prompts"
+                    title="Previous"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className="prompt-library-nav-btn"
+                    onClick={() => scrollPromptLibrary('next')}
+                    aria-label="Next prompts"
+                    title="Next"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              )}
+              <button
+                type="button"
+                className="landing-trending-viewall"
+                onClick={() => onNavigate('/Globalsearch?filter=PromptLibrary')}
+              >
+                <span>View All</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
           </div>
 
           {promptLibraryPosts.length > 0 ? (
-            <div className="landing-prompt-library-marquee">
+            <div
+              className="landing-prompt-library-frame"
+              onMouseEnter={() => {
+                libraryPausedRef.current = true
+              }}
+              onMouseLeave={() => {
+                libraryPausedRef.current = false
+              }}
+              onFocus={() => {
+                libraryPausedRef.current = true
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  libraryPausedRef.current = false
+                }
+              }}
+            >
+              {promptLibraryPosts.length > 1 && (
+                <button
+                  type="button"
+                  className="prompt-library-edge-btn is-prev"
+                  onClick={() => scrollPromptLibrary('prev')}
+                  aria-label="Previous prompts"
+                  title="Previous"
+                >
+                  <ChevronLeft size={19} />
+                </button>
+              )}
+
               <div
-                className="landing-prompt-library-track"
-                style={{
-                  animationDuration: `${Math.max(42, promptLibraryMarqueeItems.length * 10)}s`,
-                }}
+                ref={promptLibraryScrollerRef}
+                className="landing-prompt-library-scroller"
               >
-                {[0, 1].map((copyIdx) => (
-                  <div
-                    key={copyIdx}
-                    className="landing-prompt-library-group"
-                    aria-hidden={copyIdx === 1 || undefined}
-                  >
-                    {promptLibraryMarqueeItems.map((item, idx) => (
-                      <button
-                        type="button"
-                        key={`${copyIdx}-${item.id}-${idx}`}
-                        className="landing-prompt-library-thumb"
-                        onClick={() => onNavigate(promptHref(item))}
-                        title={item.title}
-                        tabIndex={copyIdx === 1 ? -1 : undefined}
-                      >
-                        {item.image ? (
-                          <img
-                            src={imageAtWidth(item.image, 1600) || item.image}
-                            alt={copyIdx === 1 ? '' : item.imageAlt || item.title}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        ) : (
-                          <span className="landing-prompt-library-fallback">
-                            <Sparkles size={18} />
-                            <strong>{item.title}</strong>
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                ))}
+                <div className="landing-prompt-library-track">
+                  {[0, 1].map((copyIdx) => (
+                    <div
+                      key={copyIdx}
+                      ref={copyIdx === 0 ? promptLibraryGroupRef : undefined}
+                      className="landing-prompt-library-group"
+                      aria-hidden={copyIdx === 1 || undefined}
+                    >
+                      {promptLibraryMarqueeItems.map((item, idx) => (
+                        <button
+                          type="button"
+                          key={`${copyIdx}-${item.id}-${idx}`}
+                          className="landing-prompt-library-thumb"
+                          onClick={() => onNavigate(promptHref(item))}
+                          title={item.title}
+                          tabIndex={copyIdx === 1 ? -1 : undefined}
+                        >
+                          {item.image ? (
+                            <img
+                              src={imageAtWidth(item.image, 1600) || item.image}
+                              alt={copyIdx === 1 ? '' : item.imageAlt || item.title}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : (
+                            <span className="landing-prompt-library-fallback">
+                              <Sparkles size={18} />
+                              <strong>{item.title}</strong>
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
+
+              {promptLibraryPosts.length > 1 && (
+                <button
+                  type="button"
+                  className="prompt-library-edge-btn is-next"
+                  onClick={() => scrollPromptLibrary('next')}
+                  aria-label="Next prompts"
+                  title="Next"
+                >
+                  <ChevronRight size={19} />
+                </button>
+              )}
             </div>
           ) : (
             <div className="landing-prompt-library-strip">

@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { getBloggerAccessTokenIfAvailable } from './blogger-auth'
-import { isPosterPrompt, type Prompt } from '../domain/prompt'
+import { hasBlogsHashtag, isPosterPrompt, type Prompt } from '../domain/prompt'
 
 export const PROMPT_LIBRARY_CONFIG_PATH = 'data/prompt-library-settings.json'
 export const PROMPT_LIBRARY_HASHTAG = '#PromptLibrary'
@@ -361,7 +361,7 @@ function collectCategoryMenuItems(
   ]
 
   for (const prompt of ordered) {
-    if (isPosterPrompt(prompt) || !matcher(prompt)) continue
+    if (isPosterPrompt(prompt) || hasBlogsHashtag(prompt) || !matcher(prompt)) continue
     const slugKey = normalizePromptLibrarySlug(prompt.slug || prompt.parentId || prompt.id)
     if (!slugKey || seen.has(slugKey)) continue
     const label = formatPromptLibraryMenuLabel(prompt)
@@ -390,7 +390,7 @@ export function buildPromptLibraryMenuItems(prompts: Prompt[]): PromptLibraryMen
   const items: PromptLibraryMenuItem[] = []
   const seen = new Set<string>()
   for (const prompt of prompts) {
-    if (!hasPromptLibraryHashtag(prompt) || isPosterPrompt(prompt)) continue
+    if (!hasPromptLibraryHashtag(prompt) || isPosterPrompt(prompt) || hasBlogsHashtag(prompt)) continue
     const slugKey = normalizePromptLibrarySlug(prompt.slug || prompt.parentId || prompt.id)
     if (!slugKey || seen.has(slugKey)) continue
     seen.add(slugKey)
