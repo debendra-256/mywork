@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BadgeCheck, Bookmark, Building, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, DatabaseBackup, Download, Facebook, FileText, Video, Flame, Heart, Home, IdCard, ImagePlus, Images, Instagram, KeyRound, Layers, LayoutDashboard, LayoutGrid, Linkedin, Lock, LockOpen, LogOut, Mail, Maximize2, Menu, MessageCircle, Move, Play, Plus, RotateCcw, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Store, Sun, Trash2, Twitter, Upload, X, Zap, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, DatabaseBackup, Download, Facebook, FileText, Video, Flame, Heart, Home, ImagePlus, Images, Instagram, KeyRound, Layers, LayoutDashboard, LayoutGrid, Linkedin, Lock, LockOpen, LogOut, Mail, Maximize2, Menu, MessageCircle, Move, Play, Plus, RotateCcw, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Store, Sun, Trash2, Twitter, Upload, X, Zap, ZoomIn, ZoomOut } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { appConfig } from '../config/app.config'
 import { toolLoaders, type ToolDefinition } from '../config/ToolsConfig'
@@ -146,8 +146,6 @@ const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string;
     label: 'Tools',
     items: [
       { group: 'Image', toolId: 'collage' },
-      { toolId: 'certificate-generator' },
-      { toolId: 'cricket-scorecard' },
       { toolId: 'poster' },
       { toolId: 'compress-image' },
       { toolId: 'image-resizer' },
@@ -158,6 +156,8 @@ const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string;
       { toolId: 'passport-photo' },
       { group: 'PDF', toolId: 'resume-builder' },
       { toolId: 'unlock-pdf' },
+      { toolId: 'certificate-generator' },
+      { toolId: 'cricket-scorecard' },
       { group: 'Video', toolId: 'screen-recorder' },
       { toolId: 'shorts' },
       { group: 'Writing', toolId: 'fakechat' },
@@ -184,8 +184,6 @@ const TOOL_MEGA_GROUPS = [
     viewAllHref: '/collage',
     items: [
       { toolId: 'collage', label: 'Photo & Video Editor' },
-      { toolId: 'certificate-generator', label: 'Certificate Generator' },
-      { toolId: 'cricket-scorecard', label: 'Cricket Scorecard' },
       { toolId: 'poster', label: 'Create Poster' },
       { toolId: 'compress-image', label: 'Compress Image' },
       { toolId: 'image-resizer', label: 'Image Resizer' },
@@ -203,6 +201,8 @@ const TOOL_MEGA_GROUPS = [
     items: [
       { toolId: 'resume-builder', label: 'Resume Builder' },
       { toolId: 'unlock-pdf', label: 'Unlock PDF' },
+      { toolId: 'certificate-generator', label: 'Certificate Generator' },
+      { toolId: 'cricket-scorecard', label: 'Cricket Scorecard' },
       { label: 'Digital PDF Store', href: '/store?type=pdf', glyph: 'store' as const },
     ],
   },
@@ -241,11 +241,223 @@ const TOOL_MEGA_GROUPS = [
   },
 ]
 
-const PROMPT_LIBRARY_CATEGORY_ICONS: Record<PromptLibraryCategoryId, typeof Sparkles> = {
-  general: Sparkles,
-  cricket: Award,
-  political: Building,
-  passport: IdCard,
+function PromptLibraryCategoryIcon({ id }: { id: PromptLibraryCategoryId }) {
+  if (id === 'general') {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M10.5 3.5L12.3 8.7L17.5 10.5L12.3 12.3L10.5 17.5L8.7 12.3L3.5 10.5L8.7 8.7L10.5 3.5Z"
+          stroke="#7c3aed"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M18.5 3.5L19.2 5.3L21 6L19.2 6.7L18.5 8.5L17.8 6.7L16 6L17.8 5.3L18.5 3.5Z"
+          fill="#7c3aed"
+        />
+        <circle cx="17.5" cy="17.5" r="1.3" fill="#7c3aed" />
+      </svg>
+    )
+  }
+  if (id === 'cricket') {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        {/* Green cricket bat */}
+        <path
+          d="M15.8 3.2L20.2 7.6L11.2 16.6C10.5 17.3 9.4 17.3 8.7 16.6L6.8 14.7C6.1 14 6.1 12.9 6.8 12.2L15.8 3.2Z"
+          fill="#16a34a"
+        />
+        <path
+          d="M7.8 15.6L4.2 19.2C3.8 19.6 3.8 20.2 4.2 20.6C4.6 21 5.2 21 5.6 20.6L9.2 17"
+          stroke="#15803d"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        {/* Red cricket ball */}
+        <circle cx="17.5" cy="17.2" r="3.4" fill="#dc2626" />
+        <path d="M15.5 15.6C16.8 16.4 17.8 17.4 18.6 18.8" stroke="#fecaca" strokeWidth="1" strokeLinecap="round" />
+      </svg>
+    )
+  }
+  if (id === 'political') {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3L3 8V10H21V8L12 3Z" fill="#e11d48" />
+        <rect x="5" y="11.5" width="2.2" height="6.5" rx="0.8" fill="#e11d48" />
+        <rect x="9.1" y="11.5" width="2.2" height="6.5" rx="0.8" fill="#e11d48" />
+        <rect x="13.2" y="11.5" width="2.2" height="6.5" rx="0.8" fill="#e11d48" />
+        <rect x="17.2" y="11.5" width="2.2" height="6.5" rx="0.8" fill="#e11d48" />
+        <rect x="3" y="19" width="18" height="2.2" rx="1" fill="#e11d48" />
+      </svg>
+    )
+  }
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2.8" stroke="#2563eb" strokeWidth="2.1" />
+      <circle cx="8.5" cy="10.5" r="2" fill="#2563eb" />
+      <path d="M5.5 15.8C5.9 14.2 7 13.4 8.5 13.4C10 13.4 11.1 14.2 11.5 15.8" stroke="#2563eb" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M13.8 10H18.2M13.8 13.8H17.2" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function PromptLibraryItemIcon({
+  categoryId,
+  label,
+  slug,
+}: {
+  categoryId: PromptLibraryCategoryId
+  label: string
+  slug: string
+}) {
+  const key = `${label} ${slug}`.toLowerCase()
+
+  if (categoryId === 'passport') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4.5" y="2.5" width="15" height="19" rx="2.6" fill="#6d28d9" />
+        <circle cx="12" cy="10.8" r="3.6" stroke="#ffffff" strokeWidth="1.5" />
+        <ellipse cx="12" cy="10.8" rx="1.6" ry="3.6" stroke="#ffffff" strokeWidth="1.2" />
+        <path d="M8.5 10.8H15.5M8.5 17.2H15.5" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    )
+  }
+
+  if (categoryId === 'cricket') {
+    if (key.includes('tribute') || key.includes('award') || key.includes('medal')) {
+      return (
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="9.5" r="5.5" stroke="#f59e0b" strokeWidth="2.1" fill="#fef3c7" />
+          <circle cx="12" cy="9.5" r="2.1" fill="#f59e0b" />
+          <path d="M9 14.3L7.8 21L12 18.8L16.2 21L15 14.3" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+    }
+    if (key.includes('birthday') || key.includes('calendar')) {
+      return (
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.5" y="5" width="17" height="15.5" rx="2.8" stroke="#f59e0b" strokeWidth="2" />
+          <path d="M8 3V6.5M16 3V6.5M3.5 9.5H20.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" />
+          <path d="M12 12.2L12.8 14L14.7 14.2L13.3 15.5L13.7 17.4L12 16.4L10.3 17.4L10.7 15.5L9.3 14.2L11.2 14L12 12.2Z" fill="#f59e0b" />
+        </svg>
+      )
+    }
+    if (key.includes('born') || key.includes('play') || key.includes('run')) {
+      return (
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="14.5" cy="5" r="2.2" fill="#f59e0b" />
+          <path
+            d="M8.5 11.2L11.8 9.2L14.5 11.5L17.8 10.2M11.8 9.2L10.5 14.5L14.2 16.2L13.5 20.5M10.5 14.5L6.5 18.8"
+            stroke="#f59e0b"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )
+    }
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M7 4H17V10C17 12.8 14.8 15 12 15C9.2 15 7 12.8 7 10V4Z" fill="#fef3c7" stroke="#f59e0b" strokeWidth="2" />
+        <path d="M7 6H4.5C4.5 9 5.5 10.8 7 11M17 6H19.5C19.5 9 18.5 10.8 17 11" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" />
+        <path d="M12 15V19M8.5 19.5H15.5" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    )
+  }
+
+  if (categoryId === 'political') {
+    if (key.includes('birthday') || key.includes('wish') || key.includes('cake')) {
+      return (
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="11.5" width="16" height="8.5" rx="2.2" stroke="#e11d48" strokeWidth="1.9" />
+          <path d="M4 15.2C5.6 16.5 7.4 16.5 9 15.2C10.6 16.5 12.4 16.5 14 15.2C15.6 16.5 17.4 16.5 20 15.2" stroke="#e11d48" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M8.5 11.5V8.5M12 11.5V8.5M15.5 11.5V8.5" stroke="#e11d48" strokeWidth="1.9" strokeLinecap="round" />
+          <circle cx="8.5" cy="6.2" r="1" fill="#e11d48" />
+          <circle cx="12" cy="6.2" r="1" fill="#e11d48" />
+          <circle cx="15.5" cy="6.2" r="1" fill="#e11d48" />
+        </svg>
+      )
+    }
+    if (key.includes('leader') || key.includes('portrait') || key.includes('people')) {
+      return (
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="2.6" stroke="#e11d48" strokeWidth="1.9" />
+          <path d="M7.5 18.5C7.8 15.8 9.6 14.3 12 14.3C14.4 14.3 16.2 15.8 16.5 18.5" stroke="#e11d48" strokeWidth="1.9" strokeLinecap="round" />
+          <circle cx="6" cy="10.5" r="1.8" stroke="#e11d48" strokeWidth="1.7" />
+          <path d="M3 18C3.2 16 4.4 14.9 6 14.9" stroke="#e11d48" strokeWidth="1.7" strokeLinecap="round" />
+          <circle cx="18" cy="10.5" r="1.8" stroke="#e11d48" strokeWidth="1.7" />
+          <path d="M21 18C20.8 16 19.6 14.9 18 14.9" stroke="#e11d48" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      )
+    }
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="4.5" width="18" height="15" rx="2.6" stroke="#e11d48" strokeWidth="1.9" />
+        <circle cx="8.5" cy="9.5" r="1.5" fill="#e11d48" />
+        <path d="M3.8 17L9 12.2L12.5 15.2L15.6 12.5L20.2 17" stroke="#e11d48" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    )
+  }
+
+  // General Prompts icons
+  if (key.includes('whatsapp') || key.includes('sticker')) {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M12 2.5C6.75 2.5 2.5 6.75 2.5 12C2.5 13.75 2.97 15.39 3.81 16.8L2.6 21.2L7.05 19.95C8.4 20.68 9.9 21.1 12 21.1C17.25 21.1 21.5 16.85 21.5 11.6C21.5 6.35 17.25 2.5 12 2.5Z"
+          fill="#25d366"
+        />
+        <path
+          d="M16.1 14.2C15.8 14.1 14.6 13.5 14.4 13.4C14.2 13.3 14 13.3 13.8 13.5C13.6 13.8 13.2 14.3 13 14.5C12.9 14.7 12.7 14.7 12.5 14.6C12.2 14.5 11.4 14.2 10.5 13.4C9.8 12.7 9.3 11.9 9.1 11.6C9 11.4 9.1 11.2 9.2 11.1C9.4 11 9.5 10.8 9.6 10.7C9.7 10.5 9.8 10.4 9.9 10.2C10 10 9.9 9.9 9.9 9.8C9.8 9.6 9.3 8.4 9.1 7.9C8.9 7.4 8.7 7.5 8.5 7.5H8C7.8 7.5 7.6 7.6 7.4 7.8C7.1 8.1 6.5 8.7 6.5 9.9C6.5 11.1 7.4 12.3 7.5 12.4C7.6 12.6 9.3 15.1 11.8 16.2C12.4 16.5 12.9 16.6 13.2 16.7C13.8 16.9 14.4 16.9 14.8 16.8C15.3 16.7 16.3 16.2 16.5 15.6C16.7 15 16.7 14.5 16.6 14.4C16.6 14.3 16.4 14.3 16.1 14.2Z"
+          fill="#ffffff"
+        />
+      </svg>
+    )
+  }
+  if (key.includes('political') || key.includes('leader') || key.includes('portrait')) {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="8.2" r="3.4" stroke="#6d28d9" strokeWidth="1.9" />
+        <path d="M5.5 19.2C6 15.8 8.5 14 12 14C15.5 14 18 15.8 18.5 19.2" stroke="#6d28d9" strokeWidth="1.9" strokeLinecap="round" />
+      </svg>
+    )
+  }
+  if (key.includes('retro') || key.includes('1980') || key.includes('camera')) {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4.5 7.5H7.6L9.2 5H14.8L16.4 7.5H19.5C20.6 7.5 21.5 8.4 21.5 9.5V17.5C21.5 18.6 20.6 19.5 19.5 19.5H4.5C3.4 19.5 2.5 18.6 2.5 17.5V9.5C2.5 8.4 3.4 7.5 4.5 7.5Z" stroke="#6d28d9" strokeWidth="1.9" strokeLinejoin="round" />
+        <circle cx="12" cy="13.3" r="3.1" stroke="#6d28d9" strokeWidth="1.9" />
+      </svg>
+    )
+  }
+  if (key.includes('passport') || key.includes('id')) {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="#6d28d9" strokeWidth="1.9" />
+        <circle cx="8.5" cy="10.5" r="1.8" fill="#6d28d9" />
+        <path d="M5.8 15.5C6.2 14.1 7.2 13.4 8.5 13.4C9.8 13.4 10.8 14.1 11.2 15.5" stroke="#6d28d9" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M13.5 10.2H18M13.5 13.8H17" stroke="#6d28d9" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    )
+  }
+  if (key.includes('festival') || key.includes('event') || key.includes('calendar')) {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2.6" stroke="#6d28d9" strokeWidth="1.9" />
+        <path d="M8 3V6.5M16 3V6.5M3.5 9.5H20.5" stroke="#6d28d9" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M12 12L12.7 13.8L14.5 14L13.1 15.2L13.5 17L12 16L10.5 17L10.9 15.2L9.5 14L11.3 13.8L12 12Z" fill="#6d28d9" />
+      </svg>
+    )
+  }
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="4.5" width="18" height="15" rx="2.6" stroke="#6d28d9" strokeWidth="1.9" />
+      <circle cx="8.5" cy="9.5" r="1.5" fill="#6d28d9" />
+      <path d="M3.8 17L9 12.2L12.5 15.2L15.6 12.5L20.2 17" stroke="#6d28d9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
 }
 
 /** Category dropdowns in the top bar, styled after classic AI tool menus. */
@@ -284,7 +496,17 @@ function TopMenu({
       if (event.key === 'Escape') setOpen(null)
     }
     const onScrollOrResize = (event: Event) => {
-      if (event.type === 'scroll' && portalMenuRef.current?.contains(event.target as Node)) return
+      if (event.type === 'scroll') {
+        const target = event.target
+        if (portalMenuRef.current && target instanceof Node && portalMenuRef.current.contains(target)) return
+        const isPageScroll =
+          target === window ||
+          target === document ||
+          target === document.documentElement ||
+          target === document.body
+        const isNavAncestor = target instanceof Node && Boolean(ref.current && target.contains(ref.current))
+        if (!isPageScroll && !isNavAncestor) return
+      }
       setOpen(null)
     }
     document.addEventListener('mousedown', onPointerDown)
@@ -308,11 +530,14 @@ function TopMenu({
     const isPromptLibraryMega = sectionId === 'prompt-library'
     const isToolsMega = sectionId === 'tools'
     const width = isToolsMega
-      ? Math.min(980, Math.max(300, window.innerWidth - 32))
+      ? Math.min(1120, Math.max(300, window.innerWidth - 32))
       : isPromptLibraryMega
-        ? Math.min(960, Math.max(300, window.innerWidth - 32))
+        ? Math.min(1020, Math.max(300, window.innerWidth - 32))
         : Math.min(272, Math.max(220, window.innerWidth - 24))
-    const preferredLeft = isPromptLibraryMega ? rect.left - 80 : isToolsMega ? rect.left - 16 : rect.left
+    const preferredLeft =
+      isPromptLibraryMega || isToolsMega
+        ? Math.round((window.innerWidth - width) / 2)
+        : rect.left
     const left = Math.max(16, Math.min(preferredLeft, window.innerWidth - width - 16))
     setMenuPos({ top: rect.bottom + 9, left, width })
     setOpen(sectionId)
@@ -346,7 +571,7 @@ function TopMenu({
       return <div className="top-cat" key={section.id}>
         <button
           type="button"
-          className={`top-cat-btn ${isOpen ? 'is-open' : ''}`}
+          className={`top-cat-btn is-prompt-library ${isOpen ? 'is-open' : ''}`}
           aria-expanded={isOpen}
           aria-haspopup="menu"
           onClick={(event) => toggleSection(section.id, event.currentTarget)}
@@ -363,41 +588,45 @@ function TopMenu({
             style={{ position: 'fixed', top: menuPos.top, left: menuPos.left, width: menuPos.width, zIndex: 140 }}
           >
             <div className="pl-mega-grid">
-              {promptLibraryCategories.map((cat) => {
-                const CatIcon = PROMPT_LIBRARY_CATEGORY_ICONS[cat.id]
-                return (
-                  <div className={`pl-mega-card pl-mega-card-${cat.id}`} key={cat.id}>
-                    <div className="pl-mega-card-head">
-                      <span className="pl-mega-card-icon" aria-hidden="true">
-                        <CatIcon size={17} />
-                      </span>
-                      <span className="pl-mega-card-title">{cat.title}</span>
-                    </div>
-                    <div className="pl-mega-card-list">
-                      {cat.items.map((libItem) => (
-                        <Link
-                          role="menuitem"
-                          className="pl-mega-link"
-                          key={`${cat.id}-${libItem.slug}`}
-                          to={libItem.href}
-                          onClick={() => setOpen(null)}
-                        >
-                          {libItem.label}
-                        </Link>
-                      ))}
-                    </div>
-                    <Link
-                      role="menuitem"
-                      className="pl-mega-view-all"
-                      to={cat.viewAllHref}
-                      onClick={() => setOpen(null)}
-                    >
-                      <span>{cat.viewAllLabel}</span>
-                      <ArrowRight size={14} />
-                    </Link>
+              {promptLibraryCategories.map((cat) => (
+                <div className={`pl-mega-card pl-mega-card-${cat.id}`} key={cat.id}>
+                  <div className="pl-mega-card-head">
+                    <span className="pl-mega-card-icon" aria-hidden="true">
+                      <PromptLibraryCategoryIcon id={cat.id} />
+                    </span>
+                    <span className="pl-mega-card-title">{cat.title}</span>
                   </div>
-                )
-              })}
+                  <div className="pl-mega-card-list">
+                    {cat.items.map((libItem) => (
+                      <Link
+                        role="menuitem"
+                        className="pl-mega-link"
+                        key={`${cat.id}-${libItem.slug}`}
+                        to={libItem.href}
+                        onClick={() => setOpen(null)}
+                      >
+                        <span className="pl-mega-link-icon" aria-hidden="true">
+                          <PromptLibraryItemIcon
+                            categoryId={cat.id}
+                            label={libItem.label}
+                            slug={libItem.slug}
+                          />
+                        </span>
+                        <span className="pl-mega-link-label">{libItem.label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                  <Link
+                    role="menuitem"
+                    className="pl-mega-view-all"
+                    to={cat.viewAllHref}
+                    onClick={() => setOpen(null)}
+                  >
+                    <span>{cat.viewAllLabel}</span>
+                    <ArrowRight size={15} />
+                  </Link>
+                </div>
+              ))}
             </div>
           </div>,
           document.body
@@ -413,7 +642,7 @@ function TopMenu({
       .filter(({ item, tool }) => (item.toolId ? Boolean(tool && tool.enabled !== false) : Boolean(item.label)))
     if (!items.length) return null
     return <div className="top-cat" key={section.id}>
-      <button type="button" className={`top-cat-btn ${open === section.id ? 'is-open' : ''}`} aria-expanded={open === section.id} aria-haspopup="menu" onClick={(event) => section.id === 'tools' ? toggleSection(section.id, event.currentTarget) : setOpen(open === section.id ? null : section.id)}>{section.label}<ChevronDown size={14} /></button>
+      <button type="button" className={`top-cat-btn ${section.id === 'tools' ? 'is-tools' : ''} ${open === section.id ? 'is-open' : ''}`} aria-expanded={open === section.id} aria-haspopup="menu" onClick={(event) => section.id === 'tools' ? toggleSection(section.id, event.currentTarget) : setOpen(open === section.id ? null : section.id)}>{section.label}<ChevronDown size={14} /></button>
       {open === section.id && (section.id === 'tools' ? (
         menuPos && typeof document !== 'undefined' && createPortal(
           <div
@@ -441,7 +670,7 @@ function TopMenu({
               return (
                 <div className={`mega-menu-column mega-col-${group.id}`} key={group.id}>
                   <div className="mega-menu-heading">
-                    <span className="mega-menu-icon"><GroupIcon size={14} /></span>
+                    <span className="mega-menu-icon"><GroupIcon size={19} /></span>
                     <span className="mega-menu-title">{group.title}</span>
                   </div>
                   <div className="mega-menu-list">
@@ -457,7 +686,7 @@ function TopMenu({
                           onClick={() => pick(item)}
                         >
                           <span className="mega-menu-link-icon">
-                            {tool ? <ToolGlyph icon={tool.icon} /> : Glyph ? <Glyph size={14} /> : null}
+                            {tool ? <ToolGlyph icon={tool.icon} /> : Glyph ? <Glyph size={16} /> : null}
                           </span>
                           <span className="mega-menu-link-text">{tool?.title || item.label}</span>
                           {tool?.placement === 'feature' && <span className="mega-menu-badge">New</span>}
@@ -474,7 +703,8 @@ function TopMenu({
                         navigate(viewAllTarget)
                       }}
                     >
-                      View all <ArrowRight size={13} />
+                      <span>View all</span>
+                      <ArrowRight size={15} />
                     </button>
                   )}
                 </div>

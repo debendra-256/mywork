@@ -413,6 +413,96 @@
   border-radius: 20px;
 }
 
+.fakechat-head-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fakechat-x-sample-btn {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f1419;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fakechat-x-sample-btn:hover {
+  background: #0f1419;
+  color: #ffffff;
+  border-color: #0f1419;
+}
+
+.fakechat-x-profile-block {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fakechat-x-subhead {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fakechat-x-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.fakechat-x-checks {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.fakechat-x-check-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fakechat-x-check-item input {
+  width: 15px;
+  height: 15px;
+  accent-color: #1d9bf0;
+  cursor: pointer;
+}
+
+.fakechat-x-avatar-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+}
+
+.fakechat-upload-btn-sm {
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
 /* --------------------------------------------------------------------------
    Platform Buttons Row
    -------------------------------------------------------------------------- */
@@ -482,6 +572,13 @@
   border-color: #34c759;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(52, 199, 89, 0.28);
+}
+
+.fakechat-platform-pill.x.is-active {
+  background: #0f1419;
+  border-color: #0f1419;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 20, 25, 0.28);
 }
 
 .fakechat-platform-pill.custom.is-active {
@@ -818,7 +915,31 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+.fakechat-msg-sender {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+  max-width: 110px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fakechat-msg-item.me .fakechat-msg-sender {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
 }
 
 .fakechat-msg-text {
@@ -904,10 +1025,34 @@
 
 .fakechat-editor-tools {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
+}
+
+.fakechat-attach {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  max-width: 100%;
+}
+
+.fakechat-attach img {
+  display: block;
+  max-width: 230px;
+  max-height: 230px;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
 }
 
 .fakechat-btn-group {
@@ -944,6 +1089,35 @@
   color: #ef4444;
   border-color: #fca5a5;
   background: #fee2e2;
+}
+
+.fakechat-msg-send-btn {
+  height: 32px;
+  padding: 0 14px;
+  margin-left: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: #6c5ce7;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(108, 92, 231, 0.25);
+  transition: all 0.15s ease;
+}
+
+.fakechat-msg-send-btn:hover:not(:disabled) {
+  background: #5b4bc4;
+  transform: translateY(-1px);
+}
+
+.fakechat-msg-send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
 /* + Add Message Button */
@@ -991,7 +1165,8 @@
   background: #f1f5f9;
   border-radius: 9px;
   padding: 3px;
-  width: 120px;
+  min-width: 120px;
+  max-width: 240px;
 }
 
 .fakechat-side-btn {
@@ -1003,6 +1178,9 @@
   padding: 6px 10px;
   border-radius: 7px;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .fakechat-side-btn.is-active {
@@ -1094,7 +1272,7 @@
   padding: 8px 6px 10px;
   box-shadow: 0 16px 32px rgba(15, 23, 42, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   position: relative;
-  max-width: 290px;
+  max-width: 330px;
   margin: 0 auto 12px;
 }
 
@@ -1127,6 +1305,23 @@
   background: #ffffff;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
   height: auto;
+}
+
+/* Normal Screenshot Frame (for X) */
+.fakechat-screenshot-frame {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  margin: 0 auto 14px;
+}
+
+.fakechat-screenshot-area {
+  width: 100%;
+  height: auto;
+  overflow: hidden;
 }
 
 .fakechat-canvas {

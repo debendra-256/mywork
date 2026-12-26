@@ -17,6 +17,7 @@ import {
   Palette,
   Plus,
   RotateCcw,
+  Send,
   Settings,
   ShieldCheck,
   Smile,
@@ -49,7 +50,7 @@ function loadImage(src) {
   return imageCache.get(src)
 }
 
-function fileToDataUrl(file, max) {
+function fileToDataUrl(file, max, format = 'image/jpeg') {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/')) {
       reject(new Error('Choose an image file.'))
@@ -72,10 +73,16 @@ function fileToDataUrl(file, max) {
         canvas.width = width
         canvas.height = height
         const context = canvas.getContext('2d')
+        context.imageSmoothingEnabled = true
+        context.imageSmoothingQuality = 'high'
         context.fillStyle = '#ffffff'
         context.fillRect(0, 0, width, height)
         context.drawImage(image, 0, 0, width, height)
-        resolve(canvas.toDataURL('image/jpeg', 0.92))
+        resolve(
+          format === 'image/png'
+            ? canvas.toDataURL('image/png')
+            : canvas.toDataURL('image/jpeg', 0.96)
+        )
       }
       image.src = String(reader.result)
     }
@@ -92,8 +99,56 @@ function messageId() {
 const defaultContact = () => ({
   name: 'Maya',
   lastSeen: 'last seen today at 9:45 AM',
+  handle: '@maya',
+  verified: true,
   avatar: '',
 })
+
+const defaultMeProfile = () => ({
+  name: 'You',
+  handle: '@you',
+  verified: true,
+  avatar: '',
+})
+
+const xSampleMessages = () => [
+  {
+    id: 'x1',
+    side: 'them',
+    threaded: false,
+    text: 'Thanks for the notice! What model + workflow would you now recommend?',
+    time: 'Dec 25',
+    replies: '15',
+    reposts: '4',
+    likes: '879',
+    status: 'read',
+    image: '',
+  },
+  {
+    id: 'x2',
+    side: 'me',
+    threaded: true,
+    text: 'Gemini is very friendly for bio-heavy users!',
+    time: 'Dec 25',
+    replies: '34',
+    reposts: '52',
+    likes: '3.4K',
+    status: 'read',
+    image: '',
+  },
+  {
+    id: 'x3',
+    side: 'them',
+    threaded: false,
+    text: 'Three APIs I use for marketing research:\n\ntiktok data: freeapi.so/tiktok\nreddit data: freeapi.so/reddit\nyoutube data: freeapi.so/youtube\n\nthank me later',
+    time: 'Dec 25',
+    replies: '',
+    reposts: '675',
+    likes: '6.9K',
+    status: 'read',
+    image: '',
+  },
+]
 
 const defaultMessages = () => [
   {
@@ -247,6 +302,16 @@ function PlatformIcon({ id, isActive = false }) {
       </svg>
     )
   }
+  if (id === 'x') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path
+          d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+          fill={isActive ? '#ffffff' : '#0f1419'}
+        />
+      </svg>
+    )
+  }
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={isActive ? '#ffffff' : '#64748b'} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="3" />
@@ -262,6 +327,7 @@ export default function FakeChat() {
   const [showDateLabel, setShowDateLabel] = useState(true)
   const [dateLabel, setDateLabel] = useState('Today')
   const [contact, setContact] = useState(defaultContact)
+  const [meProfile, setMeProfile] = useState(defaultMeProfile)
   const [messages, setMessages] = useState(defaultMessages)
   const [editingId, setEditingId] = useState(null)
   const [exportWidth, setExportWidth] = useState(1080)
@@ -465,9 +531,13 @@ export default function FakeChat() {
   }, [])
 
   const imageSources = useMemo(() => {
-    const sources = [contact.avatar, ...messages.map((message) => message.image)].filter(Boolean)
+    const sources = [
+      contact.avatar,
+      meProfile.avatar,
+      ...messages.map((message) => message.image),
+    ].filter(Boolean)
     return [...new Set(sources)]
-  }, [contact.avatar, messages])
+  }, [contact.avatar, meProfile.avatar, messages])
 
   // Redraw canvas whenever chat state changes
   useEffect(() => {
@@ -478,7 +548,7 @@ export default function FakeChat() {
       const effectiveDateLabel = showDateLabel ? dateLabel : ''
       const result = drawChat(
         canvasRef.current,
-        { style, dark, contact, dateLabel: effectiveDateLabel, messages },
+        { style, dark, contact, meProfile, dateLabel: effectiveDateLabel, messages },
         images,
         exportWidth
       )
@@ -489,7 +559,7 @@ export default function FakeChat() {
     return () => {
       cancelled = true
     }
-  }, [style, dark, contact, showDateLabel, dateLabel, messages, exportWidth, imageSources])
+  }, [style, dark, contact, meProfile, showDateLabel, dateLabel, messages, exportWidth, imageSources])
 
   useEffect(() => {
     if (!emojiPanel) return
@@ -504,10 +574,32 @@ export default function FakeChat() {
   }, [emojiPanel])
 
   const updateContact = (patch) => setContact((current) => ({ ...current, ...patch }))
+  const updateMeProfile = (patch) => setMeProfile((current) => ({ ...current, ...patch }))
   const updateMessage = (id, patch) =>
     setMessages((current) =>
       current.map((message) => (message.id === id ? { ...message, ...patch } : message))
     )
+
+  const handleSelectStyle = (nextStyle) => {
+    setStyle(nextStyle)
+    setEditingId(null)
+    setEmojiPanel(null)
+    const isDefaultChatSample =
+      messages.length === 5 && messages.every((m, idx) => m.id === `m${idx + 1}`)
+    const isDefaultXSample =
+      messages.length === 3 && messages.every((m, idx) => m.id === `x${idx + 1}`)
+    if (nextStyle === 'x' && isDefaultChatSample) {
+      setMessages(xSampleMessages())
+    } else if (nextStyle !== 'x' && isDefaultXSample) {
+      setMessages(defaultMessages())
+    }
+  }
+
+  const loadXSample = () => {
+    setMessages(xSampleMessages())
+    setEditingId(null)
+    setEmojiPanel(null)
+  }
 
   const toggleEmoji = (target) => setEmojiPanel((current) => (current === target ? null : target))
 
@@ -539,7 +631,17 @@ export default function FakeChat() {
     if (!file) return
     setError('')
     try {
-      updateContact({ avatar: await fileToDataUrl(file, 320) })
+      updateContact({ avatar: await fileToDataUrl(file, 640, 'image/png') })
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not use that image.')
+    }
+  }
+
+  const uploadMeAvatar = async (file) => {
+    if (!file) return
+    setError('')
+    try {
+      updateMeProfile({ avatar: await fileToDataUrl(file, 640, 'image/png') })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not use that image.')
     }
@@ -549,7 +651,7 @@ export default function FakeChat() {
     if (!file) return
     setError('')
     try {
-      setDraftImage(await fileToDataUrl(file, 1100))
+      setDraftImage(await fileToDataUrl(file, 1800, 'image/jpeg'))
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not use that image.')
     }
@@ -559,7 +661,7 @@ export default function FakeChat() {
     if (!file) return
     setError('')
     try {
-      updateMessage(id, { image: await fileToDataUrl(file, 1100) })
+      updateMessage(id, { image: await fileToDataUrl(file, 1800, 'image/jpeg') })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not use that image.')
     }
@@ -589,15 +691,24 @@ export default function FakeChat() {
     const newId = messageId()
     const lastSide = messages.length > 0 ? messages[messages.length - 1].side : 'them'
     const nextSide = lastSide === 'me' ? 'them' : 'me'
+    const isX = style === 'x'
     setMessages((prev) => [
       ...prev,
       {
         id: newId,
         side: nextSide,
-        text: 'New message',
-        time: formatChatTime(),
+        text: isX ? 'New reply on X' : 'New message',
+        time: isX ? 'Dec 25' : formatChatTime(),
         status: 'read',
         image: '',
+        ...(isX
+          ? {
+              threaded: prev.length > 0,
+              replies: '5',
+              reposts: '2',
+              likes: '48',
+            }
+          : {}),
       },
     ])
     setEditingId(newId)
@@ -618,6 +729,16 @@ export default function FakeChat() {
     if (editingId === id) setEditingId(null)
   }
 
+  const handleSendMessage = (message) => {
+    const trimmed = message.text.trim()
+    if (!trimmed && !message.image) return
+    if (trimmed !== message.text) {
+      updateMessage(message.id, { text: trimmed })
+    }
+    setEditingId(null)
+    setEmojiPanel(null)
+  }
+
   const download = () => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -634,6 +755,7 @@ export default function FakeChat() {
     setDark(false)
     setShowDateLabel(true)
     setContact(defaultContact())
+    setMeProfile(defaultMeProfile())
     setDateLabel('Today')
     setMessages(defaultMessages())
     setEditingId(null)
@@ -650,6 +772,9 @@ export default function FakeChat() {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
+
+  const contactDisplayName = contact.name.trim() || 'Contact'
+  const meDisplayName = style === 'x' ? meProfile.name.trim() || 'You' : 'You'
 
   const navItems = [
     { id: 'chat-setup', label: 'Chat Setup', icon: MessageSquareMore },
@@ -783,7 +908,7 @@ export default function FakeChat() {
                   role="radio"
                   aria-checked={style === option.id}
                   className={`fakechat-platform-pill ${option.id} ${style === option.id ? 'is-active' : ''}`}
-                  onClick={() => setStyle(option.id)}
+                  onClick={() => handleSelectStyle(option.id)}
                 >
                   <PlatformIcon id={option.id} isActive={style === option.id} />
                   <span>{option.label}</span>
@@ -900,30 +1025,119 @@ export default function FakeChat() {
                   Remove
                 </button>
               )}
+              {style === 'x' && (
+                <label className="fakechat-x-check-item">
+                  <input
+                    type="checkbox"
+                    checked={contact.verified !== false}
+                    onChange={(event) => updateContact({ verified: event.target.checked })}
+                  />
+                  Verified badge
+                </label>
+              )}
             </div>
 
             <div className="fakechat-contact-fields">
               <div className="fakechat-input-col">
-                <label htmlFor="contact-name">Contact Name</label>
+                <label htmlFor="contact-name">{style === 'x' ? 'Default Name' : 'Contact Name'}</label>
                 <input
                   id="contact-name"
                   value={contact.name}
                   maxLength={40}
                   onChange={(event) => updateContact({ name: event.target.value })}
-                  placeholder="Maya"
+                  placeholder={style === 'x' ? 'Eric Chen' : 'Maya'}
                 />
               </div>
-              <div className="fakechat-input-col">
-                <label htmlFor="contact-status">Status Line</label>
-                <input
-                  id="contact-status"
-                  value={contact.lastSeen}
-                  maxLength={54}
-                  onChange={(event) => updateContact({ lastSeen: event.target.value })}
-                  placeholder="last seen today at 9:45 AM"
-                />
-              </div>
+              {style === 'x' ? (
+                <div className="fakechat-input-col">
+                  <label htmlFor="contact-handle">X Handle</label>
+                  <input
+                    id="contact-handle"
+                    value={contact.handle || ''}
+                    maxLength={40}
+                    onChange={(event) => updateContact({ handle: event.target.value })}
+                    placeholder="@OverTheAlps25"
+                  />
+                </div>
+              ) : (
+                <div className="fakechat-input-col">
+                  <label htmlFor="contact-status">Status Line</label>
+                  <input
+                    id="contact-status"
+                    value={contact.lastSeen}
+                    maxLength={54}
+                    onChange={(event) => updateContact({ lastSeen: event.target.value })}
+                    placeholder="last seen today at 9:45 AM"
+                  />
+                </div>
+              )}
             </div>
+
+            {style === 'x' && (
+              <div className="fakechat-x-profile-block">
+                <span className="fakechat-x-subhead">Your X Profile (for "You" posts)</span>
+                <div className="fakechat-contact-content">
+                  <div className="fakechat-contact-avatar">
+                    {meProfile.avatar ? (
+                      <img src={meProfile.avatar} alt="Your avatar" />
+                    ) : (
+                      initials(meProfile.name)
+                    )}
+                  </div>
+                  <label className="fakechat-upload-btn">
+                    <Upload size={14} />
+                    Upload Photo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(event) => {
+                        void uploadMeAvatar(event.currentTarget.files?.[0] ?? null)
+                        event.currentTarget.value = ''
+                      }}
+                    />
+                  </label>
+                  {meProfile.avatar && (
+                    <button
+                      type="button"
+                      className="fakechat-remove-photo"
+                      onClick={() => updateMeProfile({ avatar: '' })}
+                    >
+                      Remove
+                    </button>
+                  )}
+                  <label className="fakechat-x-check-item">
+                    <input
+                      type="checkbox"
+                      checked={meProfile.verified !== false}
+                      onChange={(event) => updateMeProfile({ verified: event.target.checked })}
+                    />
+                    Verified badge
+                  </label>
+                </div>
+                <div className="fakechat-contact-fields">
+                  <div className="fakechat-input-col">
+                    <label htmlFor="me-name">Your Name</label>
+                    <input
+                      id="me-name"
+                      value={meProfile.name}
+                      maxLength={40}
+                      onChange={(event) => updateMeProfile({ name: event.target.value })}
+                      placeholder="Fang Wu"
+                    />
+                  </div>
+                  <div className="fakechat-input-col">
+                    <label htmlFor="me-handle">Your X Handle</label>
+                    <input
+                      id="me-handle"
+                      value={meProfile.handle}
+                      maxLength={40}
+                      onChange={(event) => updateMeProfile({ handle: event.target.value })}
+                      placeholder="@you"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* CARD 3: MESSAGES */}
@@ -934,37 +1148,59 @@ export default function FakeChat() {
                   <MessageSquareText size={18} />
                 </div>
                 <div className="fakechat-card-titles">
-                  <h2 id="messages-heading">Messages</h2>
+                  <h2 id="messages-heading">{style === 'x' ? 'X Posts & Replies' : 'Messages'}</h2>
                 </div>
               </div>
-              <span className="fakechat-badge-count">{messages.length} messages in this chat</span>
+              <div className="fakechat-head-right-actions">
+                {style === 'x' && (
+                  <button
+                    type="button"
+                    className="fakechat-x-sample-btn"
+                    onClick={loadXSample}
+                  >
+                    Load X Sample
+                  </button>
+                )}
+                <span className="fakechat-badge-count">
+                  {messages.length} {style === 'x' ? 'posts in this thread' : 'messages in this chat'}
+                </span>
+              </div>
             </div>
 
             {/* Message List */}
             <div className="fakechat-messages-list">
               {messages.map((message, index) => {
                 const isOpen = editingId === message.id
+                const senderName = message.side === 'me' ? meDisplayName : contactDisplayName
                 return (
                   <article
                     key={message.id}
                     className={`fakechat-msg-item ${message.side} ${isOpen ? 'is-editing' : ''}`}
                   >
-                    <div className="fakechat-msg-row">
+                    <div
+                      className="fakechat-msg-row"
+                      onClick={() => {
+                        setEditingId(isOpen ? null : message.id)
+                        setEmojiPanel(null)
+                      }}
+                    >
                       <span className="fakechat-msg-num">{index + 1}</span>
-                      <div
-                        className="fakechat-msg-body"
-                        onClick={() => {
-                          setEditingId(isOpen ? null : message.id)
-                          setEmojiPanel(null)
-                        }}
-                      >
+                      <div className="fakechat-msg-body">
+                        <span className="fakechat-msg-sender" title={senderName}>
+                          {senderName}
+                        </span>
                         <span className="fakechat-msg-text">
-                          {message.image && <ImagePlus size={13} style={{ marginRight: 4 }} />}
+                          {message.image && (
+                            <ImagePlus
+                              size={13}
+                              style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }}
+                            />
+                          )}
                           {message.text || (message.image ? 'Photo message' : 'Empty message')}
                         </span>
                         <div className="fakechat-msg-meta">
                           <span>{message.time}</span>
-                          {message.side === 'me' && message.status === 'read' && (
+                          {style !== 'x' && message.side === 'me' && message.status === 'read' && (
                             <span className="fakechat-msg-ticks" title="Read">
                               <CheckCheck size={14} />
                             </span>
@@ -996,6 +1232,12 @@ export default function FakeChat() {
                           value={message.text}
                           maxLength={600}
                           onChange={(event) => updateMessage(message.id, { text: event.target.value })}
+                          onKeyDown={(event) => {
+                            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                              event.preventDefault()
+                              handleSendMessage(message)
+                            }
+                          }}
                           placeholder="Type message text..."
                         />
                         {emojiPanel === message.id && (
@@ -1005,7 +1247,12 @@ export default function FakeChat() {
                             onPick={(emoji) => insertEmoji(message.id, emoji)}
                           />
                         )}
-                        <div className="fakechat-editor-three-col">
+                        <div
+                          className={
+                            style === 'x' ? 'fakechat-contact-fields' : 'fakechat-editor-three-col'
+                          }
+                          style={style === 'x' ? { marginTop: 0 } : undefined}
+                        >
                           <div className="fakechat-input-col">
                             <label>From</label>
                             <select
@@ -1014,38 +1261,95 @@ export default function FakeChat() {
                                 updateMessage(message.id, { side: event.target.value })
                               }
                             >
-                              <option value="me">Me</option>
-                              <option value="them">Them</option>
+                              <option value="me">{meDisplayName}</option>
+                              <option value="them">{contactDisplayName}</option>
                             </select>
                           </div>
                           <div className="fakechat-input-col">
-                            <label>Time</label>
+                            <label>{style === 'x' ? 'Date' : 'Time'}</label>
                             <input
                               value={message.time}
                               maxLength={16}
                               onChange={(event) =>
                                 updateMessage(message.id, { time: event.target.value })
                               }
-                              placeholder="9:45 AM"
+                              placeholder={style === 'x' ? 'Dec 25' : '9:45 AM'}
                             />
                           </div>
-                          <div className="fakechat-input-col">
-                            <label>Status</label>
-                            <select
-                              value={message.status || 'read'}
-                              disabled={message.side !== 'me'}
-                              onChange={(event) =>
-                                updateMessage(message.id, { status: event.target.value })
-                              }
-                            >
-                              {STATUS_OPTIONS.map((option) => (
-                                <option key={option.id} value={option.id}>
-                                  {option.label}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
+                          {style !== 'x' && (
+                            <div className="fakechat-input-col">
+                              <label>Status</label>
+                              <select
+                                value={message.status || 'read'}
+                                disabled={message.side !== 'me'}
+                                onChange={(event) =>
+                                  updateMessage(message.id, { status: event.target.value })
+                                }
+                              >
+                                {STATUS_OPTIONS.map((option) => (
+                                  <option key={option.id} value={option.id}>
+                                    {option.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
                         </div>
+
+                        {style === 'x' && (
+                          <div className="fakechat-x-fields">
+                            <div className="fakechat-editor-three-col">
+                              <div className="fakechat-input-col">
+                                <label>Replies</label>
+                                <input
+                                  value={message.replies ?? ''}
+                                  maxLength={12}
+                                  onChange={(event) =>
+                                    updateMessage(message.id, { replies: event.target.value })
+                                  }
+                                  placeholder="15"
+                                />
+                              </div>
+                              <div className="fakechat-input-col">
+                                <label>Reposts</label>
+                                <input
+                                  value={message.reposts ?? ''}
+                                  maxLength={12}
+                                  onChange={(event) =>
+                                    updateMessage(message.id, { reposts: event.target.value })
+                                  }
+                                  placeholder="4"
+                                />
+                              </div>
+                              <div className="fakechat-input-col">
+                                <label>Likes</label>
+                                <input
+                                  value={message.likes ?? ''}
+                                  maxLength={12}
+                                  onChange={(event) =>
+                                    updateMessage(message.id, { likes: event.target.value })
+                                  }
+                                  placeholder="879"
+                                />
+                              </div>
+                            </div>
+
+                            {index > 0 && (
+                              <div className="fakechat-x-checks">
+                                <label className="fakechat-x-check-item">
+                                  <input
+                                    type="checkbox"
+                                    checked={Boolean(message.threaded)}
+                                    onChange={(event) =>
+                                      updateMessage(message.id, { threaded: event.target.checked })
+                                    }
+                                  />
+                                  Connect thread line to previous post
+                                </label>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         <div className="fakechat-editor-tools">
                           {message.image ? (
@@ -1104,6 +1408,16 @@ export default function FakeChat() {
                             >
                               <ArrowDown size={16} />
                             </button>
+                            <button
+                              type="button"
+                              className="fakechat-msg-send-btn"
+                              aria-label="Send message"
+                              disabled={!message.text.trim() && !message.image}
+                              onClick={() => handleSendMessage(message)}
+                            >
+                              <Send size={14} />
+                              <span>Send</span>
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -1120,7 +1434,7 @@ export default function FakeChat() {
               onClick={handleAddButtonClick}
             >
               <Plus size={16} />
-              Add Message
+              {style === 'x' ? 'Add Post / Reply' : 'Add Message'}
             </button>
 
             {/* Composer Drawer */}
@@ -1147,15 +1461,17 @@ export default function FakeChat() {
                       type="button"
                       className={`fakechat-side-btn ${draftSide === 'me' ? 'is-active' : ''}`}
                       onClick={() => setDraftSide('me')}
+                      title={meDisplayName}
                     >
-                      Me
+                      {meDisplayName}
                     </button>
                     <button
                       type="button"
                       className={`fakechat-side-btn ${draftSide === 'them' ? 'is-active' : ''}`}
                       onClick={() => setDraftSide('them')}
+                      title={contactDisplayName}
                     >
-                      Them
+                      {contactDisplayName}
                     </button>
                   </div>
 
@@ -1277,18 +1593,22 @@ export default function FakeChat() {
             </span>
           </div>
 
-          {/* Smartphone Mockup Frame */}
-          <div className="fakechat-phone-frame">
-            <div className="fakechat-phone-top">
-              <div className="fakechat-phone-camera" />
-              <div className="fakechat-phone-speaker" />
-            </div>
-            <div className="fakechat-screen-area">
+          {/* Preview Frame (normal screenshot for X, smartphone mockup for mobile chat apps) */}
+          <div className={style === 'x' ? 'fakechat-screenshot-frame' : 'fakechat-phone-frame'}>
+            {style !== 'x' && (
+              <div className="fakechat-phone-top">
+                <div className="fakechat-phone-camera" />
+                <div className="fakechat-phone-speaker" />
+              </div>
+            )}
+            <div className={style === 'x' ? 'fakechat-screenshot-area' : 'fakechat-screen-area'}>
               <canvas
                 ref={canvasRef}
                 className="fakechat-canvas"
                 role="img"
-                aria-label="Fake chat screenshot preview"
+                aria-label={
+                  style === 'x' ? 'Fake X thread screenshot preview' : 'Fake chat screenshot preview'
+                }
               />
             </div>
           </div>
