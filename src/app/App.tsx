@@ -6115,13 +6115,13 @@ function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
     const list = [...pinnedItems]
     const seen = new Set(list.map((i) => i.id))
     for (const p of politicalOnly) {
-      if (list.length >= 6) break
+      if (list.length >= 3) break
       if (p.image && !seen.has(p.id)) {
         seen.add(p.id)
         list.push({ id: p.id, title: p.title, image: p.image, slug: p.slug, isAdminPinned: false })
       }
     }
-    return list.slice(0, 6)
+    return list.slice(0, 3)
   }, [pinnedItems, politicalOnly])
 
   const candidates = useMemo(() => {
@@ -6159,15 +6159,15 @@ function TrendingTodayManager({ prompts }: { prompts: Prompt[] }) {
       <div className="menu-manager-notice">
         <FileText size={16} />
         <span>
-          <strong>Config file path:</strong> <code>mywork/{TRENDING_TODAY_CONFIG_PATH}</code> — update <code>postIds</code>, <code>customItems</code>, or <code>hashtag</code> in this file and upload/deploy.
+          <strong>Config file path:</strong> <code>mywork/{TRENDING_TODAY_CONFIG_PATH}</code> — update <code>postIds</code> (3 prompt slots), <code>toolIds</code> (3 tool slots), <code>customItems</code>, or <code>hashtag</code> in this file and upload/deploy.
         </span>
       </div>
 
-      {/* LIVE 6-SLOT PREVIEW */}
+      {/* LIVE 3-SLOT PROMPT PREVIEW */}
       <section className="editor-panel" style={{ marginBottom: '18px' }}>
         <div className="editor-panel-heading">
           <div>
-            <span className="admin-kicker">LIVE HOMEPAGE PREVIEW (6 SLOTS)</span>
+            <span className="admin-kicker">LIVE HOMEPAGE PREVIEW (3 PROMPT SLOTS + 3 TOOL SLOTS)</span>
             <h2>🔥 Trending Today Strip ({pinnedItems.length} pinned in config)</h2>
           </div>
         </div>

@@ -15,7 +15,14 @@ export interface TrendingTodaySettings {
   postIds: string[]
   customItems: TrendingTodayItemSnapshot[]
   hashtag: string
+  toolIds: string[]
 }
+
+export const DEFAULT_TRENDING_TOOL_IDS = [
+  'screen-recorder',
+  'fakechat',
+  'collage',
+] as const
 
 export function normalizeTrendingTodaySettings(input: unknown): TrendingTodaySettings {
   const source = input && typeof input === 'object' ? (input as Partial<TrendingTodaySettings>) : {}
@@ -34,7 +41,10 @@ export function normalizeTrendingTodaySettings(input: unknown): TrendingTodaySet
         .slice(0, 24)
     : []
   const hashtag = String(source.hashtag ?? 'Political').trim().slice(0, 60) || 'Political'
-  return { version: 1, postIds, customItems, hashtag }
+  const toolIds = Array.isArray(source.toolIds)
+    ? source.toolIds.map((id) => String(id ?? '').trim()).filter(Boolean).slice(0, 12)
+    : [...DEFAULT_TRENDING_TOOL_IDS]
+  return { version: 1, postIds, customItems, hashtag, toolIds }
 }
 
 let currentSettings: TrendingTodaySettings = normalizeTrendingTodaySettings(trendingTodayJson)

@@ -39,5 +39,10 @@
       "slug": "blog-post_250.html"
     }
   ],
-  "hashtag": "Political"
+  "hashtag": "Political",
+  "toolIds": [
+    "screen-recorder",
+    "fakechat",
+    "collage"
+  ]
 }

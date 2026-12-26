@@ -11,13 +11,16 @@ import {
   Sparkles,
   Video,
   Wand2,
+  Zap,
 } from 'lucide-react'
 import { appConfig } from '../config/app.config'
+import { ToolGlyph } from '../config/toolIcons'
+import type { ToolDefinition } from '../config/ToolsConfig'
 import { useTools } from '../config/toolSettings'
 import { promptCatalog } from '../data/prompt-catalog'
 import { imageAtWidth, responsiveImage } from '../data/prompt-image'
 import { defaultSideMenus, type MenuItem, type SideMenuSection } from '../data/side-menus'
-import { useTrendingTodaySettings } from '../data/trending-today'
+import { DEFAULT_TRENDING_TOOL_IDS, useTrendingTodaySettings } from '../data/trending-today'
 import { hasPromptLibraryHashtag, usePromptLibraryVisible } from '../data/prompt-library'
 import { hasAiBlogsHashtag, hasBlogsHashtag, isPosterPrompt, promptHref, promptTags, type Prompt } from '../domain/prompt'
 
@@ -81,6 +84,138 @@ const categories: CategoryCardItem[] = [
     tint: 'utilities',
     toggleAll: true,
   },
+]
+
+interface TrendingToolCardMeta {
+  shortTitle?: string
+  subtitle: string
+  badge: string
+  tone: 'indigo' | 'amber' | 'rose' | 'emerald' | 'sky' | 'violet' | 'orange' | 'cyan'
+  image?: string
+}
+
+const TRENDING_TOOL_META: Record<string, TrendingToolCardMeta> = {
+  'screen-recorder': {
+    shortTitle: 'Screenshare + Teleprompter',
+    subtitle: 'Screen & teleprompter',
+    badge: 'Live',
+    tone: 'sky',
+    image: '/images/trending-tool-screenshare.webp',
+  },
+  fakechat: {
+    shortTitle: 'Fake Chat',
+    subtitle: 'WhatsApp, X, Messenger & Instagram',
+    badge: 'Fun',
+    tone: 'emerald',
+    image: '/images/trending-tool-fakechat.webp?v=2',
+  },
+  collage: {
+    shortTitle: 'Photo Video Editor',
+    subtitle: 'Photo & video collage',
+    badge: 'Studio',
+    tone: 'violet',
+    image: '/images/trending-tool-collage.webp',
+  },
+  'resume-builder': {
+    shortTitle: 'Resume Builder',
+    subtitle: 'Pro PDF resume',
+    badge: 'Popular',
+    tone: 'indigo',
+  },
+  'certificate-generator': {
+    shortTitle: 'Certificate Maker',
+    subtitle: 'Custom awards',
+    badge: 'Free',
+    tone: 'amber',
+  },
+  'cricket-scorecard': {
+    shortTitle: 'Cricket Scorecard',
+    subtitle: 'Live match card',
+    badge: 'Pro',
+    tone: 'rose',
+  },
+  'unlock-pdf': {
+    shortTitle: 'Unlock PDF',
+    subtitle: 'Remove PDF passwords',
+    badge: 'Fast',
+    tone: 'emerald',
+  },
+  'qr-code': {
+    shortTitle: 'QR Generator',
+    subtitle: 'Custom branded QR',
+    badge: 'Free',
+    tone: 'violet',
+  },
+  poster: {
+    shortTitle: 'Create Poster',
+    subtitle: 'AI banner designer',
+    badge: 'Hot',
+    tone: 'indigo',
+  },
+  shorts: {
+    shortTitle: 'Shorts Maker',
+    subtitle: 'Long video to shorts',
+    badge: 'New',
+    tone: 'rose',
+  },
+  'compress-image': {
+    shortTitle: 'Compress Image',
+    subtitle: 'Shrink size fast',
+    badge: 'Fast',
+    tone: 'orange',
+  },
+  'image-resizer': {
+    shortTitle: 'Image Resizer',
+    subtitle: 'Exact pixel sizing',
+    badge: 'Free',
+    tone: 'rose',
+  },
+  'image-converter': {
+    shortTitle: 'Image Converter',
+    subtitle: 'PNG, JPG & WebP',
+    badge: 'Free',
+    tone: 'emerald',
+  },
+  'image-cropper': {
+    shortTitle: 'Image Cropper',
+    subtitle: 'Custom aspect ratios',
+    badge: 'Free',
+    tone: 'cyan',
+  },
+  'remove-object': {
+    shortTitle: 'Object Remover',
+    subtitle: 'Clean up photos',
+    badge: 'AI',
+    tone: 'sky',
+  },
+  'watermark-remover': {
+    shortTitle: 'Watermark Fix',
+    subtitle: 'Erase logos cleanly',
+    badge: 'AI',
+    tone: 'violet',
+  },
+  'prompt-generator': {
+    shortTitle: 'Prompt Studio',
+    subtitle: 'Craft viral prompts',
+    badge: 'AI',
+    tone: 'amber',
+  },
+  'passport-photo': {
+    shortTitle: 'Passport Photo',
+    subtitle: 'Print-ready ID sheet',
+    badge: 'Free',
+    tone: 'rose',
+  },
+}
+
+const FALLBACK_TRENDING_TOOL_ORDER = [
+  ...DEFAULT_TRENDING_TOOL_IDS,
+  'poster',
+  'screen-recorder',
+  'qr-code',
+  'collage',
+  'unlock-pdf',
+  'shorts',
 ]
 
 const POLITICAL_FALLBACK_PROMPTS = promptCatalog.filter(
@@ -291,6 +426,7 @@ function getUpcomingEventPosts(
 }
 
 export function HomeLanding({
+  onOpenTool,
   onNavigate,
   allPrompts = [],
   politicalPrompts = [],
@@ -433,10 +569,56 @@ export function HomeLanding({
     }
 
     return {
-      trendingPoliticalPosts: result.slice(0, 6),
+      trendingPoliticalPosts: result.slice(0, 3),
       trendingEventLabel: eventNames.join(', '),
     }
   }, [allPrompts, politicalPrompts, trendingSettings])
+
+  const trendingTools = useMemo(() => {
+    const byId = new Map<string, ToolDefinition>()
+    for (const tool of allTools) {
+      if (tool.enabled === false || byId.has(tool.id)) continue
+      byId.set(tool.id, tool)
+    }
+
+    const picked: ToolDefinition[] = []
+    const seen = new Set<string>()
+    const addById = (id: string) => {
+      if (picked.length >= 3 || seen.has(id)) return
+      const match = byId.get(id)
+      if (!match) return
+      seen.add(id)
+      picked.push(match)
+    }
+
+    for (const id of trendingSettings.toolIds) addById(id)
+    for (const id of FALLBACK_TRENDING_TOOL_ORDER) addById(id)
+    for (const tool of byId.values()) {
+      if (picked.length >= 3) break
+      if (!seen.has(tool.id)) {
+        seen.add(tool.id)
+        picked.push(tool)
+      }
+    }
+    return picked
+  }, [allTools, trendingSettings.toolIds])
+
+  const openTrendingTool = useCallback(
+    (tool: ToolDefinition) => {
+      if (tool.placement === 'utility' && onOpenTool) {
+        onOpenTool(tool.id)
+        return
+      }
+      if (tool.href && /^https?:/i.test(tool.href)) {
+        window.open(tool.href, '_blank', 'noopener,noreferrer')
+        return
+      }
+      if (tool.href) {
+        onNavigate(tool.href)
+      }
+    },
+    [onNavigate, onOpenTool]
+  )
 
   // Prompt Library attaches strictly to Blogger/library posts carrying the #PromptLibrary hashtag
   const promptLibraryPosts = useMemo(() => {
@@ -866,46 +1048,136 @@ export function HomeLanding({
         </div>
       </section>
 
-      {/* TRENDING TODAY STRIP — Political Hashtag Posts */}
-      <section className="landing-trending-today" aria-label="Trending Today">
-        <div className="landing-trending-head">
-          <h3 className="landing-trending-title">
-            <span className="trending-flame-icon" aria-hidden="true">
-              🔥
-            </span>
-            <span>
-              {trendingEventLabel ? `Trending Today (${trendingEventLabel})` : 'Trending Today'}
-            </span>
-          </h3>
-          <button
-            type="button"
-            className="landing-trending-viewall"
-            onClick={() => onNavigate('/Globalsearch')}
-          >
-            <span>View All</span>
-            <ArrowRight size={14} />
-          </button>
-        </div>
-
-        <div className="landing-trending-strip">
-          {trendingPoliticalPosts.map((item) => (
+      {/* TRENDING TODAY (3 PROMPTS) + TRENDING TOOL (3 TOOLS) */}
+      <section
+        className="landing-trending-today landing-trending-split"
+        aria-label="Trending Today and Trending Tools"
+      >
+        {/* LEFT GROUP: 3 PROMPT BOXES */}
+        <div className="landing-trending-col">
+          <div className="landing-trending-head">
+            <h3 className="landing-trending-title">
+              <span className="trending-flame-icon" aria-hidden="true">
+                🔥
+              </span>
+              <span>
+                {trendingEventLabel ? `Trending Today (${trendingEventLabel})` : 'Trending Today'}
+              </span>
+            </h3>
             <button
               type="button"
-              key={item.id}
-              className="landing-trending-thumb"
-              onClick={() => onNavigate(promptHref(item))}
-              title={item.title}
+              className="landing-trending-viewall"
+              onClick={() => onNavigate('/Globalsearch')}
             >
-              <img
-                {...responsiveImage(
-                  item.image || '/templates/lotus-parliament.png',
-                  '(max-width: 700px) 45vw, 18vw'
-                )}
-                alt={item.imageAlt || item.title}
-                loading="lazy"
-              />
+              <span>View All</span>
+              <ArrowRight size={14} />
             </button>
-          ))}
+          </div>
+
+          <div className="landing-trending-box landing-trending-box-prompts">
+            <div className="landing-trending-strip">
+              {trendingPoliticalPosts.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className="landing-trending-thumb"
+                  onClick={() => onNavigate(promptHref(item))}
+                  title={item.title}
+                >
+                  <img
+                    {...responsiveImage(
+                      item.image || '/templates/lotus-parliament.png',
+                      '(max-width: 700px) 32vw, 16vw'
+                    )}
+                    alt={item.imageAlt || item.title}
+                    loading="lazy"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT GROUP: 3 TOOL BOXES */}
+        <div className="landing-trending-col">
+          <div className="landing-trending-head">
+            <h3 className="landing-trending-title">
+              <span className="trending-tool-head-icon" aria-hidden="true">
+                <Zap size={17} strokeWidth={2.3} />
+              </span>
+              <span>Trending Tool</span>
+            </h3>
+            <button
+              type="button"
+              className="landing-trending-viewall"
+              onClick={() => onNavigate('/all-tools')}
+            >
+              <span>View All</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="landing-trending-box landing-trending-box-tools">
+            <div className="landing-trending-strip">
+              {trendingTools.map((tool) => {
+                const meta = TRENDING_TOOL_META[tool.id] ?? {
+                  shortTitle: tool.title,
+                  subtitle: tool.menu?.label || 'Free online tool',
+                  badge: 'Free',
+                  tone: 'indigo' as const,
+                }
+                const displayTitle = meta.shortTitle || tool.title
+                if (meta.image) {
+                  return (
+                    <button
+                      type="button"
+                      key={tool.id}
+                      className={`landing-trending-tool-card has-artwork tone-${meta.tone}`}
+                      onClick={() => openTrendingTool(tool)}
+                      title={`${displayTitle} — ${meta.subtitle}`}
+                    >
+                      <img
+                        src={meta.image}
+                        alt={`${displayTitle} — ${meta.subtitle}`}
+                        className="trending-tool-art"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span className="trending-tool-art-caption">
+                        <strong className="trending-tool-art-title">{displayTitle}</strong>
+                        <span className="trending-tool-art-arrow" aria-hidden="true">
+                          <ArrowRight size={12} />
+                        </span>
+                      </span>
+                    </button>
+                  )
+                }
+                return (
+                  <button
+                    type="button"
+                    key={tool.id}
+                    className={`landing-trending-tool-card tone-${meta.tone}`}
+                    onClick={() => openTrendingTool(tool)}
+                    title={tool.title}
+                  >
+                    <span className="trending-tool-top">
+                      <span className="trending-tool-glyph" aria-hidden="true">
+                        <ToolGlyph icon={tool.icon} size={18} />
+                      </span>
+                      <span className="trending-tool-pill">{meta.badge}</span>
+                    </span>
+                    <span className="trending-tool-body">
+                      <strong className="trending-tool-name">{displayTitle}</strong>
+                      <small className="trending-tool-sub">{meta.subtitle}</small>
+                    </span>
+                    <span className="trending-tool-arrow" aria-hidden="true">
+                      <ArrowRight size={13} />
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
