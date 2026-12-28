@@ -90,6 +90,7 @@ export const toolLoaders: Partial<Record<string, () => Promise<{ default: Compon
   'image-converter': () => import('../tools/image-converter/ImageConverter'),
   'image-cropper': () => import('../tools/image-cropper/ImageCropper'),
   shorts: () => import('../tools/shorts/ShortsCreator'),
+  'blur-video': () => import('../tools/blur-video/BlurVideo'),
   poster: () => import('../tools/poster/CreatePoster'),
   fakechat: () => import('../tools/fakechat/FakeChat'),
   'get-emoji': () => import('../tools/get-emoji/GetEmoji'),

@@ -354,6 +354,69 @@ export const SEO_CONFIG: Record<string, SeoMetadata> = {
     twitterImage: DEFAULT_OG_IMAGE,
   },
 
+  // BLUR VIDEO
+  'blur-video': {
+    title: 'Blur Video Online Free – Blur Faces, Objects & Areas | ImgMojo',
+    description:
+      'Blur a video online for free with intuitive controls. Select square, rounded, or circular blur areas, customize blur intensity (1%–100%), set exact start & end timestamps on the filmstrip timeline, and export with zero watermarks — 100% private in your browser.',
+    keywords:
+      'blur video online free, blur part of video, blur faces in video, video blur editor, censor video online, pixelate video free, blur license plate in video, no watermark blur video, ImgMojo blur video',
+    canonical: `${BASE_URL}/blur-video`,
+    author: DEFAULT_AUTHOR,
+    robots: DEFAULT_ROBOTS,
+    ogType: 'website',
+    ogTitle: 'Blur Video Online Free – Blur Faces, Objects & Areas | ImgMojo',
+    ogDescription:
+      'Blur faces, license plates, screens, or full video frames online with square, rounded, or circle shapes, exact timeline timing, and zero watermarks.',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageWidth: '1200',
+    ogImageHeight: '630',
+    ogImageAlt: 'ImgMojo Free Online Blur Video Editor',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Blur Video Online Free – No Watermark | ImgMojo',
+    twitterDescription:
+      'Blur any area of a video with custom shapes, blur intensity slider, and filmstrip timeline — 100% private in-browser with zero watermarks.',
+    twitterImage: DEFAULT_OG_IMAGE,
+    schema: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebApplication',
+          '@id': `${BASE_URL}/blur-video#webapp`,
+          name: 'ImgMojo Blur Video Online Free',
+          url: `${BASE_URL}/blur-video`,
+          description:
+            'Free browser-based video blur editor with square, rounded, and circular blur regions, adjustable blur intensity, filmstrip timeline duration control, and zero-watermark export.',
+          applicationCategory: 'MultimediaApplication',
+          operatingSystem: 'Any (Web Browser)',
+          isAccessibleForFree: true,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+          },
+          featureList: [
+            'Square, rounded rectangle, and circular/elliptical blur shapes',
+            'Smooth Gaussian blur, Pixelate mosaic, and Solid privacy redaction',
+            'Adjustable blur intensity from 1% to 100% with live canvas preview',
+            'Filmstrip timeline with dual-handle start and end timestamp controls',
+            'Multiple simultaneous blur areas and one-click Full Frame blur',
+            '100% private in-browser processing with zero watermarks',
+          ],
+          publisher: { '@type': 'Organization', name: 'ImgMojo', url: `${BASE_URL}/` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'All Tools', item: `${BASE_URL}/all-tools` },
+            { '@type': 'ListItem', position: 3, name: 'Blur Video', item: `${BASE_URL}/blur-video` },
+          ],
+        },
+      ],
+    },
+  },
+
   // RESUME BUILDER
   'resume-builder': {
     title: `Free Resume Builder & ATS Checker | ${BRAND_SEO_TITLE}`,

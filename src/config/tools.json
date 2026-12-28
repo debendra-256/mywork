@@ -111,6 +111,15 @@
       "enabled": true
     },
     {
+      "id": "blur-video",
+      "title": "Blur Video",
+      "placement": "library",
+      "path": "/blur-video",
+      "href": "/blur-video",
+      "icon": "droplets",
+      "enabled": true
+    },
+    {
       "id": "poster",
       "title": "Create Poster",
       "placement": "library",

@@ -117,6 +117,12 @@ const TOOL_META: Record<string, ToolDisplayMeta> = {
     badge: { label: 'New', kind: 'new' },
     overrideIcon: 'youtube',
   },
+  'blur-video': {
+    description: 'Blur faces, plates & areas in video',
+    categories: ['video'],
+    tone: 'green',
+    badge: { label: 'New', kind: 'new' },
+  },
   poster: {
     description: 'Design posters with AI',
     categories: ['creative', 'image'],

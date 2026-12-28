@@ -50,7 +50,7 @@ const categories: CategoryCardItem[] = [
     text: 'Record, edit & compress',
     tint: 'video',
     toolId: 'shorts',
-    toolIds: ['shorts', 'screen-recorder', 'video-downloader'],
+    toolIds: ['shorts', 'blur-video', 'screen-recorder', 'video-downloader'],
   },
   {
     id: 'pdf',
@@ -157,6 +157,12 @@ const TRENDING_TOOL_META: Record<string, TrendingToolCardMeta> = {
     subtitle: 'Long video to shorts',
     badge: 'New',
     tone: 'rose',
+  },
+  'blur-video': {
+    shortTitle: 'Blur Video',
+    subtitle: 'Blur faces & objects free',
+    badge: 'New',
+    tone: 'emerald',
   },
   'compress-image': {
     shortTitle: 'Compress Image',

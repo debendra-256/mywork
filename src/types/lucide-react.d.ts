@@ -20,6 +20,7 @@ declare module 'lucide-react' {
   export const ChevronDown: LucideIcon
   export const ChevronLeft: LucideIcon
   export const ChevronRight: LucideIcon
+  export const Circle: LucideIcon
   export const CircleCheck: LucideIcon
   export const ClipboardPaste: LucideIcon
   export const Clock: LucideIcon
@@ -42,6 +43,7 @@ declare module 'lucide-react' {
   export const FileCheck: LucideIcon
   export const FileSpreadsheet: LucideIcon
   export const FileText: LucideIcon
+  export const Film: LucideIcon
   export const Flame: LucideIcon
   export const FolderArchive: LucideIcon
   export const FolderOpen: LucideIcon
@@ -94,6 +96,7 @@ declare module 'lucide-react' {
   export const RotateCw: LucideIcon
   export const FlipHorizontal: LucideIcon
   export const FlipVertical: LucideIcon
+  export const Grid2x2: LucideIcon
   export const Grid3X3: LucideIcon
   export const ScanLine: LucideIcon
   export const Search: LucideIcon
@@ -116,6 +119,8 @@ declare module 'lucide-react' {
   export const Upload: LucideIcon
   export const Users: LucideIcon
   export const Video: LucideIcon
+  export const Volume2: LucideIcon
+  export const VolumeX: LucideIcon
   export const Wand2: LucideIcon
   export const X: LucideIcon
   export const Youtube: LucideIcon
