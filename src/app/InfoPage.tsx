@@ -51,13 +51,13 @@ const content: Record<InfoKind, InfoContent> = {
     cta: { label: 'Contact ImgMojo', subject: 'Hello ImgMojo' },
   },
   privacy: {
-    title: 'Privacy Policy',
+    title: 'Privacy Policy – ImgMojo',
     sections: [
       {
         paragraphs: [
-          'Last Updated: December 9, 2026',
-          'Welcome to ImgMojo (https://www.imgmojo.com/), an AI Prompt Library for Customizable Poster Templates & Viral Prompts. This Privacy Policy explains how ImgMojo handles information when you browse, customize, and copy prompts from our library.',
-          'You do not upload personal portraits to ImgMojo servers to generate AI art. By accessing or using ImgMojo, you acknowledge that you have read this Privacy Policy.',
+          'Last Updated: December 28, 2026',
+          'ImgMojo ("we", "our", or "the app") respects your privacy. This Privacy Policy explains what information we process, how we use it, and how it is handled when you use our website and mobile application.',
+          'ImgMojo is an AI Prompt Generation and Free Online Tools Platform designed to help users create customized AI prompts and access useful creative features. By using ImgMojo, you agree to the practices described in this Privacy Policy.',
         ],
       },
     ],

@@ -1,18 +1,28 @@
 import React, { useEffect, useState } from 'react'
-import { Clock, Cookie, Globe, ImageOff, Lock, Mail, ShieldCheck } from 'lucide-react'
+import {
+  Clock,
+  Globe,
+  ImageOff,
+  Lock,
+  Mail,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+} from 'lucide-react'
 import './PrivacyPolicy.css'
 
 const TOC_ITEMS = [
-  { id: 'pp-sec-1', num: '01', label: 'Who We Are' },
-  { id: 'pp-sec-2', num: '02', label: 'Your Photos & Prompts' },
-  { id: 'pp-sec-3', num: '03', label: 'Information We Collect' },
-  { id: 'pp-sec-4', num: '04', label: 'Cookies & Local Preferences' },
-  { id: 'pp-sec-5', num: '05', label: 'Analytics' },
-  { id: 'pp-sec-6', num: '06', label: 'Google AdSense & Advertising' },
-  { id: 'pp-sec-7', num: '07', label: 'External Websites & AI Platforms' },
-  { id: 'pp-sec-8', num: '08', label: 'Your Choices & Rights' },
-  { id: 'pp-sec-9', num: '09', label: "Children's Privacy" },
-  { id: 'pp-sec-10', num: '10', label: 'Changes & Contact' },
+  { id: 'pp-sec-1', num: '01', label: 'Information We Collect' },
+  { id: 'pp-sec-2', num: '02', label: 'How ImgMojo Works' },
+  { id: 'pp-sec-3', num: '03', label: 'Third-Party AI Platforms' },
+  { id: 'pp-sec-4', num: '04', label: 'Data Storage and Retention' },
+  { id: 'pp-sec-5', num: '05', label: 'Third-Party Services and Advertising' },
+  { id: 'pp-sec-6', num: '06', label: 'Your Privacy Choices' },
+  { id: 'pp-sec-7', num: '07', label: "Children's Privacy" },
+  { id: 'pp-sec-8', num: '08', label: 'Security' },
+  { id: 'pp-sec-9', num: '09', label: 'Third-Party Links and Services' },
+  { id: 'pp-sec-10', num: '10', label: 'Changes to This Privacy Policy' },
+  { id: 'pp-sec-11', num: '11', label: 'Contact Us' },
 ]
 
 export default function PrivacyPolicy() {
@@ -55,23 +65,30 @@ export default function PrivacyPolicy() {
               <ShieldCheck size={14} /> PRIVACY POLICY
             </span>
             <span className="pp-updated-pill">
-              <Clock size={13} /> Last Updated: December 9, 2026
+              <Clock size={13} /> Last Updated: December 28, 2026
             </span>
           </div>
 
-          <h1>Privacy Policy</h1>
+          <h1>Privacy Policy &ndash; ImgMojo</h1>
 
           <div className="pp-hero-intro">
             <p>
-              Welcome to <strong>ImgMojo</strong> (
-              <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>), an AI Prompt
-              Library for Customizable Poster Templates &amp; Viral Prompts. Your privacy matters
-              to us, and this page explains in plain terms what information is collected when you
-              choose a template, customize your prompt, and browse our library, how it is used, and
-              the choices available to you.
+              <strong>ImgMojo</strong> (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;the
+              app&rdquo;) respects your privacy. This Privacy Policy explains what information we
+              process, how we use it, and how it is handled when you use our website and mobile
+              application.
+            </p>
+            <p>
+              ImgMojo is an AI Prompt Generation and Free Online Tools Platform designed to help
+              users create customized AI prompts and access useful creative features.
+            </p>
+            <p>
+              Our services and available features may differ between the website and mobile
+              application. Not all features available on the website are necessarily available in
+              the mobile application.
             </p>
             <div className="pp-hero-ack">
-              By visiting or using ImgMojo, you agree to the practices described in this Privacy Policy.
+              By using ImgMojo, you agree to the practices described in this Privacy Policy.
             </div>
           </div>
 
@@ -81,8 +98,8 @@ export default function PrivacyPolicy() {
                 <ImageOff size={18} />
               </span>
               <div>
-                <strong>No Photo Uploads Here</strong>
-                <span>We never collect your personal photos</span>
+                <strong>No Permanent Media Storage</strong>
+                <span>We do not save uploaded photos or videos</span>
               </div>
             </div>
             <div className="pp-trust-pill">
@@ -90,8 +107,8 @@ export default function PrivacyPolicy() {
                 <Lock size={18} />
               </span>
               <div>
-                <strong>No Sign-Up Needed</strong>
-                <span>Copy prompts freely without an account</span>
+                <strong>No Prompt History Stored</strong>
+                <span>Prompt inputs are not intentionally stored</span>
               </div>
             </div>
             <div className="pp-trust-pill">
@@ -100,16 +117,16 @@ export default function PrivacyPolicy() {
               </span>
               <div>
                 <strong>No Selling of Data</strong>
-                <span>We never sell personal information</span>
+                <span>We do not sell users&apos; personal information</span>
               </div>
             </div>
             <div className="pp-trust-pill">
               <span className="pp-trust-pill-icon">
-                <Cookie size={18} />
+                <SlidersHorizontal size={18} />
               </span>
               <div>
-                <strong>Cookie Controls</strong>
-                <span>Manage ad &amp; browser preferences anytime</span>
+                <strong>Your Privacy Choices</strong>
+                <span>Manage permissions &amp; ad preferences anytime</span>
               </div>
             </div>
           </div>
@@ -139,218 +156,356 @@ export default function PrivacyPolicy() {
           <section className="pp-card" id="pp-sec-1">
             <div className="pp-card-head">
               <span className="pp-sec-badge">01</span>
-              <h2>1. Who We Are</h2>
+              <h2>1. Information We Collect</h2>
             </div>
             <p>
-              ImgMojo is an independent AI Prompt Library for Customizable Poster Templates &amp;
-              Viral Prompts. Choose your template, customize it with your own details, and generate
-              images or videos using the customized prompt on popular AI platforms such as ChatGPT,
-              Google Gemini, and other creative generators.
+              We believe in respecting user privacy and minimizing the information we collect.
             </p>
-            <div className="pp-meta-row">
-              <span className="pp-meta-chip">
-                <Globe size={15} /> Website:{' '}
-                <a href="https://www.imgmojo.com/">https://www.imgmojo.com/</a>
-              </span>
-              <span className="pp-meta-chip">
-                <Mail size={15} /> Email:{' '}
-                <a href="mailto:imgmojo@gmail.com">imgmojo@gmail.com</a>
-              </span>
-            </div>
+            <p>Depending on the features you use, the following information may be processed:</p>
+            <ul className="pp-list pp-list-single">
+              <li>
+                <strong>User-Provided Information:</strong> When generating AI prompts, you may
+                enter details such as names, designations, locations, occasions, clothing
+                preferences, themes, and other creative requirements.
+              </li>
+              <li>
+                <strong>Photos and Videos:</strong> Certain image editing, photo processing, video
+                editing, and media-related features may require you to select or upload photographs
+                or videos. These files are used only to perform the operation requested by you.
+              </li>
+              <li>
+                <strong>Prompt Generation:</strong> Information entered into our AI
+                prompt-generation features is used to generate the requested text prompt. We do not
+                intentionally store these input details or maintain a personal history of the
+                information you enter.
+              </li>
+              <li>
+                <strong>Technical Information:</strong> We may process limited technical
+                information, such as device type, browser information, operating system, app
+                version, IP address, and basic usage information, to maintain security, troubleshoot
+                issues, and improve our services.
+              </li>
+              <li>
+                <strong>Advertising Information:</strong> If advertisements are displayed,
+                advertising partners may collect information such as device identifiers, advertising
+                IDs, and ad interaction data to deliver and measure advertisements, subject to
+                applicable privacy requirements and user consent.
+              </li>
+            </ul>
           </section>
 
           <section className="pp-card" id="pp-sec-2">
             <div className="pp-card-head">
               <span className="pp-sec-badge">02</span>
-              <h2>2. Your Photos &amp; Prompt Usage</h2>
+              <h2>2. How ImgMojo Works</h2>
             </div>
             <p>
-              When you browse ImgMojo, you copy prompt text or view example posters. You do{' '}
-              <strong>not</strong> upload your personal portraits or images to ImgMojo servers to
-              generate AI art.
+              ImgMojo is an <strong>AI Prompt Generation and Free Online Tools Platform</strong>,
+              not an AI image-generation service.
             </p>
-            <p>
-              Whenever you paste a prompt and attach your own photo inside a third-party AI service
-              (such as ChatGPT or Google Gemini), that image is uploaded directly to that external
-              provider under their own privacy policy. ImgMojo cannot view, access, or store photos
-              you submit to external AI platforms.
-            </p>
-            <p>
-              If you preview a photo inside a browser-side poster layout, the image stays locally in
-              your browser memory and is never sent to our servers.
-            </p>
+            <p>Our platform provides two main types of services:</p>
+            <div className="pp-subgrid">
+              <div className="pp-subcard">
+                <h3>A. AI Prompt Generation</h3>
+                <p>
+                  ImgMojo helps users create customized prompts for AI-generated photographs,
+                  posters, greetings, and other creative content.
+                </p>
+                <p>The process is simple:</p>
+                <ol className="pp-ordered-list">
+                  <li>Select a creative category.</li>
+                  <li>Enter the required details and customize your preferences.</li>
+                  <li>ImgMojo generates a personalized text prompt based on your input.</li>
+                  <li>Copy the generated prompt.</li>
+                  <li>Open an external AI platform such as ChatGPT or Google Gemini.</li>
+                  <li>
+                    Upload your own reference photograph directly to that AI platform, paste the
+                    copied prompt, and generate your desired image or poster.
+                  </li>
+                </ol>
+                <div className="pp-callout">
+                  <ShieldCheck size={18} />
+                  <span>
+                    <strong>Important:</strong> ImgMojo generates text prompts only. Actual AI
+                    photographs and posters are created using external AI platforms selected by you.
+                  </span>
+                </div>
+              </div>
+
+              <div className="pp-subcard">
+                <h3>B. Free Online Tools</h3>
+                <p>
+                  In addition to AI prompt generation, ImgMojo provides a variety of free online
+                  tools and creative utilities designed to help users perform everyday digital
+                  tasks.
+                </p>
+                <p>
+                  These features may include image processing, photo editing, video processing,
+                  content creation, text customization, media utilities, and other creative
+                  activities.
+                </p>
+                <p>
+                  Some features may require users to select or upload photographs, videos, or other
+                  media files to perform the requested operation.
+                </p>
+                <p>
+                  Such files are processed only to provide the functionality requested by the user.
+                  ImgMojo does not intentionally save or permanently store uploaded photographs or
+                  videos.
+                </p>
+                <p>
+                  Depending on the feature, processing may take place directly on your device or
+                  through the technical services required to operate that functionality.
+                </p>
+                <div className="pp-callout">
+                  <ShieldCheck size={18} />
+                  <span>
+                    <strong>Feature Availability:</strong> The tools and services available on the
+                    ImgMojo website may differ from those available in the mobile application. Not
+                    all website features are necessarily available in the mobile application.
+                  </span>
+                </div>
+              </div>
+            </div>
           </section>
 
           <section className="pp-card" id="pp-sec-3">
             <div className="pp-card-head">
               <span className="pp-sec-badge">03</span>
-              <h2>3. Information We Collect</h2>
+              <h2>3. Third-Party AI Platforms</h2>
             </div>
-            <div className="pp-subgrid">
-              <div className="pp-subcard">
-                <h3>3.1 Information You Voluntarily Provide</h3>
-                <p>
-                  You can browse and copy prompts without creating an account. If you choose to
-                  email us or submit a message through our contact page, we receive the details you
-                  share—typically your name, email address, and message content—solely to reply to
-                  your request.
-                </p>
-              </div>
-              <div className="pp-subcard">
-                <h3>3.2 Automatically Collected Usage Data</h3>
-                <p>
-                  Like most websites, our hosting infrastructure and analytics providers may record
-                  standard technical data such as IP address, browser type, device category,
-                  operating system, referring URL, pages viewed, and timestamps. We use this
-                  information in aggregate to keep the site fast, secure, and reliable.
-                </p>
-              </div>
-              <div className="pp-subcard">
-                <h3>3.3 On-Device Site Interactions</h3>
-                <p>
-                  Non-identifiable preferences—such as your saved prompts list, display theme, or
-                  simple prompt interaction counts—may be stored locally in your browser so the site
-                  remembers your choices between visits.
-                </p>
-              </div>
-            </div>
+            <p>
+              ImgMojo does not directly generate AI photographs or posters through its
+              prompt-generation features.
+            </p>
+            <p>
+              Users can take the prompts generated by ImgMojo and use them with external AI
+              platforms, including:
+            </p>
+            <ul className="pp-list pp-list-single">
+              <li>ChatGPT by OpenAI</li>
+              <li>Google Gemini by Google</li>
+              <li>Other compatible AI image-generation platforms</li>
+            </ul>
+            <p>
+              When you copy a prompt and upload your reference photograph to an external AI
+              platform, that platform processes your information according to its own privacy policy
+              and terms of service.
+            </p>
+            <p>
+              ImgMojo does not control how these external platforms process, retain, or use your
+              photographs, prompts, or other information.
+            </p>
+            <p>
+              We encourage users to review the privacy policies of these platforms before uploading
+              personal photographs or other information.
+            </p>
           </section>
 
           <section className="pp-card" id="pp-sec-4">
             <div className="pp-card-head">
               <span className="pp-sec-badge">04</span>
-              <h2>4. Cookies &amp; Similar Technologies</h2>
+              <h2>4. Data Storage and Retention</h2>
             </div>
+            <p>We aim to minimize the collection and retention of user information.</p>
+            <ul className="pp-list pp-list-single">
+              <li>
+                We do not intentionally store the text details entered into our prompt-generation
+                features.
+              </li>
+              <li>We do not collect personal photographs for AI prompt generation.</li>
+              <li>
+                Photos and videos submitted to supported editing and processing features are used to
+                perform the requested operation.
+              </li>
+              <li>We do not intentionally save or permanently store uploaded photographs or videos.</li>
+              <li>
+                We do not maintain a personal gallery of images or videos processed through ImgMojo.
+              </li>
+              <li>
+                We do not receive or store images generated independently through external AI
+                platforms.
+              </li>
+              <li>We do not sell users&apos; personal information.</li>
+            </ul>
             <p>
-              ImgMojo and our third-party partners may use cookies and similar browser technologies
-              to remember preferences, understand which prompt categories readers find helpful,
-              guard against abuse, and display relevant advertisements.
+              Some limited technical information may be processed or retained where necessary for
+              security, website operations, analytics, advertising, and legal compliance.
             </p>
             <p>
-              You can block, clear, or restrict cookies at any time through your browser settings.
-              Note that disabling cookies may affect certain site preferences or how ads appear.
+              Please note that temporary processing, caching, or technical handling of media files
+              may occur while providing certain features.
             </p>
           </section>
 
           <section className="pp-card" id="pp-sec-5">
             <div className="pp-card-head">
               <span className="pp-sec-badge">05</span>
-              <h2>5. Analytics</h2>
+              <h2>5. Third-Party Services and Advertising</h2>
             </div>
             <p>
-              We may use web analytics and search performance services—such as Google Analytics and
-              Google Search Console—to understand overall visitor traffic, popular prompt pages,
-              and loading performance. These reports help us decide which new poster and video
-              prompt styles to publish next.
+              ImgMojo may use third-party service providers to operate, maintain, and improve its
+              website and mobile application.
+            </p>
+            <p>These services may include:</p>
+            <ul className="pp-list pp-list-single">
+              <li>
+                <strong>Hosting Services:</strong> Used to host and maintain our website and
+                application.
+              </li>
+              <li>
+                <strong>Analytics Services:</strong> Used to understand general usage patterns,
+                identify technical issues, and improve user experience.
+              </li>
+              <li>
+                <strong>Advertising Networks:</strong> We may display advertisements through
+                services such as Google AdSense or other advertising partners.
+              </li>
+              <li>
+                <strong>Technical Service Providers:</strong> We may use third-party services to
+                support application functionality, media processing, security, and performance.
+              </li>
+            </ul>
+            <p>
+              These providers may process certain technical information or content when necessary to
+              provide their services, according to their respective privacy policies and applicable
+              data protection requirements.
             </p>
           </section>
 
           <section className="pp-card" id="pp-sec-6">
             <div className="pp-card-head">
               <span className="pp-sec-badge">06</span>
-              <h2>6. Google AdSense &amp; Third-Party Advertising</h2>
+              <h2>6. Your Privacy Choices</h2>
             </div>
             <p>
-              To keep ImgMojo free to browse, we may display advertisements served by third-party
-              vendors, including Google AdSense.
-            </p>
-            <p>
-              Google and its advertising partners may use cookies (including advertising cookies) to
-              serve ads based on your prior visits to ImgMojo or other websites on the internet.
-              Depending on your region and consent settings, you may see personalized or
-              non-personalized ads.
+              You have control over the information you provide and the services you choose to use.
             </p>
             <ul className="pp-list pp-list-single">
               <li>
-                Learn how Google uses information from partner sites:{' '}
-                <a
-                  href="https://policies.google.com/technologies/partner-sites"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  https://policies.google.com/technologies/partner-sites
-                </a>
+                You can use AI prompt-generation features without uploading personal photographs to
+                ImgMojo.
+              </li>
+              <li>You can decide what information to enter when generating a prompt.</li>
+              <li>You can choose whether to copy and use a generated prompt.</li>
+              <li>You independently select which external AI platform to use.</li>
+              <li>
+                You control whether and which photographs you upload to external AI platforms.
               </li>
               <li>
-                Manage or opt out of personalized Google ads:{' '}
-                <a
-                  href="https://adssettings.google.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  https://adssettings.google.com/
-                </a>
+                You can choose whether to upload photographs or videos to supported editing
+                features.
+              </li>
+              <li>You can manage applicable device permissions through your device settings.</li>
+              <li>
+                You can manage advertising preferences through available device or advertising
+                settings.
               </li>
             </ul>
-            <div className="pp-callout">
-              <ShieldCheck size={18} />
-              <span>We never sell your personal information to third parties.</span>
-            </div>
+            <p>You may stop using ImgMojo at any time.</p>
           </section>
 
           <section className="pp-card" id="pp-sec-7">
             <div className="pp-card-head">
               <span className="pp-sec-badge">07</span>
-              <h2>7. External Websites &amp; Third-Party AI Platforms</h2>
+              <h2>7. Children&apos;s Privacy</h2>
             </div>
+            <p>ImgMojo is not specifically directed at children under the age of 13.</p>
             <p>
-              ImgMojo includes links to external services such as ChatGPT, Google Gemini, social
-              media channels, and other third-party sites. Once you leave ImgMojo, we do not control
-              the content or privacy practices of those websites. We encourage you to read the
-              privacy policy of any external platform before uploading photos or personal data.
+              We do not knowingly collect personal information from children under 13 without
+              appropriate authorization where required by law.
+            </p>
+            <p>
+              If you believe that a child has provided personal information to us, please contact us
+              so that we can review the situation and take appropriate action.
             </p>
           </section>
 
           <section className="pp-card" id="pp-sec-8">
             <div className="pp-card-head">
               <span className="pp-sec-badge">08</span>
-              <h2>8. Your Choices &amp; Privacy Rights</h2>
+              <h2>8. Security</h2>
             </div>
-            <p>Depending on where you live, you have the right to:</p>
-            <ul className="pp-list pp-list-single">
-              <li>Manage or disable cookies directly from your browser settings.</li>
-              <li>Opt out of personalized advertising through Google Ad Settings.</li>
-              <li>Clear locally saved prompts and preferences from your browser storage.</li>
-              <li>
-                Request access to or deletion of any email correspondence or contact form messages
-                you have sent us by writing to{' '}
-                <a href="mailto:imgmojo@gmail.com">imgmojo@gmail.com</a>.
-              </li>
-            </ul>
+            <p>
+              We take reasonable technical and organizational measures to protect our website,
+              mobile application, and the limited information processed through our services.
+            </p>
+            <p>
+              However, no internet transmission or electronic storage method can be guaranteed to be
+              completely secure.
+            </p>
+            <p>
+              Users should avoid entering sensitive or confidential information into
+              prompt-generation features or third-party services unless necessary.
+            </p>
           </section>
 
           <section className="pp-card" id="pp-sec-9">
             <div className="pp-card-head">
               <span className="pp-sec-badge">09</span>
-              <h2>9. Children&apos;s Privacy</h2>
+              <h2>9. Third-Party Links and Services</h2>
             </div>
             <p>
-              ImgMojo is intended for a general audience and is not directed to children under the
-              age of 13. We do not knowingly collect personal information from children. If you
-              believe a child has shared personal details with us via email or a contact form,
-              please contact us and we will promptly remove that information.
+              ImgMojo may contain links to external websites, AI platforms, advertising services,
+              and other third-party tools.
+            </p>
+            <p>
+              We are not responsible for the privacy practices, content, security, or data-handling
+              policies of external websites and services.
+            </p>
+            <p>
+              Users are encouraged to review the applicable privacy policies and terms of service
+              before using third-party platforms.
             </p>
           </section>
 
           <section className="pp-card" id="pp-sec-10">
             <div className="pp-card-head">
               <span className="pp-sec-badge">10</span>
-              <h2>10. Changes to This Policy &amp; Contact Us</h2>
+              <h2>10. Changes to This Privacy Policy</h2>
             </div>
             <p>
-              We may revise this Privacy Policy occasionally to reflect updates to our website,
-              advertising setup, or legal obligations. When changes are made, the &ldquo;Last
-              Updated&rdquo; date at the top of this page will be updated.
+              We may update this Privacy Policy from time to time to reflect changes in our
+              application, services, technology, or applicable legal requirements.
             </p>
             <p>
-              Questions about this Privacy Policy? Reach out anytime at{' '}
-              <a href="mailto:imgmojo@gmail.com">imgmojo@gmail.com</a>.
+              Any updates will be published on this page with a revised &ldquo;Last Updated&rdquo;
+              date.
             </p>
+            <p>
+              We encourage users to review this policy periodically to stay informed about how their
+              information is handled.
+            </p>
+          </section>
+
+          <section className="pp-card" id="pp-sec-11">
+            <div className="pp-card-head">
+              <span className="pp-sec-badge">11</span>
+              <h2>11. Contact Us</h2>
+            </div>
+            <p>
+              If you have questions, concerns, or requests regarding this Privacy Policy or our
+              privacy practices, please contact us:
+            </p>
+            <div className="pp-meta-row">
+              <span className="pp-meta-chip">
+                <Smartphone size={15} /> App Name: ImgMojo &ndash; AI Posters &amp; Creative Studio
+              </span>
+              <span className="pp-meta-chip">
+                <Globe size={15} /> Website:{' '}
+                <a href="https://www.imgmojo.com">https://www.imgmojo.com</a>
+              </span>
+              <span className="pp-meta-chip">
+                <Mail size={15} /> Email:{' '}
+                <a href="mailto:imgmojo@gmail.com">imgmojo@gmail.com</a>
+              </span>
+            </div>
+            <p>We will review your request and respond within a reasonable timeframe.</p>
           </section>
 
           <div className="pp-end-banner">
             <strong>End of Privacy Policy</strong>
-            <span>ImgMojo – AI Prompt Library for Customizable Poster Templates &amp; Viral Prompts</span>
+            <span>ImgMojo &ndash; AI Prompt Generation and Free Online Tools Platform</span>
           </div>
         </div>
       </div>

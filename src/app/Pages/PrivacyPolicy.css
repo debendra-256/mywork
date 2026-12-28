@@ -456,6 +456,52 @@ html[data-scheme="dark"] .pp-list li {
   background: #2563eb;
 }
 
+.pp-ordered-list {
+  list-style: none;
+  counter-reset: pp-step;
+  margin: 10px 0 14px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+.pp-ordered-list li {
+  counter-increment: pp-step;
+  position: relative;
+  padding-left: 34px;
+  font-size: 14.5px;
+  color: #334155;
+  line-height: 1.55;
+}
+
+html[data-scheme="dark"] .pp-ordered-list li {
+  color: #cbd5e1;
+}
+
+.pp-ordered-list li::before {
+  content: counter(pp-step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+html[data-scheme="dark"] .pp-ordered-list li::before {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
+}
+
 /* Callout / Notice Boxes */
 .pp-callout {
   margin-top: 14px;
@@ -465,10 +511,25 @@ html[data-scheme="dark"] .pp-list li {
   border: 1px solid #bfdbfe;
   color: #0f172a;
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 500;
+  line-height: 1.6;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
+}
+
+.pp-callout svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: #2563eb;
+}
+
+.pp-callout strong {
+  font-weight: 750;
+}
+
+html[data-scheme="dark"] .pp-callout svg {
+  color: #60a5fa;
 }
 
 html[data-scheme="dark"] .pp-callout {
@@ -481,6 +542,10 @@ html[data-scheme="dark"] .pp-callout {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  margin-top: 14px;
+}
+
+.pp-meta-row + p {
   margin-top: 14px;
 }
 
