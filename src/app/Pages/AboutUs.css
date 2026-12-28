@@ -60,12 +60,31 @@
   padding-left: 22px;
   margin: 10px 0 18px 0;
   color: #475569;
+  list-style-type: disc;
+}
+
+ol.simple-bullet-list {
+  list-style-type: decimal;
 }
 
 .simple-bullet-list li {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.65;
+}
+
+.simple-bullet-list li strong {
+  color: #0f172a;
+}
+
+.simple-section a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.simple-section a:hover {
+  text-decoration: underline;
 }
 
 .simple-subhead {
