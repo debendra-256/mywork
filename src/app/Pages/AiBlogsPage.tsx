@@ -11,6 +11,7 @@ import {
   promptLabels,
   type Prompt,
 } from '../../domain/prompt'
+import { ImgMojoLoadingScreen, useTimedLoadingOverlay } from '../ImgMojoLoadingScreen'
 import './AiBlogsPage.css'
 
 interface AiBlogsPageProps {
@@ -132,8 +133,19 @@ export default function AiBlogsPage({
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const aiBlogsLoader = useTimedLoadingOverlay('ai-blogs', blogStatus === 'loading', 2000)
+
   return (
     <div className="detail-shell aiblogs-shell">
+      {aiBlogsLoader.visible && (
+        <ImgMojoLoadingScreen
+          message="Loading AI blogs..."
+          subtitle="Fetching the latest AI articles and guides from ImgMojo."
+          variant="overlay"
+          progress={aiBlogsLoader.progress}
+          exiting={aiBlogsLoader.exiting}
+        />
+      )}
       <SeoHead pageKey="ai-blogs" />
       {header}
 
@@ -210,14 +222,12 @@ export default function AiBlogsPage({
           )}
         </section>
 
-        {blogStatus === 'loading' && blogPosts.length === 0 ? (
-          <section className="aiblogs-state-card" aria-busy="true">
-            <div className="aiblogs-state-icon">
-              <FileText size={24} />
-            </div>
-            <h2>Loading AI Blogs…</h2>
-            <p>Fetching the latest articles and guides from ImgMojo.</p>
-          </section>
+        {blogStatus === 'loading' && blogPosts.length === 0 && !aiBlogsLoader.visible ? (
+          <ImgMojoLoadingScreen
+            message="Loading AI blogs..."
+            subtitle="Fetching the latest AI articles and guides from ImgMojo."
+            variant="embedded"
+          />
         ) : filteredPosts.length === 0 ? (
           <section className="aiblogs-state-card">
             <div className="aiblogs-state-icon">

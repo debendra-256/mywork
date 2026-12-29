@@ -25,6 +25,7 @@ import {
   promptTags,
   type Prompt,
 } from '../../domain/prompt'
+import { ImgMojoLoadingScreen, useTimedLoadingOverlay } from '../ImgMojoLoadingScreen'
 import './TrendingBlogsPage.css'
 
 interface TrendingBlogsPageProps {
@@ -302,8 +303,19 @@ export default function TrendingBlogsPage({
       : 'Trending Blogs'
   const seoTitle = `${seoHeading} | ${BRAND_SEO_TITLE}`
 
+  const blogsLoader = useTimedLoadingOverlay('trending-blogs', blogStatus === 'loading', 2000)
+
   return (
     <div className="detail-shell globalsearch-shell trending-blogs-shell">
+      {blogsLoader.visible && (
+        <ImgMojoLoadingScreen
+          message="Loading trending blogs..."
+          subtitle="Fetching the latest articles, guides, and stories from ImgMojo."
+          variant="overlay"
+          progress={blogsLoader.progress}
+          exiting={blogsLoader.exiting}
+        />
+      )}
       <SeoHead
         pageKey="trending-blogs"
         title={seoTitle}
@@ -501,14 +513,12 @@ export default function TrendingBlogsPage({
               </span>
             </div>
 
-            {blogStatus === 'loading' && blogPosts.length === 0 ? (
-              <div className="trending-blogs-state-card" aria-busy="true">
-                <div className="trending-blogs-state-icon">
-                  <Flame size={24} />
-                </div>
-                <h2>Loading Trending Blogs…</h2>
-                <p>Fetching articles tagged with #Blogs, #TechnicalBlogs, #AIBlogs, and more.</p>
-              </div>
+            {blogStatus === 'loading' && blogPosts.length === 0 && !blogsLoader.visible ? (
+              <ImgMojoLoadingScreen
+                message="Loading trending blogs..."
+                subtitle="Fetching the latest articles, guides, and stories from ImgMojo."
+                variant="embedded"
+              />
             ) : filteredPosts.length === 0 ? (
               <div className="trending-blogs-state-card">
                 <div className="trending-blogs-state-icon">

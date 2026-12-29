@@ -1,0 +1,478 @@
+/* ImgMojo Branded Loading Progress Screen */
+
+.im-loader {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background-color: #f6f8ff;
+  background-image:
+    radial-gradient(ellipse 56% 62% at 50% 46%, rgba(235, 224, 255, 0.78) 0%, rgba(247, 245, 255, 0.95) 55%, #f6f8ff 100%);
+  color: #2e1065;
+  padding: 40px 24px;
+  isolation: isolate;
+}
+
+.im-loader.is-fullscreen {
+  min-height: 100vh;
+}
+
+.im-loader.is-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  min-height: 100dvh;
+  opacity: 1;
+  pointer-events: all;
+  user-select: none;
+  touch-action: none;
+  cursor: wait;
+  overscroll-behavior: contain;
+  transition: opacity 0.24s ease-out;
+  animation: im-loader-fade-in 0.16s ease-out;
+}
+
+.im-loader.is-overlay.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+  cursor: default;
+}
+
+.im-loader.is-embedded {
+  min-height: 480px;
+  border-radius: 22px;
+  border: 1px solid var(--line, #e6e0f5);
+  box-shadow: var(--shadow, 0 16px 40px rgba(76, 29, 149, 0.1));
+}
+
+html[data-scheme='dark'] .im-loader {
+  background-color: #090714;
+  background-image:
+    radial-gradient(ellipse 56% 62% at 50% 46%, rgba(88, 28, 135, 0.48) 0%, rgba(19, 16, 34, 0.97) 62%, #090714 100%);
+  color: #f4eeff;
+}
+
+/* ---------- Ambient Decorative Corner Waves & Dots ---------- */
+.im-loader-wave {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
+}
+
+.im-loader-wave-tl {
+  top: 0;
+  left: 0;
+  width: clamp(220px, 30vw, 420px);
+  height: auto;
+}
+
+.im-loader-wave-bl {
+  bottom: 0;
+  left: 0;
+  width: clamp(260px, 38vw, 520px);
+  height: auto;
+}
+
+.im-loader-wave-br {
+  bottom: 0;
+  right: 0;
+  width: clamp(260px, 38vw, 540px);
+  height: auto;
+}
+
+.im-loader-dots {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  z-index: 0;
+  width: 66px;
+  height: 78px;
+  opacity: 0.55;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(167, 139, 250, 0.7) 2.2px, transparent 2.5px);
+  background-size: 16px 16px;
+}
+
+/* Soft center spotlight halo */
+.im-loader-halo {
+  position: absolute;
+  width: min(640px, 90vw);
+  height: min(640px, 90vw);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(237, 233, 254, 0.45) 56%, transparent 74%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+html[data-scheme='dark'] .im-loader-halo {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(124, 58, 237, 0.08) 56%, transparent 74%);
+}
+
+/* ---------- Inner Stage ---------- */
+.im-loader-stage {
+  position: relative;
+  z-index: 2;
+  width: min(1040px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px 0;
+}
+
+/* ---------- Floating Polaroid Preview Cards ---------- */
+.im-loader-card {
+  position: absolute;
+  padding: 6px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 18px 38px rgba(46, 16, 101, 0.16), 0 4px 12px rgba(46, 16, 101, 0.08);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+html[data-scheme='dark'] .im-loader-card {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
+}
+
+.im-loader-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  object-fit: cover;
+}
+
+.im-loader-card-1 {
+  left: 2%;
+  top: 4%;
+  width: 122px;
+  height: 142px;
+  --rot: -10deg;
+  transform: rotate(var(--rot));
+  animation: im-float-card 5.2s ease-in-out infinite;
+}
+
+.im-loader-card-2 {
+  left: 0;
+  bottom: 4%;
+  width: 132px;
+  height: 120px;
+  --rot: -12deg;
+  transform: rotate(var(--rot));
+  animation: im-float-card 5.8s ease-in-out 0.7s infinite;
+}
+
+.im-loader-card-3 {
+  right: 2%;
+  top: 3%;
+  width: 122px;
+  height: 142px;
+  --rot: 10deg;
+  transform: rotate(var(--rot));
+  animation: im-float-card 5.4s ease-in-out 0.4s infinite;
+}
+
+.im-loader-card-4 {
+  right: 0;
+  bottom: 3%;
+  width: 130px;
+  height: 122px;
+  --rot: 9deg;
+  transform: rotate(var(--rot));
+  animation: im-float-card 6s ease-in-out 1.1s infinite;
+}
+
+/* ---------- Center Brand Logo + Sparkles ---------- */
+.im-loader-logo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  z-index: 2;
+}
+
+.im-loader-logo {
+  width: clamp(230px, 38vw, 430px);
+  height: auto;
+  display: block;
+  filter:
+    drop-shadow(0 0 0 #ffffff)
+    drop-shadow(0 8px 22px rgba(91, 33, 182, 0.16));
+  animation: im-logo-bob 3.6s ease-in-out infinite;
+}
+
+html[data-scheme='dark'] .im-loader-logo {
+  filter: drop-shadow(0 10px 28px rgba(168, 85, 247, 0.35));
+}
+
+/* Twinkling 4-point decorative stars around logo */
+.im-loader-star {
+  position: absolute;
+  pointer-events: none;
+  animation: im-twinkle 2.4s ease-in-out infinite;
+}
+
+.im-loader-star-1 {
+  left: -18px;
+  top: 14px;
+  color: #facc15;
+  animation-delay: 0s;
+}
+
+.im-loader-star-2 {
+  left: 42%;
+  top: -16px;
+  color: #a855f7;
+  animation-delay: 0.7s;
+}
+
+.im-loader-star-3 {
+  right: -12px;
+  top: 10px;
+  color: #f97316;
+  animation-delay: 1.2s;
+}
+
+/* ---------- Loading Heading ---------- */
+.im-loader-title-row {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.im-loader-title {
+  margin: 0;
+  font-size: clamp(20px, 2.5vw, 31px);
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  color: #2e1065;
+  line-height: 1.2;
+}
+
+html[data-scheme='dark'] .im-loader-title {
+  color: #f5f3ff;
+}
+
+.im-loader-sparkle {
+  color: #f59e0b;
+  flex-shrink: 0;
+  animation: im-twinkle 2.1s ease-in-out infinite;
+}
+
+.im-loader-sparkle:last-child {
+  animation-delay: 0.85s;
+}
+
+.im-loader-sub {
+  margin: -10px 0 0;
+  font-size: 13px;
+  font-weight: 550;
+  color: #6b5b8c;
+  text-align: center;
+  max-width: 460px;
+}
+
+html[data-scheme='dark'] .im-loader-sub {
+  color: #b6a9d8;
+}
+
+/* ---------- Animated Gradient Pill Progress Bar ---------- */
+.im-loader-bar-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(560px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.im-loader-track {
+  position: relative;
+  width: 100%;
+  height: 46px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow:
+    0 12px 32px rgba(139, 92, 246, 0.22),
+    0 4px 12px rgba(236, 72, 153, 0.14),
+    inset 0 1px 2px rgba(15, 23, 42, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+}
+
+html[data-scheme='dark'] .im-loader-track {
+  background: rgba(30, 22, 54, 0.92);
+  border-color: rgba(167, 139, 250, 0.32);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(168, 85, 247, 0.28);
+}
+
+.im-loader-track-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ede9fe 0%, #e0e7ff 100%);
+  overflow: hidden;
+}
+
+html[data-scheme='dark'] .im-loader-track-inner {
+  background: rgba(15, 11, 28, 0.85);
+}
+
+.im-loader-fill {
+  position: relative;
+  height: 100%;
+  min-width: 72px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2541f5 0%, #7c3aed 28%, #e11d98 62%, #f97316 86%, #ffb300 100%);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 16px;
+  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  box-shadow: 0 2px 14px rgba(225, 29, 152, 0.35);
+}
+
+/* Animated diagonal candy stripes inside progress fill */
+.im-loader-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -52deg,
+    rgba(255, 255, 255, 0.16) 0px,
+    rgba(255, 255, 255, 0.16) 14px,
+    transparent 14px,
+    transparent 30px
+  );
+  background-size: 46px 46px;
+  animation: im-stripes-move 1.15s linear infinite;
+  pointer-events: none;
+}
+
+/* Glossy highlight on upper half */
+.im-loader-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 52% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.im-loader-pct {
+  position: relative;
+  z-index: 2;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.26);
+  font-variant-numeric: tabular-nums;
+}
+
+.im-loader-reflection {
+  width: 82%;
+  height: 14px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.18) 0%, rgba(236, 72, 153, 0.1) 45%, transparent 72%);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+/* ---------- Animations ---------- */
+@keyframes im-loader-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes im-logo-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes im-float-card {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--rot));
+  }
+  50% {
+    transform: translateY(-9px) rotate(var(--rot));
+  }
+}
+
+@keyframes im-stripes-move {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 46px 0;
+  }
+}
+
+@keyframes im-twinkle {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .im-loader-card-1,
+  .im-loader-card-3 {
+    width: 94px;
+    height: 112px;
+  }
+
+  .im-loader-card-2,
+  .im-loader-card-4 {
+    width: 102px;
+    height: 94px;
+  }
+}
+
+@media (max-width: 720px) {
+  .im-loader-card {
+    display: none;
+  }
+
+  .im-loader-track {
+    height: 40px;
+  }
+
+  .im-loader-pct {
+    font-size: 14px;
+  }
+
+  .im-loader.is-embedded {
+    min-height: 380px;
+  }
+}

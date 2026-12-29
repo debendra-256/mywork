@@ -68,6 +68,7 @@ import { FormattedPromptBox } from './FormattedPromptBox'
 import { BloggerCommonText } from './BloggerCommonText'
 import { BloggerArticleSection } from './BloggerArticleSection'
 import { PromptLibraryHeroBanner, PromptLibraryStudioView } from './WorldTourPromptView'
+import { ImgMojoLoadingScreen, useTimedLoadingOverlay } from './ImgMojoLoadingScreen'
 import { isWorldTourPromptSlug } from '../data/landmark-icons'
 import {
   applyPromptCustomizations,
@@ -2052,14 +2053,14 @@ function HomePage({ prompts, blogStatus, menuSections = defaultSideMenus, adminL
             </span>
           </div>
         </div>
-        {shown.length ? <><div className="prompt-grid">{pageItems.map((prompt, index) => <PromptCard key={prompt.id} prompt={prompt} index={(currentPage - 1) * libraryPageSize + index} saved={savedIds.includes(prompt.id)} engagement={engagementFor(counts, prompt.id)} onToggleSave={() => toggleSave(prompt.id)} onCopy={() => record(prompt.id, 'copy')} onHashtag={showHashtag} />)}</div>{totalPages > 1 && <nav className="library-pagination" aria-label="Prompt pages"><button className="pagination-edge" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page"><ArrowLeft size={15} /> Prev</button><div className="pagination-pages">{pageNumbers(currentPage, totalPages).map((entry, index) => entry === 'gap' ? <span className="pagination-gap" key={`gap-${index}`}>…</span> : <button key={entry} className={`pagination-page ${entry === currentPage ? 'is-current' : ''}`} onClick={() => goToPage(entry)} aria-current={entry === currentPage ? 'page' : undefined}>{entry}</button>)}</div><span className="pagination-range">{String((currentPage - 1) * libraryPageSize + 1).padStart(2, '0')}–{String((currentPage - 1) * libraryPageSize + pageItems.length).padStart(2, '0')} of {String(shown.length).padStart(2, '0')}</span><button className="pagination-edge" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Next page">Next <ArrowRight size={15} /></button></nav>}</> : <div className="no-results"><span>✳</span><h3>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'No published posts yet' : 'No prompts here yet'}</h3><p>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'Your Blogger connection is working. Publish a post on the blog and it will appear here.' : 'Try another category or search term.'}</p>{!(blogStatus === 'connected' && deduplicatedPrompts.length === 0) && <button onClick={() => { setActive('All'); setQuery('') }}>Show all prompts <ArrowRight size={15} /></button>}</div>}
+        {shown.length ? <><div className="prompt-grid">{pageItems.map((prompt, index) => <PromptCard key={prompt.id} prompt={prompt} index={(currentPage - 1) * libraryPageSize + index} saved={savedIds.includes(prompt.id)} engagement={engagementFor(counts, prompt.id)} onToggleSave={() => toggleSave(prompt.id)} onCopy={() => record(prompt.id, 'copy')} onHashtag={showHashtag} />)}</div>{totalPages > 1 && <nav className="library-pagination" aria-label="Prompt pages"><button className="pagination-edge" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page"><ArrowLeft size={15} /> Prev</button><div className="pagination-pages">{pageNumbers(currentPage, totalPages).map((entry, index) => entry === 'gap' ? <span className="pagination-gap" key={`gap-${index}`}>…</span> : <button key={entry} className={`pagination-page ${entry === currentPage ? 'is-current' : ''}`} onClick={() => goToPage(entry)} aria-current={entry === currentPage ? 'page' : undefined}>{entry}</button>)}</div><span className="pagination-range">{String((currentPage - 1) * libraryPageSize + 1).padStart(2, '0')}–{String((currentPage - 1) * libraryPageSize + pageItems.length).padStart(2, '0')} of {String(shown.length).padStart(2, '0')}</span><button className="pagination-edge" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Next page">Next <ArrowRight size={15} /></button></nav>}</> : blogStatus === 'loading' ? <ImgMojoLoadingScreen message="Loading your prompts..." variant="embedded" /> : <div className="no-results"><span>✳</span><h3>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'No published posts yet' : 'No prompts here yet'}</h3><p>{blogStatus === 'connected' && deduplicatedPrompts.length === 0 ? 'Your Blogger connection is working. Publish a post on the blog and it will appear here.' : 'Try another category or search term.'}</p>{!(blogStatus === 'connected' && deduplicatedPrompts.length === 0) && <button onClick={() => { setActive('All'); setQuery('') }}>Show all prompts <ArrowRight size={15} /></button>}</div>}
       </section>
       <AiModelsMarquee />
       <SiteFooter />
     </div></main></div></div>
 }
 
-function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[]; adminLoggedIn?: boolean }) {
+function GlobalSearchPage({ prompts, blogStatus = 'idle', adminLoggedIn = false }: { prompts: Prompt[]; blogStatus?: 'idle' | 'loading' | 'connected' | 'error'; adminLoggedIn?: boolean }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '')
@@ -2247,8 +2248,23 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
 
   const searchSeoTitle = `${searchSeoHeading} | ${BRAND_SEO_TITLE}`
 
+  const galleryLoader = useTimedLoadingOverlay(
+    `globalsearch:${location.pathname}:${cleanFilter}`,
+    blogStatus === 'loading',
+    2000
+  )
+
   return (
     <div className="detail-shell globalsearch-shell">
+      {galleryLoader.visible && (
+        <ImgMojoLoadingScreen
+          message="Loading Global Search..."
+          subtitle="Preparing prompts, templates, and gallery images for you."
+          variant="overlay"
+          progress={galleryLoader.progress}
+          exiting={galleryLoader.exiting}
+        />
+      )}
       <SeoHead
         pageKey="search"
         title={searchSeoTitle}
@@ -2445,7 +2461,13 @@ function GlobalSearchPage({ prompts, adminLoggedIn = false }: { prompts: Prompt[
             <ArrowLeft size={20} />
           </button>
 
-          {filteredPrompts.length > 0 ? (
+          {blogStatus === 'loading' && !galleryLoader.visible ? (
+            <ImgMojoLoadingScreen
+              message="Loading Global Search..."
+              subtitle="Fetching prompts, templates, and gallery images from ImgMojo."
+              variant="embedded"
+            />
+          ) : filteredPrompts.length > 0 ? (
             <div className="globalsearch-masonry">
               {filteredPrompts.map((prompt) => (
                 <Link
@@ -4316,13 +4338,19 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
     ? (appConfig.siteUrl || 'https://www.imgmojo.com')
     : window.location.origin
 
+  const promptLoader = useTimedLoadingOverlay(
+    `prompt:${slug || prompt?.slug || ''}`,
+    !prompt && blogStatus === 'loading',
+    2000
+  )
+
   if (!prompt) {
     const loadingCanonical = slug
       ? `${shareOrigin.replace(/\/+$/, '')}/prompt/${encodeURIComponent(slug)}`
       : undefined
     if (blogStatus === 'loading') {
       return (
-        <main className="not-found">
+        <>
           {promptSeoOverride && (
             <SeoHead
               title={promptSeoOverride.title}
@@ -4335,10 +4363,14 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
               twitterDescription={promptSeoOverride.description}
             />
           )}
-          <Sparkles size={25} />
-          <h1>{promptSeoOverride?.h1 || 'Loading prompt…'}</h1>
-          <p>Fetching the exact prompt details for you.</p>
-        </main>
+          <ImgMojoLoadingScreen
+            message="Loading your prompt..."
+            subtitle="Fetching the exact template & customization options for you."
+            variant="fullscreen"
+            progress={promptLoader.progress}
+            exiting={promptLoader.exiting}
+          />
+        </>
       )
     }
     return (
@@ -4442,6 +4474,15 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
 
     return (
       <div className="detail-shell">
+        {promptLoader.visible && (
+          <ImgMojoLoadingScreen
+            message="Loading article..."
+            subtitle="Preparing your blog post on ImgMojo."
+            variant="overlay"
+            progress={promptLoader.progress}
+            exiting={promptLoader.exiting}
+          />
+        )}
         <SeoHead
           title={fullSeoTitle}
           description={seoDescription}
@@ -4481,6 +4522,15 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
 
   return (
     <div className="detail-shell">
+      {promptLoader.visible && (
+        <ImgMojoLoadingScreen
+          message="Loading your prompt..."
+          subtitle="Preparing your interactive prompt template."
+          variant="overlay"
+          progress={promptLoader.progress}
+          exiting={promptLoader.exiting}
+        />
+      )}
       <SeoHead
         title={fullSeoTitle}
         description={seoDescription}
@@ -6839,6 +6889,6 @@ export default function App() {
   const screenRecorderPage = pages.find((tool) => tool.id === 'screen-recorder')
   const certificateGeneratorEnabled = pages.some((tool) => tool.id === 'certificate-generator')
   const resumeBuilderEnabled = pages.some((tool) => tool.id === 'resume-builder')
-  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/prompts" element={<SeoHubRoute kind="prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/ai-prompts" element={<Navigate to="/prompts" replace />} /><Route path="/dynamic-prompts" element={<SeoHubRoute kind="dynamic-prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/dynamic-prompt" element={<Navigate to="/dynamic-prompts" replace />} /><Route path="/political-templates" element={<SeoHubRoute kind="political-templates" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/events" element={<EventsPosterPage menuSections={menuSections} prompts={prompts} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blogs" element={<AiBlogsPage prompts={prompts} blogStatus={blogStatus} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blog" element={<Navigate to="/ai-blogs" replace />} /><Route path="/trending-blogs" element={<TrendingBlogsPage prompts={prompts} blogStatus={blogStatus} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/TrendingBlogs" element={<Navigate to="/trending-blogs" replace />} /><Route path="/trending-blog" element={<Navigate to="/trending-blogs" replace />} /><Route path="/all-tools" element={<AllToolsPage header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/AllTools" element={<Navigate to="/all-tools" replace />} /><Route path="/tools" element={<Navigate to="/all-tools" replace />} /><Route path="/generate-poster-for-events" element={<Navigate to="/events" replace />} /><Route path="/free-political-templates" element={<Navigate to="/political-templates" replace />} /><Route path="/create-political-templates-free" element={<Navigate to="/political-templates" replace />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}{resumeBuilderEnabled && <Route path="/resume" element={<Navigate to="/resume-builder" replace />} />}<Route path="/blur-video/editor" element={<Navigate to="/blur-video" replace />} /><Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/support" element={<div className="detail-shell"><SeoHead pageKey="support" /><Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} /><SupportMe /><SiteFooter /></div>} /><Route path="/support-me" element={<Navigate to="/support" replace />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /><TeleprompterRouteSync /></PromptsContext.Provider>
+  return <PromptsContext.Provider value={prompts}><Routes><Route path="/" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /><Route path="/prompts" element={<SeoHubRoute kind="prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/ai-prompts" element={<Navigate to="/prompts" replace />} /><Route path="/dynamic-prompts" element={<SeoHubRoute kind="dynamic-prompts" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/dynamic-prompt" element={<Navigate to="/dynamic-prompts" replace />} /><Route path="/political-templates" element={<SeoHubRoute kind="political-templates" prompts={prompts} adminLoggedIn={adminAuthenticated} />} /><Route path="/events" element={<EventsPosterPage menuSections={menuSections} prompts={prompts} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blogs" element={<AiBlogsPage prompts={prompts} blogStatus={blogStatus} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/ai-blog" element={<Navigate to="/ai-blogs" replace />} /><Route path="/trending-blogs" element={<TrendingBlogsPage prompts={prompts} blogStatus={blogStatus} header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/TrendingBlogs" element={<Navigate to="/trending-blogs" replace />} /><Route path="/trending-blog" element={<Navigate to="/trending-blogs" replace />} /><Route path="/all-tools" element={<AllToolsPage header={<Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} />} footer={<SiteFooter />} />} /><Route path="/AllTools" element={<Navigate to="/all-tools" replace />} /><Route path="/tools" element={<Navigate to="/all-tools" replace />} /><Route path="/generate-poster-for-events" element={<Navigate to="/events" replace />} /><Route path="/free-political-templates" element={<Navigate to="/political-templates" replace />} /><Route path="/create-political-templates-free" element={<Navigate to="/political-templates" replace />} /><Route path="/Globalsearch" element={<GlobalSearchPage prompts={prompts} blogStatus={blogStatus} adminLoggedIn={adminAuthenticated} />} /><Route path="/globalsearch" element={<GlobalSearchPage prompts={prompts} blogStatus={blogStatus} adminLoggedIn={adminAuthenticated} />} /><Route path="/store" element={<StorePage />} />{pages.map((tool) => <Route key={tool.id} path={tool.path} element={<ToolPage tool={tool} prompts={prompts} />} />)}{screenRecorderPage && <Route path="/screen-recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{screenRecorderPage && <Route path="/recorder" element={<ToolPage tool={screenRecorderPage} prompts={prompts} />} />}{certificateGeneratorEnabled && <Route path="/certificate" element={<Navigate to="/certificate-generator" replace />} />}{resumeBuilderEnabled && <Route path="/resume" element={<Navigate to="/resume-builder" replace />} />}<Route path="/blur-video/editor" element={<Navigate to="/blur-video" replace />} /><Route path="/checkout/:productId" element={<CheckoutPage />} /><Route path="/prompt/:slug" element={<PromptPage prompts={prompts} blogStatus={blogStatus} />} /><Route path="/account" element={<AccountPage />} /><Route path="/login" element={<LoginPage onAdminLogin={() => { setAdminAuthenticated(true); setAdminAuthReady(true) }} />} /><Route path="/admin/upload-pdf" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/admin/*" element={<AdminGate authReady={adminAuthReady} allowed={adminAllowed} bloggerConnected={bloggerConnected} onConnectBlogger={handleConnectBlogger} onDisconnectBlogger={handleDisconnectBlogger} bloggerConnecting={bloggerConnecting} bloggerError={bloggerError} prompts={prompts} blogStatus={blogStatus} onPublish={publishToBlogger} onLogout={logout} menuSections={menuSections} onChangeMenus={setMenuSections} />} /><Route path="/about" element={<InfoRoute kind="about" />} /><Route path="/privacy" element={<InfoRoute kind="privacy" />} /><Route path="/privacy-policy" element={<InfoRoute kind="privacy" />} /><Route path="/disclaimer" element={<InfoRoute kind="disclaimer" />} /><Route path="/terms" element={<InfoRoute kind="terms" />} /><Route path="/terms-conditions" element={<InfoRoute kind="terms" />} /><Route path="/contact" element={<InfoRoute kind="contact" />} /><Route path="/support" element={<div className="detail-shell"><SeoHead pageKey="support" /><Header onMenu={() => {}} adminLoggedIn={adminAuthenticated} prompts={prompts} /><SupportMe /><SiteFooter /></div>} /><Route path="/support-me" element={<Navigate to="/support" replace />} /><Route path="/report-bug" element={<InfoRoute kind="report-bug" />} /><Route path="/feature-request" element={<InfoRoute kind="feature-request" />} /><Route path="*" element={<HomePage prompts={prompts} blogStatus={blogStatus} menuSections={menuSections} adminLoggedIn={adminAuthenticated} />} /></Routes><SocialFollowPopup /><TeleprompterRouteSync /></PromptsContext.Provider>
 }
 

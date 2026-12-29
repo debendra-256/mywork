@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import type { ToolDefinition } from '../config/ToolsConfig'
+import { ImgMojoLoadingScreen } from '../app/ImgMojoLoadingScreen'
 import { loadEditorFonts } from './shared/editorFonts'
 
 const componentCache = new Map<string, LazyExoticComponent<ComponentType<any>>>()
@@ -15,10 +16,7 @@ function toolComponent(tool: ToolDefinition): LazyExoticComponent<ComponentType<
 }
 
 function ToolLoading({ label }: { label: string }) {
-  return <div className="tool-loading" role="status" aria-live="polite">
-    <span className="tool-loading-dot" aria-hidden="true" />
-    <p>{label}</p>
-  </div>
+  return <ImgMojoLoadingScreen message={label} variant="embedded" />
 }
 
 /** Waits for the shared editor font stylesheet so canvas text paints in the picked family. */
