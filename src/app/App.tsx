@@ -67,6 +67,8 @@ import { MultiPromptBlogView } from './MultiPromptBlogView'
 import { FormattedPromptBox } from './FormattedPromptBox'
 import { BloggerCommonText } from './BloggerCommonText'
 import { BloggerArticleSection } from './BloggerArticleSection'
+import { PromptLibraryHeroBanner, PromptLibraryStudioView } from './WorldTourPromptView'
+import { isWorldTourPromptSlug } from '../data/landmark-icons'
 import {
   applyPromptCustomizations,
   parsePromptPlaceholders,
@@ -4504,14 +4506,25 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
         }}
       />
       <Header onMenu={() => navigate('/')} />
-      <main className="prompt-detail">
-        <div className="detail-top-header">
-          <button className="detail-back" onClick={() => navigate(-1)}>
-            <ArrowLeft size={16} /> Back to prompts
-          </button>
-          <h1 className="detail-page-title">{pageHeading}</h1>
-        </div>
-        {prompt.sections && prompt.sections.length >= 2 ? (
+      {(() => {
+        const isPromptLibraryPage = hasPromptLibraryHashtag(prompt) || isWorldTourPromptSlug(prompt.slug)
+        const hasMultiSections = Boolean(prompt.sections && prompt.sections.length >= 2)
+        return (
+      <main className={`prompt-detail ${isPromptLibraryPage ? 'prompt-detail-world-tour' : ''}`}>
+        {!isPromptLibraryPage && (
+          <div className="detail-top-header">
+            <button className="detail-back" onClick={() => navigate(-1)}>
+              <ArrowLeft size={16} /> Back to prompts
+            </button>
+            <h1 className="detail-page-title">{pageHeading}</h1>
+          </div>
+        )}
+        {hasMultiSections && isPromptLibraryPage && (
+          <div style={{ marginBottom: 16 }}>
+            <PromptLibraryHeroBanner prompt={prompt} onBack={() => navigate(-1)} />
+          </div>
+        )}
+        {hasMultiSections && prompt.sections ? (
           <MultiPromptBlogView
             prompt={prompt}
             sections={prompt.sections}
@@ -4532,6 +4545,44 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
               navigate(sectionId ? `/prompt/${prompt.slug}#${sectionId}` : `/prompt/${prompt.slug}`)
             }
             onRecord={(action) => record(prompt.id, action)}
+          />
+        ) : isPromptLibraryPage ? (
+          <PromptLibraryStudioView
+            prompt={prompt}
+            posterSizes={POSTER_SIZES}
+            selectedPosterSize={selectedPosterSize}
+            onPosterSizeChange={setSelectedPosterSize}
+            placeholders={placeholders}
+            customValues={customValues}
+            onValueChange={handleValueChange}
+            isCustomized={isCustomized}
+            onResetDefaults={handleResetDefaults}
+            effectivePrompt={effectivePrompt}
+            copiedCustom={copiedCustom}
+            onCustomizeAndCopy={handleCustomizeAndCopy}
+            onOpenFullscreenEditor={() => setFullscreenEditorOpen(true)}
+            onDownload={handleDownload}
+            downloading={downloading}
+            downloadSuccess={downloadSuccess}
+            onShare={handleShare}
+            shareMenuOpen={shareMenuOpen}
+            shareText={shareText}
+            pageUrl={pageUrl}
+            shareMessage={shareMessage}
+            onCopyForAiTool={copyForAiTool}
+            onCopyLink={async () => {
+              try {
+                await navigator.clipboard.writeText(pageUrl)
+                setShareMessage('Link copied to clipboard!')
+                window.setTimeout(() => setShareMessage(''), 3000)
+              } catch {
+                setShareMessage('Could not copy link.')
+              }
+            }}
+            onRecordShare={() => record(prompt.id, 'share')}
+            onBack={() => navigate(-1)}
+            customizerRef={customizerRef}
+            firstInputRef={firstInputRef}
           />
         ) : (
         <>
@@ -5241,6 +5292,8 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
           </section>
         )}
       </main>
+        )
+      })()}
 
       {showCustomModal && (
         <div
@@ -5354,19 +5407,21 @@ function PromptPage({ prompts, blogStatus = 'idle' }: { prompts: Prompt[]; blogS
                 </div>
               )}
 
-              {/* Final Prompt Preview */}
-              <div className="prompt-modal-preview-box">
-                <div className="prompt-modal-preview-head">
-                  <div className="prompt-modal-preview-label">
-                    <Copy size={12} />
-                    <span>Prompt to be copied</span>
+              {/* Final Prompt Preview (hidden on Prompt Library pages) */}
+              {!(hasPromptLibraryHashtag(prompt) || isWorldTourPromptSlug(prompt.slug)) && (
+                <div className="prompt-modal-preview-box">
+                  <div className="prompt-modal-preview-head">
+                    <div className="prompt-modal-preview-label">
+                      <Copy size={12} />
+                      <span>Prompt to be copied</span>
+                    </div>
+                    <span className="prompt-modal-preview-chars">
+                      {effectivePrompt.length} characters
+                    </span>
                   </div>
-                  <span className="prompt-modal-preview-chars">
-                    {effectivePrompt.length} characters
-                  </span>
+                  <pre className="prompt-modal-prompt-content">{effectivePrompt}</pre>
                 </div>
-                <pre className="prompt-modal-prompt-content">{effectivePrompt}</pre>
-              </div>
+              )}
             </div>
 
             {/* Modal Action Footer */}

@@ -980,8 +980,8 @@ function PromptSectionCard({
             </div>
           </div>
 
-          {/* DECORATED LIVE PROMPT BOX */}
-          {section.promptText && (
+          {/* DECORATED LIVE PROMPT BOX (hidden on Prompt Library pages) */}
+          {section.promptText && !isPromptLibrary && (
             <div className="mpb-prompt-shell">
               <FormattedPromptBox
                 className="is-embedded"

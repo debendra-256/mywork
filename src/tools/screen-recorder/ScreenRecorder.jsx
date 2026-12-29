@@ -26,9 +26,6 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { appConfig } from '../../config/app.config'
-import { useCustomer } from '../../data/customer-auth'
-import { WATERMARK_BENEFIT } from '../../domain/store'
 import {
   TeleprompterSettingsPanel,
   getTeleprompterState,
@@ -68,43 +65,6 @@ function videoReady(video) {
     video.addEventListener('canplay', check)
     check()
   })
-}
-
-function createWatermarkStamps(width, height, text) {
-  const bar = Math.max(30, Math.round(height / 16))
-  const pad = Math.max(12, Math.round(height / 34))
-  const fontSize = Math.max(14, Math.round(height / 24))
-  const font = `700 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`
-
-  const buildPill = (label, y) => {
-    const stamp = document.createElement('canvas')
-    const measureCtx = stamp.getContext('2d')
-    if (!measureCtx) return null
-    measureCtx.font = font
-    const labelWidth = measureCtx.measureText(label).width
-    const pillW = Math.ceil(labelWidth + bar * 1.5)
-    const pillH = Math.ceil(bar)
-    stamp.width = pillW
-    stamp.height = pillH
-    const ctx = stamp.getContext('2d')
-    if (!ctx) return null
-    ctx.font = font
-    ctx.textBaseline = 'middle'
-    ctx.globalAlpha = 0.4
-    ctx.fillStyle = '#0b0f0d'
-    ctx.beginPath()
-    ctx.roundRect(0, 0, pillW, pillH, bar * 0.45)
-    ctx.fill()
-    ctx.globalAlpha = 0.92
-    ctx.fillStyle = '#ffffff'
-    ctx.fillText(label, (pillW - labelWidth) / 2, pillH / 2)
-    return { canvas: stamp, x: Math.round((width - pillW) / 2), y }
-  }
-
-  return [
-    buildPill(text, pad),
-    buildPill(`${text} · free version`, height - pad - bar),
-  ].filter(Boolean)
 }
 
 let audioCtx = null
@@ -261,31 +221,12 @@ export function ScreenRecorder() {
   const [seconds, setSeconds] = useState(0)
   const [error, setError] = useState('')
   const [previewStream, setPreviewStream] = useState(null)
-  const [watermarkText, setWatermarkText] = useState(appConfig.appName || 'ImgMojo')
-  const customer = useCustomer()
-  const watermarkFree = customer.benefits.includes(WATERMARK_BENEFIT)
   const recorderRef = useRef(null)
   const tracksRef = useRef([])
   const chunksRef = useRef([])
   const videoRef = useRef(null)
   const timerRef = useRef(null)
   const secondsRef = useRef(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch('/api/store/products', { signal: controller.signal })
-      .then(async (response) => await response.json())
-      .then((data) => {
-        const owner = (data.products ?? []).find((product) =>
-          product.features.some((feature) => feature.benefitKey === WATERMARK_BENEFIT)
-        )
-        if (owner?.watermarkText) setWatermarkText(owner.watermarkText)
-      })
-      .catch(() => {
-        /* the shipped product name is a fine fallback watermark */
-      })
-    return () => controller.abort()
-  }, [])
 
   useEffect(() => {
     const videoEl = videoRef.current
@@ -433,24 +374,21 @@ export function ScreenRecorder() {
       const displaySurface =
         surfaceSettings?.displaySurface ||
         (/^screen:/i.test(screenTrack?.label || '') ? 'monitor' : null)
-      if (camera || !watermarkFree) {
+      if (camera) {
         const displayVideo = document.createElement('video')
         const cameraVideo = document.createElement('video')
         displayVideo.muted = true
         cameraVideo.muted = true
         displayVideo.srcObject = screen
-        if (camera) cameraVideo.srcObject = camera
-        await Promise.all([displayVideo.play(), camera ? cameraVideo.play() : Promise.resolve()])
-        await Promise.all([videoReady(displayVideo), ...(camera ? [videoReady(cameraVideo)] : [])])
+        cameraVideo.srcObject = camera
+        await Promise.all([displayVideo.play(), cameraVideo.play()])
+        await Promise.all([videoReady(displayVideo), videoReady(cameraVideo)])
         const canvas = document.createElement('canvas')
         canvas.width = displayVideo.videoWidth || 1280
         canvas.height = displayVideo.videoHeight || 720
         const context = canvas.getContext('2d', { alpha: false })
         if (!context || !canvas.captureStream)
           throw new Error('This browser cannot composite the recording. Try another browser.')
-        const watermarkStamps = !watermarkFree
-          ? createWatermarkStamps(canvas.width, canvas.height, watermarkText)
-          : []
         const paint = () => {
           const now = performance.now()
           if (now - lastPaint < 16) return
@@ -516,10 +454,6 @@ export function ScreenRecorder() {
               context.stroke()
               context.restore()
             }
-            for (let i = 0; i < watermarkStamps.length; i += 1) {
-              const stamp = watermarkStamps[i]
-              context.drawImage(stamp.canvas, stamp.x, stamp.y)
-            }
           } catch {
             /* an interrupted or resized capture surface should cost a frame, not the whole recording */
           }
@@ -543,10 +477,6 @@ export function ScreenRecorder() {
           displayVideo.srcObject = null
           cameraVideo.pause()
           cameraVideo.srcObject = null
-          for (let i = 0; i < watermarkStamps.length; i += 1) {
-            watermarkStamps[i].canvas.width = 0
-            watermarkStamps[i].canvas.height = 0
-          }
           canvas.width = 0
           canvas.height = 0
         }
@@ -916,9 +846,9 @@ const RECORDER_FAQS = [
       'No. All video encoding, audio mixing, and frame composition occur 100% locally inside your device’s browser memory. Your screen recordings are never uploaded, stored, analyzed, or transmitted across the internet.',
   },
   {
-    question: 'How do I remove the watermark from my recordings?',
+    question: 'Does ImgMojo add a watermark to recorded videos?',
     answer:
-      'Free takes include a subtle identification mark. You can easily remove the watermark by unlocking a software license in the ImgMojo store or redeeming an access code in your account dashboard. Once unlocked, all takes export clean and unbranded.',
+      'No. All screen and webcam recordings export completely clean and watermark-free—no license, sign-up, or upgrade required.',
   },
   {
     question: 'Why does my browser ask for permission every time I record?',

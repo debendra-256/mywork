@@ -48,6 +48,7 @@ declare module 'lucide-react' {
   export const FolderArchive: LucideIcon
   export const FolderOpen: LucideIcon
   export const Gift: LucideIcon
+  export const Glasses: LucideIcon
   export const Globe: LucideIcon
   export const GripVertical: LucideIcon
   export const HardDriveDownload: LucideIcon
@@ -70,6 +71,7 @@ declare module 'lucide-react' {
   export const LockOpen: LucideIcon
   export const LogOut: LucideIcon
   export const Mail: LucideIcon
+  export const MapPin: LucideIcon
   export const Maximize2: LucideIcon
   export const Menu: LucideIcon
   export const MessageCircle: LucideIcon
@@ -86,6 +88,8 @@ declare module 'lucide-react' {
   export const PanelLeftOpen: LucideIcon
   export const Pause: LucideIcon
   export const PenLine: LucideIcon
+  export const PencilLine: LucideIcon
+  export const Plane: LucideIcon
   export const Play: LucideIcon
   export const Plus: LucideIcon
   export const Printer: LucideIcon
@@ -103,6 +107,7 @@ declare module 'lucide-react' {
   export const Send: LucideIcon
   export const Share2: LucideIcon
   export const ShieldCheck: LucideIcon
+  export const Shirt: LucideIcon
   export const Sliders: LucideIcon
   export const SlidersHorizontal: LucideIcon
   export const Smile: LucideIcon
