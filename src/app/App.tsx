@@ -173,7 +173,7 @@ const NAV_SECTIONS: { id: string; label: string; href?: string; toolId?: string;
       { toolId: 'mindcloud' },
     ],
   },
-  { id: 'prompt-library', label: 'PromptLibrary', href: '/Globalsearch?filter=PromptLibrary', isPromptLibrary: true },
+  { id: 'prompt-library', label: 'Prompt Library', href: '/Globalsearch?filter=PromptLibrary', isPromptLibrary: true },
   { id: 'ai-blogs', label: 'Blogs', href: '/ai-blogs' },
   { id: 'about', label: 'About Us', href: '/about' },
   { id: 'contact', label: 'Contact Us', href: '/contact' },
@@ -569,13 +569,22 @@ function TopMenu({
     const target = tool?.href ?? (item.href === '/login' && signedIn ? '/admin' : item.href)
     if (target) navigate(target)
   }
+  const isLinkActive = (sectionId: string, href?: string) => {
+    const path = location.pathname.toLowerCase()
+    if (sectionId === 'home') return path === '/'
+    if (sectionId === 'prompt-library') return path.startsWith('/globalsearch') || path.startsWith('/prompt-library')
+    if (sectionId === 'ai-blogs') return path.startsWith('/ai-blogs') || path.startsWith('/trending-blogs')
+    if (href) return path === href.toLowerCase()
+    return false
+  }
   return <div className="top-cats" ref={ref}>{NAV_SECTIONS.map((section) => {
     if (section.isPromptLibrary) {
       const isOpen = open === section.id
+      const isActive = isLinkActive(section.id, section.href)
       return <div className="top-cat" key={section.id}>
         <button
           type="button"
-          className={`top-cat-btn is-prompt-library ${isOpen ? 'is-open' : ''}`}
+          className={`top-cat-btn is-prompt-library ${isOpen ? 'is-open' : ''} ${isActive ? 'active' : ''}`}
           aria-expanded={isOpen}
           aria-haspopup="menu"
           onClick={(event) => toggleSection(section.id, event.currentTarget)}
@@ -639,7 +648,8 @@ function TopMenu({
     }
     if (!section.items) {
       if (section.toolId && !tools.has(section.toolId)) return null
-      return <Link key={section.id} className="top-nav-link" to={section.href ?? '/'} onClick={() => setOpen(null)}>{section.label}</Link>
+      const isActive = isLinkActive(section.id, section.href)
+      return <Link key={section.id} className={`top-nav-link ${isActive ? 'active' : ''}`} to={section.href ?? '/'} onClick={() => setOpen(null)}>{section.label}</Link>
     }
     const items = section.items
       .map((item) => ({ item, tool: item.toolId ? tools.get(item.toolId) : undefined }))
@@ -732,6 +742,65 @@ function TopMenu({
   })}</div>
 }
 
+function AndroidAppBanner({ bannerRef }: { bannerRef: React.RefObject<HTMLDivElement | null> }) {
+  return (
+    <div ref={bannerRef} className="app-promo-banner" role="region" aria-label="ImgMojo Android App announcement">
+      <div className="app-promo-inner">
+        <div className="app-promo-phone-wrap" aria-hidden="true">
+          <svg className="app-promo-phone-rays" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 17L1.5 15.5" stroke="#a78bfa" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M8.5 10.5L4.5 6.5" stroke="#c4b5fd" strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M15 7L14 2.5" stroke="#a78bfa" strokeWidth="2.1" strokeLinecap="round" />
+          </svg>
+          <div className="app-promo-phone">
+            <span className="app-promo-phone-notch" />
+            <div className="app-promo-phone-screen">
+              <img src="/images/imgmojo-icon.png" alt="" loading="eager" />
+            </div>
+          </div>
+        </div>
+
+        <div className="app-promo-copy">
+          <span className="app-promo-rocket" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <path d="M14.6 3.6C17.6 2.1 20.6 2.1 21.8 2.6C22.3 3.8 22.2 6.8 20.7 9.8C19.2 12.7 16.5 15.4 13.7 17.3L7.1 10.7C9 7.9 11.7 5.2 14.6 3.6Z" fill="#ffffff" />
+              <path d="M17.3 2.5C19.2 2.1 20.9 2.2 21.8 2.6C22.2 3.5 22.3 5.2 21.8 7.1L17.3 2.5Z" fill="#ff3b6b" />
+              <circle cx="15.5" cy="8.9" r="2.4" fill="#38bdf8" stroke="#4f46e5" strokeWidth="1.4" />
+              <path d="M8.1 11.8L4 11.5C3.5 11.45 3.1 12 3.35 12.5L5.2 16L8.1 11.8Z" fill="#f43f5e" />
+              <path d="M12.6 16.3L12.9 20.4C12.95 20.9 12.4 21.3 11.9 21.05L8.4 19.2L12.6 16.3Z" fill="#f43f5e" />
+              <path d="M7.3 15.2C5.2 16 3.6 17.9 2.8 20.6C5.5 19.8 7.4 18.2 8.2 16.1L7.3 15.2Z" fill="#ff9800" />
+              <path d="M6.8 16.2C5.5 16.7 4.6 17.7 4.1 19.3C5.7 18.8 6.7 17.9 7.2 16.6L6.8 16.2Z" fill="#ffe600" />
+            </svg>
+          </span>
+          <strong className="app-promo-title">ImgMojo Android App</strong>
+          <span className="app-promo-pill">Coming Soon!</span>
+          <span className="app-promo-divider" aria-hidden="true" />
+          <span className="app-promo-tagline">Create stunning posters, reels &amp; more on your mobile.</span>
+        </div>
+
+        <div className="app-promo-badge-wrap">
+          <div className="app-promo-play-badge" aria-label="Coming to Google Play">
+            <svg className="app-promo-play-icon" width="21" height="23" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+              <path d="M1.4 1.3C1.15 1.58 1 2.02 1 2.58V23.42C1 23.98 1.15 24.42 1.4 24.7L1.52 24.8L13.28 13.04V12.96L1.52 1.2L1.4 1.3Z" fill="#00c3ff" />
+              <path d="M17.2 16.96L13.28 13.04V12.96L17.2 9.04L17.34 9.12L21.98 11.76C23.3 12.5 23.3 13.5 21.98 14.24L17.34 16.88L17.2 16.96Z" fill="#ffce00" />
+              <path d="M17.34 16.88L13.28 13L1.4 24.7C1.84 25.16 2.56 25.22 3.38 24.76L17.34 16.88Z" fill="#ff3a44" />
+              <path d="M17.34 9.12L3.38 1.24C2.56 0.78 1.84 0.84 1.4 1.3L13.28 13L17.34 9.12Z" fill="#00e676" />
+            </svg>
+            <span className="app-promo-play-text">
+              <small>Coming to</small>
+              <strong>Google Play</strong>
+            </span>
+          </div>
+          <svg className="app-promo-right-rays" width="22" height="20" viewBox="0 0 22 20" fill="none" aria-hidden="true">
+            <path d="M4 13L8.5 3.5" stroke="#f472b6" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M10.5 15L18.5 9" stroke="#f9a8d4" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function Header({
   onMenu,
   onJump,
@@ -751,6 +820,8 @@ function Header({
   const [searchOpen, setSearchOpen] = useState(false)
   const [autocompleteOpen, setAutocompleteOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
+  const [bannerVisible, setBannerVisible] = useState(true)
+  const bannerRef = useRef<HTMLDivElement>(null)
   const searchFormRef = useRef<HTMLFormElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
@@ -758,6 +829,17 @@ function Header({
   const contextPrompts = useContext(PromptsContext)
   const { utility, libraryMenu, feature } = useTools()
   const signedIn = adminLoggedIn || hasBloggerSession()
+
+  useEffect(() => {
+    const el = bannerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => setBannerVisible(entry.isIntersecting),
+      { threshold: 0.05 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     const qParam = new URLSearchParams(location.search).get('q')
@@ -928,7 +1010,9 @@ function Header({
   }
 
   return (
-    <header className="topbar">
+    <>
+      <AndroidAppBanner bannerRef={bannerRef} />
+      <header className={`topbar ${bannerVisible ? 'topbar-joined' : ''}`}>
       <button className="menu-toggle" onClick={onMenu} aria-label="Open navigation">
         <Menu size={21} />
       </button>
@@ -986,7 +1070,7 @@ function Header({
                 setActiveIndex(-1)
               }
             }}
-            placeholder="Search all prompts, #hashtags, categories, tools, ideas..."
+            placeholder="Search all prompts, #hashtags, ..."
             aria-label="Search all prompts"
             aria-autocomplete="list"
             aria-expanded={autocompleteOpen}
@@ -1145,6 +1229,7 @@ function Header({
         </Link>
       </div>
     </header>
+    </>
   )
 }
 

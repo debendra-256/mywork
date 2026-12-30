@@ -2780,3 +2780,461 @@ html[data-scheme="dark"] .poster-blog-foot {
 html[data-scheme="dark"] .poster-blog-foot p {
   color: #94a3b8;
 }
+
+/* ============================================================
+   Android App Announcement Banner & Modern Pill Header
+   ============================================================ */
+.app-promo-banner {
+  position: relative;
+  z-index: 19;
+  width: 100%;
+  background: linear-gradient(90deg, #6264f4 0%, #7c3aed 33%, #b025c8 68%, #dc278e 100%);
+  color: #ffffff;
+  padding-bottom: 10px;
+  margin-bottom: -10px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.app-promo-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(36% 140% at 14% 20%, rgba(255, 255, 255, 0.16) 0%, transparent 65%),
+    radial-gradient(32% 140% at 88% 18%, rgba(255, 255, 255, 0.14) 0%, transparent 62%);
+  pointer-events: none;
+}
+
+.app-promo-inner {
+  width: 100%;
+  max-width: 1380px;
+  min-height: 54px;
+  margin: 0 auto;
+  padding: 6px clamp(14px, 2.2vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 24px);
+}
+
+.app-promo-phone-wrap {
+  position: relative;
+  width: 54px;
+  height: 44px;
+  flex: 0 0 54px;
+  margin-right: 4px;
+}
+
+.app-promo-phone-rays {
+  position: absolute;
+  top: -2px;
+  left: -14px;
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+.app-promo-phone {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 46px;
+  height: 62px;
+  border-radius: 10px;
+  border: 2.8px solid #3c2f80;
+  background: #ffffff;
+  box-shadow:
+    0 6px 18px rgba(24, 16, 68, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  transform: rotate(-7deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+  overflow: hidden;
+}
+
+.app-promo-phone-notch {
+  width: 14px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #3c2f80;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+
+.app-promo-phone-screen {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.app-promo-phone-screen img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+
+.app-promo-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-promo-rocket {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.2));
+}
+
+.app-promo-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+
+.app-promo-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd43b 0%, #ffb703 100%);
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+}
+
+.app-promo-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.34);
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+
+.app-promo-tagline {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.96);
+  white-space: nowrap;
+  letter-spacing: -0.005em;
+}
+
+.app-promo-badge-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.app-promo-play-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #18181b;
+  box-shadow:
+    0 5px 15px rgba(15, 23, 42, 0.18),
+    0 1px 2px rgba(15, 23, 42, 0.08);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.app-promo-play-icon {
+  flex-shrink: 0;
+  display: block;
+}
+
+.app-promo-play-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.app-promo-play-text small {
+  font-size: 9px;
+  font-weight: 650;
+  color: #52525b;
+  letter-spacing: 0.01em;
+  margin-bottom: 1.5px;
+}
+
+.app-promo-play-text strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #18181b;
+  letter-spacing: -0.02em;
+}
+
+.app-promo-right-rays {
+  position: absolute;
+  top: -7px;
+  right: -17px;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+/* Redesigned Header Bar matching the pill-styled reference */
+.topbar {
+  z-index: 22;
+  padding-left: clamp(14px, 1.8vw, 28px);
+  padding-right: clamp(14px, 1.8vw, 28px);
+  gap: clamp(12px, 1.5vw, 22px);
+  border-bottom: 1px solid var(--line, #eceaf6);
+  box-shadow:
+    0 8px 24px -12px rgba(15, 23, 42, 0.11),
+    0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-radius 0.18s ease, box-shadow 0.18s ease;
+}
+
+.topbar.topbar-joined {
+  border-radius: 14px 14px 0 0;
+}
+
+html[data-scheme="dark"] .topbar {
+  box-shadow:
+    0 10px 28px -10px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.top-cats {
+  gap: 4px;
+}
+
+.top-nav-link {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-soft, #27273a);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.top-cat-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.top-nav-link:hover {
+  background: var(--nav-hover, #f5f2fe);
+  color: var(--ink, #1d1a2b);
+}
+
+.top-nav-link.active,
+:root[data-theme] .top-cat-btn.active,
+.top-cat-btn.active {
+  background: #fcebf3;
+  color: #1d1a2b;
+  font-weight: 750;
+}
+
+html[data-scheme="dark"] .top-nav-link.active,
+html[data-scheme="dark"] .top-cat-btn.active {
+  background: rgba(236, 72, 153, 0.22);
+  color: #fdf2f8;
+}
+
+/* Pill Search Bar */
+.top-search,
+.top-search.is-always-wide {
+  height: 42px;
+  max-width: 410px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border-width: 1.5px;
+  gap: 8px;
+}
+
+.top-search.is-always-wide input {
+  font-size: 13px;
+}
+
+/* Circular Theme Toggle Button */
+.theme-menu-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #e6e8f2);
+  background: var(--paper, #ffffff);
+  color: var(--ink-soft, #3f3f46);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+/* Pill Support me Button */
+a.support-bmc-btn:not(.footer-bmc-btn) {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff5f8 0%, #ffe9f1 100%);
+  border: 1.5px solid #f4a4c4;
+  color: #18181b;
+  font-size: 13.5px;
+  font-weight: 750;
+  box-shadow: 0 4px 12px -4px rgba(236, 72, 153, 0.26);
+}
+
+a.support-bmc-btn:not(.footer-bmc-btn):hover {
+  background: linear-gradient(180deg, #ffedf4 0%, #ffdfec 100%);
+  border-color: #ec7fad;
+  box-shadow: 0 7px 18px -6px rgba(219, 39, 119, 0.42);
+}
+
+html[data-scheme="dark"] a.support-bmc-btn:not(.footer-bmc-btn) {
+  background: rgba(236, 72, 153, 0.16);
+  border-color: rgba(244, 114, 182, 0.5);
+  color: #fdf2f8;
+}
+
+/* Pill Log in / Dashboard Button */
+.creator-link {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 750;
+  gap: 7px;
+  box-shadow: 0 6px 18px -5px var(--brand-glow, rgba(124, 58, 237, 0.5));
+  transition: filter 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.creator-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 22px -6px var(--brand-glow, rgba(124, 58, 237, 0.62));
+}
+
+/* Responsive adjustments for the Android App Banner & Pill Header */
+@media (max-width: 1220px) {
+  .app-promo-tagline,
+  .app-promo-divider {
+    display: none;
+  }
+  .app-promo-inner {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 920px) {
+  .creator-link {
+    width: 40px;
+    padding: 0;
+    border-radius: 999px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-promo-banner {
+    padding-bottom: 8px;
+    margin-bottom: -8px;
+  }
+  .app-promo-inner {
+    min-height: 44px;
+    padding: 6px 12px;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .app-promo-phone-wrap,
+  .app-promo-right-rays {
+    display: none;
+  }
+  .app-promo-copy {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .app-promo-rocket svg {
+    width: 16px;
+    height: 16px;
+  }
+  .app-promo-title {
+    font-size: 12.5px;
+  }
+  .app-promo-pill {
+    height: 22px;
+    padding: 0 9px;
+    font-size: 10.5px;
+  }
+  .app-promo-play-badge {
+    height: 30px;
+    padding: 0 10px 0 8px;
+    gap: 6px;
+  }
+  .app-promo-play-icon {
+    width: 15px;
+    height: 16px;
+  }
+  .app-promo-play-text small {
+    font-size: 7.5px;
+  }
+  .app-promo-play-text strong {
+    font-size: 10.5px;
+  }
+  .topbar.topbar-joined {
+    border-radius: 12px 12px 0 0;
+  }
+  .theme-menu-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+  }
+  a.support-bmc-btn:not(.footer-bmc-btn) {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+    border-radius: 999px;
+  }
+  .creator-link {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+  }
+  .top-search,
+  .top-search.is-always-wide {
+    height: 38px;
+    border-radius: 999px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-promo-play-text small {
+    display: none;
+  }
+  .app-promo-title {
+    font-size: 11.5px;
+  }
+  .app-promo-pill {
+    padding: 0 8px;
+    font-size: 10px;
+  }
+  .app-promo-play-badge {
+    height: 28px;
+    padding: 0 9px 0 7px;
+  }
+  .app-promo-play-text strong {
+    font-size: 10px;
+  }
+}
