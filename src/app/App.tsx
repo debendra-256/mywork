@@ -1269,6 +1269,54 @@ function ThemeMenu() {
   </div>
 }
 
+const SIDEBAR_TOOL_CATEGORIES: {
+  id: 'image' | 'pdf' | 'video' | 'ai' | 'writing'
+  label: string
+  icon: typeof ImagePlus
+  toolIds: readonly string[]
+}[] = [
+  {
+    id: 'image',
+    label: 'Image Tools',
+    icon: ImagePlus,
+    toolIds: [
+      'collage',
+      'poster',
+      'compress-image',
+      'image-resizer',
+      'image-converter',
+      'image-cropper',
+      'remove-object',
+      'watermark-remover',
+      'passport-photo',
+    ],
+  },
+  {
+    id: 'pdf',
+    label: 'PDF & Docs',
+    icon: FileText,
+    toolIds: ['resume-builder', 'certificate-generator', 'cricket-scorecard', 'unlock-pdf'],
+  },
+  {
+    id: 'video',
+    label: 'Video Tools',
+    icon: Video,
+    toolIds: ['screen-recorder', 'shorts', 'blur-video', 'video-downloader'],
+  },
+  {
+    id: 'ai',
+    label: 'AI & Utilities',
+    icon: Sparkles,
+    toolIds: ['prompt-generator', 'mindcloud', 'qr-code'],
+  },
+  {
+    id: 'writing',
+    label: 'Writing & Chat',
+    icon: MessageCircle,
+    toolIds: ['fakechat', 'emoji-text', 'get-emoji'],
+  },
+]
+
 function Sidebar({
   open,
   active,
@@ -1287,7 +1335,100 @@ function Sidebar({
   onOpenUtility: (id: string) => void
 }) {
   const { utility, libraryMenu, feature } = useTools()
-  const allTools = [...utility, ...libraryMenu, ...feature].filter((tool) => tool.enabled !== false)
+  const allTools = useMemo(
+    () => [...utility, ...libraryMenu, ...feature].filter((tool) => tool.enabled !== false),
+    [utility, libraryMenu, feature]
+  )
+
+  const groupedTools = useMemo(() => {
+    const byId = new Map(allTools.map((tool) => [tool.id, tool]))
+    const assigned = new Set<string>()
+    const groups: {
+      id: string
+      label: string
+      icon: typeof ImagePlus
+      tools: ToolDefinition[]
+    }[] = []
+
+    for (const cat of SIDEBAR_TOOL_CATEGORIES) {
+      const items: ToolDefinition[] = []
+      for (const toolId of cat.toolIds) {
+        const tool = byId.get(toolId)
+        if (tool) {
+          items.push(tool)
+          assigned.add(tool.id)
+        }
+      }
+      if (items.length > 0) {
+        groups.push({ id: cat.id, label: cat.label, icon: cat.icon, tools: items })
+      }
+    }
+
+    const remaining = allTools.filter((tool) => !assigned.has(tool.id))
+    if (remaining.length > 0) {
+      groups.push({ id: 'more', label: 'More Tools', icon: LayoutGrid, tools: remaining })
+    }
+    return groups
+  }, [allTools])
+
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
+  const allExpanded = groupedTools.length > 0 && groupedTools.every((g) => Boolean(expandedGroups[g.id]))
+
+  const toggleGroup = (id: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }))
+  }
+
+  const toggleAllGroups = () => {
+    if (allExpanded) {
+      setExpandedGroups({})
+    } else {
+      const next: Record<string, boolean> = {}
+      for (const g of groupedTools) next[g.id] = true
+      setExpandedGroups(next)
+    }
+  }
+
+  const renderToolItem = (tool: ToolDefinition) => {
+    if (tool.placement === 'utility') {
+      return (
+        <button
+          key={tool.id}
+          className={`side-item side-tool side-tool-sub side-tool-${tool.icon} ${activeUtility === tool.id ? 'selected' : ''}`}
+          onClick={() => { onOpenUtility(tool.id); onClose() }}
+        >
+          <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
+          <span className="side-tool-label">{tool.title}</span>
+        </button>
+      )
+    }
+    if (tool.href && /^https?:/i.test(tool.href)) {
+      return (
+        <a
+          key={tool.id}
+          className={`side-item side-tool side-tool-sub side-tool-${tool.icon}`}
+          href={tool.href}
+          target="_blank"
+          rel="noreferrer"
+          onClick={onClose}
+        >
+          <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
+          <span className="side-tool-label">{tool.title}</span>
+        </a>
+      )
+    }
+    return (
+      <Link
+        key={tool.id}
+        className={`side-item side-tool side-tool-sub side-tool-${tool.icon}`}
+        to={tool.href ?? '/'}
+        onClick={onClose}
+      >
+        <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
+        <span className="side-tool-label">{tool.title}</span>
+        {tool.placement === 'feature' && <small className="side-tool-new">New</small>}
+      </Link>
+    )
+  }
 
   return <>
     {open && <button className="sidebar-scrim" aria-label="Close navigation" onClick={onClose} />}
@@ -1297,50 +1438,48 @@ function Sidebar({
         <Link className={`side-item ${active === 'All' && !activeUtility ? 'selected' : ''}`} to="/" onClick={onHome}><Home size={17} />Home</Link>
         <Link className="side-item" to="/trending-blogs" onClick={onClose}><Flame size={17} />Trending Blogs</Link>
       </div>
-      {allTools.length > 0 && (
-        <div className="side-section">
-          <p className="side-label">TOOLS</p>
-          {allTools.map((tool) => {
-            if (tool.placement === 'utility') {
+      {groupedTools.length > 0 && (
+        <div className="side-section side-tools-section">
+          <div className="side-label-row">
+            <p className="side-label">TOOLS</p>
+            <button
+              type="button"
+              className="side-tools-toggle-all"
+              onClick={toggleAllGroups}
+              aria-label={allExpanded ? 'Collapse all tool categories' : 'Expand all tool categories'}
+            >
+              {allExpanded ? 'Collapse' : 'Expand'}
+            </button>
+          </div>
+          <div className="side-tool-groups">
+            {groupedTools.map((group) => {
+              const GroupIcon = group.icon
+              const isOpen = Boolean(expandedGroups[group.id])
+              const hasActiveChild = group.tools.some((t) => activeUtility === t.id)
               return (
-                <button
-                  key={tool.id}
-                  className={`side-item side-tool side-tool-${tool.icon} ${activeUtility === tool.id ? 'selected' : ''}`}
-                  onClick={() => { onOpenUtility(tool.id); onClose() }}
-                >
-                  <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
-                  <span className="side-tool-label">{tool.title}</span>
-                </button>
+                <div className={`side-tool-group side-tool-group-${group.id} ${isOpen ? 'is-open' : ''}`} key={group.id}>
+                  <button
+                    type="button"
+                    className={`side-tool-cat-head ${hasActiveChild ? 'has-active-child' : ''}`}
+                    aria-expanded={isOpen}
+                    onClick={() => toggleGroup(group.id)}
+                  >
+                    <span className="side-tool-cat-icon" aria-hidden="true">
+                      <GroupIcon size={14} />
+                    </span>
+                    <span className="side-tool-cat-title">{group.label}</span>
+                    <span className="side-tool-cat-count">{group.tools.length}</span>
+                    <ChevronDown size={14} className={`side-expand-chevron ${isOpen ? 'is-open' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="side-tool-cat-list">
+                      {group.tools.map(renderToolItem)}
+                    </div>
+                  )}
+                </div>
               )
-            }
-            if (tool.href && /^https?:/i.test(tool.href)) {
-              return (
-                <a
-                  key={tool.id}
-                  className={`side-item side-tool side-tool-${tool.icon}`}
-                  href={tool.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={onClose}
-                >
-                  <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
-                  <span className="side-tool-label">{tool.title}</span>
-                </a>
-              )
-            }
-            return (
-              <Link
-                key={tool.id}
-                className={`side-item side-tool side-tool-${tool.icon}`}
-                to={tool.href ?? '/'}
-                onClick={onClose}
-              >
-                <span className="side-tool-chip"><ToolGlyph icon={tool.icon} /></span>
-                <span className="side-tool-label">{tool.title}</span>
-                {tool.placement === 'feature' && <small>New</small>}
-              </Link>
-            )
-          })}
+            })}
+          </div>
         </div>
       )}
       <div className="side-section">
